@@ -35,6 +35,16 @@
         const cached = JSON.parse(localStorage.getItem(key) || "null");
         if (cached && cached.cat) { validateCatalog(cached.cat); return { cat: cached.cat, url: cached.url, from: "cache", savedAt: cached.savedAt, err: String(err) }; }
       } catch (e) { /* fallthrough */ }
+      if (url !== "data/catalog.json") {
+        try {
+          const r2 = await fetch("data/catalog.json", { cache: "no-store" });
+          if (r2.ok) {
+            const cat = await r2.json();
+            validateCatalog(cat);
+            return { cat, url: "data/catalog.json", from: "bundled", err: String(err) };
+          }
+        } catch (e) { /* fallthrough */ }
+      }
       throw new Error(`Could not load product catalog from ${url} (${err.message || err}) and no offline copy is saved yet.`);
     }
   }

@@ -1,14 +1,16 @@
 /* connectION — runtime configuration.
- * CATALOG_URL: one-line switch for the product database location.
- *   Later: "https://ion-visual.com/<hidden-path>/catalog.json"
- *   (that server must send  Access-Control-Allow-Origin: *  or the GitHub Pages origin).
+ * CATALOG_URL: product database location. Hosted at
+ *   https://chasthornhill.com/_connection/catalog.json
+ *   (CORS allows https://cthornapp.github.io; X-Robots-Tag: noindex).
  *   Override at runtime with  ?catalog=<url>  in the app link.
+ *   If the hosted file is unreachable, the app falls back to the last
+ *   cached copy, then to the bundled data/catalog.json.
  * APP_VERSION: shown on the splash and compared against version.json on startup.
  *   Bump it together with version.json and the VERSION constant in sw.js on every release. */
 window.IVS_CONFIG = {
   APP_NAME: "connectION",
-  APP_VERSION: "1.2.0",
-  CATALOG_URL: "data/catalog.json",
+  APP_VERSION: "1.2.1",
+  CATALOG_URL: "https://chasthornhill.com/_connection/catalog.json",
   VERSION_URL: "version.json",
   CACHE_KEY: "ivs.catalog.v1"
 };

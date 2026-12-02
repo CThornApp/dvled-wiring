@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.2.0
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.2.1
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 
@@ -21,11 +21,10 @@ There's no build step: GitHub Pages serves this folder as is.
 - `SPECS.md`: the verified spec table with provenance.
 - `tests/calc.test.js`: run with `node --test tests/calc.test.js`.
 
-## Hosting the catalog elsewhere (e.g. ion-visual.com)
-1. Upload `data/catalog.json` to the hidden path.
-2. The server must send `Access-Control-Allow-Origin: https://<user>.github.io` (or `*`).
-3. Set `CATALOG_URL` in `js/config.js`, or link to the app with `?catalog=https://ion-visual.com/<path>/catalog.json`.
-4. To update, bump `version` and `updatedAt` in the JSON. Clients pick up the change on their next online load.
+## Hosting the catalog
+The live app loads the catalog from `https://chasthornhill.com/_connection/catalog.json` (CORS allows `https://cthornapp.github.io`; the path is marked `noindex`). A bundled copy stays in `data/catalog.json` as a fallback if the hosted file is unreachable and no cached copy exists yet.
+
+To update cabinets or controllers, replace `catalog.json` on the host (and optionally in `data/`), bump `version` and `updatedAt` in the JSON, and clients pick up the change on their next online load — no app release required. You can also override the URL at runtime with `?catalog=<url>`.
 
 ## Deploy to GitHub Pages
 Push this folder to a repo, then go to Settings → Pages → Deploy from branch `main` / root. HTTPS is required for the camera, and GitHub Pages provides it.
