@@ -1,6 +1,6 @@
 {
-  "name": "IVS dvLED Wiring Planner",
-  "short_name": "IVS Wiring",
+  "name": "connectION — dvLED Wiring Planner",
+  "short_name": "connectION",
   "description": "Ion Visual Solutions — Absen dvLED data & power wiring planner for install crews",
   "start_url": "./",
   "scope": "./",

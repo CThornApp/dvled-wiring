@@ -17,6 +17,17 @@
     });
   }
 
+  let _logo = null;
+  function loadLogo() {
+    if (_logo) return _logo;
+    _logo = new Promise((resolve) => {
+      const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = "assets/ion-logo-tm-sm.png";
+    });
+    return _logo;
+  }
+  function legendLines(app, mode) { return window.IVSRender.lineLegend(app.res, mode); }
+  function dashArr(d, k) { return d ? d.split(" ").map((v) => v * k) : []; }
+
   function fileBase(app) {
     const s = app.state, r = app.res;
     const proj = (s.proj || "").trim().replace(/[^\w\-]+/g, "_");
@@ -66,8 +77,8 @@
   function headerInfo(app, mode) {
     const s = app.state, r = app.res;
     return {
-      title: `ION VISUAL SOLUTIONS  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : "POWER (120 VAC 20 A)"}`,
-      l2: `Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "Ion Visual Solutions"}    Date: ${new Date().toLocaleDateString("en-US")}`,
+      title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : "POWER (120 VAC 20 A)"}`,
+      l2: `Ion Visual Solutions    Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "-"}    Date: ${new Date().toLocaleDateString("en-US")}`,
       l3: `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
     };
   }
@@ -79,7 +90,9 @@
     const diag = await svgToCanvas(window.IVSRender.buildSvg(r, mode, { theme: "light" }), W - pad * 2);
     const sum = summaryLines(app), leg = legendRows(app, mode);
     const maxLeg = 80, legShown = leg.rows.slice(0, maxLeg);
-    const headH = 190, sumH = 40 + Math.ceil(sum.length / 2) * 38, legH = 60 + (legShown.length + 1) * 34 + (leg.rows.length > maxLeg ? 40 : 0);
+    const LL = legendLines(app, mode), logo = await loadLogo();
+    const llH = 60 + (LL.items.length + LL.notes.length) * 36;
+    const headH = 190, sumH = 40 + Math.ceil(sum.length / 2) * 38 + llH, legH = 60 + (legShown.length + 1) * 34 + (leg.rows.length > maxLeg ? 40 : 0);
     const H = headH + diag.height + pad + sumH + legH + 80;
     const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
     g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
@@ -87,11 +100,18 @@
     g.fillStyle = "#0d1117"; g.fillRect(0, 0, W, headH - 20); g.fillStyle = "#ffb000"; g.fillRect(0, headH - 26, W, 6);
     g.fillStyle = "#ffb000"; g.font = "bold 46px Helvetica, Arial, sans-serif"; g.fillText(hi.title, pad, 66);
     g.fillStyle = "#e8edf2"; g.font = "28px Helvetica, Arial, sans-serif"; g.fillText(hi.l2, pad, 112); g.fillText(hi.l3, pad, 150);
+    if (logo) { const lh = 130, lw = lh * logo.width / logo.height, px0 = W - pad - lw - 28; g.fillStyle = "#fff"; g.beginPath(); g.roundRect ? g.roundRect(px0, 18, lw + 28, lh + 8, 16) : g.rect(px0, 18, lw + 28, lh + 8); g.fill(); g.drawImage(logo, px0 + 14, 22, lw, lh); }
     g.drawImage(diag, pad, headH); let y = headH + diag.height + pad;
     g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText("WALL SPECS", pad, y); y += 16;
     g.font = "24px Helvetica, Arial, sans-serif";
     sum.forEach(([k, v], i) => { const x = pad + (i % 2) * (W / 2), yy = y + 34 + Math.floor(i / 2) * 38; g.fillStyle = "#666"; g.fillText(k, x, yy); g.fillStyle = "#111"; g.fillText(v, x + 300, yy); });
-    y += sumH + 10;
+    y += 40 + Math.ceil(sum.length / 2) * 38 + 10;
+    g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText("LINE STYLE LEGEND - SOLID vs. DASHED", pad, y); y += 14;
+    g.font = "24px Helvetica, Arial, sans-serif";
+    LL.items.forEach((it) => { y += 36; g.save(); g.strokeStyle = "#111"; g.lineWidth = 6; g.lineCap = "round"; g.setLineDash(dashArr(it.dash, 6)); g.beginPath(); g.moveTo(pad, y - 8); g.lineTo(pad + 150, y - 8); g.stroke(); g.restore(); g.fillStyle = "#111"; g.fillText(`${it.name}: ${it.desc}`, pad + 175, y); });
+    g.fillStyle = "#555"; g.font = "22px Helvetica, Arial, sans-serif";
+    LL.notes.forEach((n) => { y += 36; g.fillText(n, pad, y); });
+    y += 40;
     g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText(mode === "data" ? "DATA CHAIN LEGEND" : "POWER CIRCUIT / RUN LEGEND", pad, y); y += 46;
     const colX = [pad, pad + 260, pad + 520, pad + 760, pad + 960, pad + 1460, pad + 1760];
     g.font = "bold 22px Helvetica, Arial, sans-serif"; g.fillStyle = "#666"; leg.head.forEach((h, i) => g.fillText(h, colX[i] + (i === 0 ? 34 : 0), y));
@@ -111,7 +131,7 @@
     const { jsPDF } = window.jspdf; const r = app.res;
     const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 30;
-    let page = 1;
+    let page = 1; const logo = await loadLogo(); const logoUrl = logo ? (() => { const c = document.createElement("canvas"); c.width = logo.width; c.height = logo.height; c.getContext("2d").drawImage(logo, 0, 0); return c.toDataURL("image/png"); })() : null;
     const head = (mode, sub) => {
       const hi = headerInfo(app, mode);
       doc.setFillColor(13, 17, 23); doc.rect(0, 0, PW, 58, "F"); doc.setFillColor(255, 176, 0); doc.rect(0, 58, PW, 3, "F");
@@ -119,6 +139,7 @@
       doc.setTextColor(232, 237, 242); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.text(hi.l2, M, 37); doc.text(hi.l3, M, 50);
       doc.setTextColor(110); doc.setFontSize(7); doc.text(`Page ${page}  |  Catalog v${app.cat.version}  |  Planning aid - verify with manufacturer documents and electrician of record.`, M, PH - 14);
       doc.setTextColor(0);
+      if (logoUrl) { const lh = 44, lw = lh * logo.width / logo.height; doc.setFillColor(255, 255, 255); doc.roundedRect(PW - M - lw - 10, 7, lw + 10, lh + 2, 4, 4, "F"); doc.addImage(logoUrl, "PNG", PW - M - lw - 5, 8, lw, lh); }
     };
     const newPage = (mode, sub) => { doc.addPage(); page++; head(mode, sub); return 78; };
     const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -168,6 +189,10 @@
       if (mode === "power") {
         doc.setFontSize(8.5); doc.text("Runs on the same circuit share one 20 A breaker via duplex (2 runs) or quad (3-4 runs) receptacle. Dash style on diagram: A solid, B dashed, C dotted, D dash-dot.", M, y); y += 18;
       }
+      { const LL = legendLines(app, mode);
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(0); doc.text("Line style legend - solid vs. dashed", M, y); y += 4; doc.setFontSize(8.5);
+        LL.items.forEach((it) => { y += 15; doc.setDrawColor(20); doc.setLineWidth(2); doc.setLineDashPattern(dashArr(it.dash, 2.2), 0); doc.line(M + 2, y - 3, M + 52, y - 3); doc.setLineDashPattern([], 0); doc.setFont("helvetica", "bold"); doc.text(it.name + ":", M + 62, y); doc.setFont("helvetica", "normal"); doc.text(it.desc.replace(/[^\x20-\x7E]/g, "-"), M + 62 + doc.getTextWidth(it.name + ": ") + 2, y); });
+        doc.setTextColor(90); LL.notes.forEach((n) => { y += 12; doc.text(n.replace(/[^\x20-\x7E]/g, "-"), M, y); }); doc.setTextColor(0); y += 20; }
       table(mode, y, legendRows(app, mode), mode === "data" ? [80, 80, 50, 60, 160, 90, 60] : [80, 70, 80, 60, 160, 70, 110]);
     }
     const blob = doc.output("blob");

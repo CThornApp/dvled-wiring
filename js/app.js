@@ -22,12 +22,14 @@
     const url = qp || cfg.CATALOG_URL || "data/catalog.json";
     const key = cfg.CACHE_KEY || "ivs.catalog.v1";
     try {
-      const r = await fetch(url, { cache: "no-cache" });
+      let prevVersion = null;
+      try { const pc = JSON.parse(localStorage.getItem(key) || "null"); prevVersion = pc && pc.cat && pc.cat.version; } catch (e) { }
+      const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const cat = await r.json();
       validateCatalog(cat);
       try { localStorage.setItem(key, JSON.stringify({ url, savedAt: new Date().toISOString(), cat })); } catch (e) { /* quota */ }
-      return { cat, url, from: "network" };
+      return { cat, url, from: "network", prevVersion };
     } catch (err) {
       try {
         const cached = JSON.parse(localStorage.getItem(key) || "null");
@@ -244,21 +246,34 @@
       <h3>Controller options for this wall</h3><table><tr><th>Controller</th><th>Qty</th><th>Ports used</th></tr>${App.recommend.map((x, i) => `<tr><td>${i === 0 ? "★ " : ""}NovaStar ${esc(x.ctrl.name)}</td><td>${x.count}</td><td>${x.ports} of ${x.count * x.ctrl.ports}</td></tr>`).join("")}</table>`;
   }
 
+  function lineLegendHtml(res, mode, full) {
+    const LL = window.IVSRender.lineLegend(res, mode); const sw = window.IVSRender.legendSwatchSvg;
+    const col = full ? "#222" : "#e8edf2";
+    if (full) return `<div class="ll-tab"><h3>Line style legend — solid vs. dashed</h3>${LL.items.map((it) => `<div class="ll-item" style="color:#e8edf2">${sw(it.dash, "#e8edf2", 64, 10)}<span><b>${it.name}</b> — ${esc(it.desc)}</span></div>`).join("")}${LL.notes.map((n) => `<p class="tiny">${esc(n)}</p>`).join("")}<p class="tiny">START ▶ marks the outlet / port the cable comes from; ■ END is the last cabinet in the chain; arrows show cable direction.</p></div>`;
+    return `<div class="ll-row"><b>${mode === "data" ? "DATA" : "POWER"} LINES</b>${LL.items.map((it) => `<span class="ll-item">${sw(it.dash, col, 38, 8)}<span>${esc(it.short)}</span></span>`).join("")}</div><div class="ll-note">${esc(LL.notes[0])}${LL.items.length > 1 ? " Dashed ≠ different cable." : ""}</div>`;
+  }
+  function renderLineLegend() {
+    const el = $("lineLegend"); el.innerHTML = lineLegendHtml(App.res, App.mode, false);
+    requestAnimationFrame(() => { document.getElementById("canvasWrap").style.setProperty("--ll-h", (el.offsetHeight + 8) + "px"); });
+  }
+
   function renderLegend() {
     const r = App.res, P = window.IVSRender.PALETTE;
+    renderLineLegend();
     if (App.mode === "data") {
       if (r.data.error) { $("panel-legend").innerHTML = `<p class="warn">${esc(r.data.error)}</p>`; return; }
+      const LLH = lineLegendHtml(r, "data", true);
       const rows = r.data.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return `<tr><td><span class="sw" style="background:${P[ch.id % P.length]}"></span><b>${ch.label}</b></td><td>CTRL ${ch.ctrl}</td><td>P${ch.port}</td><td>${ch.cells.length}</td><td>C${s[0]}-R${s[1]} → C${e[0]}-R${e[1]}</td><td>${fmt(ch.px)}</td><td>${fmt(ch.pct * 100, 1)}%</td></tr>`; }).join("");
       const ctl = r.data.controllers.map((k) => `<tr><td>CTRL ${k.index}</td><td>${esc(r.ctrl.name)}</td><td>${k.ports.length} / ${r.ctrl.ports}</td><td>${fmt(k.px)}</td><td>${fmt(k.pct * 100, 1)}%</td><td>${k.regionW}×${k.regionH}</td></tr>`).join("");
-      $("panel-legend").innerHTML = `<h3>Controllers</h3><table><tr><th>Unit</th><th>Model</th><th>Ports used</th><th>Pixels</th><th>% capacity</th><th>Region px</th></tr>${ctl}</table>
+      $("panel-legend").innerHTML = `${LLH}<h3>Controllers</h3><table><tr><th>Unit</th><th>Model</th><th>Ports used</th><th>Pixels</th><th>% capacity</th><th>Region px</th></tr>${ctl}</table>
         <h3>Data chains (home run = START cabinet)</h3><table><tr><th>Chain</th><th>Controller</th><th>Port</th><th>Cabinets</th><th>Start → End</th><th>Pixels</th><th>% of port</th></tr>${rows}</table>`;
     } else {
       const rows = r.power.circuits.map((k) => {
         const runs = k.runs.map((id) => r.power.runs[id]);
         return runs.map((ru, i) => { const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
           return `<tr>${i === 0 ? `<td rowspan="${runs.length}"><span class="sw" style="background:${P[(k.index - 1) % P.length]}"></span><b>CKT ${k.index}</b><br><small>${k.receptacle} · ${fmt(k.maxW)} W · ${fmt(k.amps, 1)} A · ${fmt(k.pctBreaker * 100, 0)}% of 20 A</small></td>` : ""}<td><b>${ru.label}</b></td><td>${ru.cells.length}</td><td>C${s[0]}-R${s[1]} → C${e[0]}-R${e[1]}</td><td>${fmt(ru.maxW)} W</td><td>${fmt(ru.load / App.cat.electrical.volts, 2)} A</td></tr>`; }).join(""); }).join("");
-      $("panel-legend").innerHTML = `<p class="tiny">Runs on the same circuit share one 20 A breaker via a duplex (2 runs) or quad (3–4 runs) receptacle. Amps use the ${r.cfg.absenFactor ? "Absen design load (W ÷ 0.9 PF × 1.15)" : "datasheet max W"}. Dash style: A solid · B dashed · C dotted · D dash-dot.</p>
+      $("panel-legend").innerHTML = `${lineLegendHtml(r, "power", true)}<p class="tiny">Runs on the same circuit share one 20 A breaker via a duplex (2 runs) or quad (3–4 runs) receptacle. Amps use the ${r.cfg.absenFactor ? "Absen design load (W ÷ 0.9 PF × 1.15)" : "datasheet max W"}. Dash style: A solid · B dashed · C dotted · D dash-dot.</p>
         <table><tr><th>Circuit</th><th>Run</th><th>Cabinets</th><th>Start → End</th><th>Max W</th><th>Design A</th></tr>${rows}</table>`;
     }
   }
@@ -294,19 +309,83 @@
       <p class="tiny">Tags: ${tag("datasheet")} official datasheet · ${tag("manual")} official manual · ${tag("derived")} conservatively derived — confirm with Absen · ${tag("nec")} code calculation.</p>`;
   }
 
+  /* ---------- splash + update check ---------- */
+  const CFG = window.IVS_CONFIG || {};
+  function cmpVer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; } return 0; }
+  function setStatus(txt, cls) { const st = $("spStatus"); st.textContent = txt; st.className = "splash-status" + (cls ? " " + cls : ""); }
+  function dismissSplash() {
+    const sp = $("splash"); if (!sp || sp.classList.contains("out")) return;
+    sp.classList.add("out"); document.removeEventListener("keydown", dismissSplash, true);
+    setTimeout(() => { sp.classList.add("hidden"); if (App.res) App.fit(); }, 450);
+  }
+  function initSplash() {
+    const sp = $("splash"); $("spVer").textContent = "connectION v" + CFG.APP_VERSION;
+    if (/[?#&]nosplash\b/.test(location.search + location.hash)) { sp.classList.add("hidden"); return; }
+    sp.addEventListener("pointerdown", (e) => { if (e.target.closest("#spReload")) return; dismissSplash(); });
+    sp.addEventListener("click", (e) => { if (e.target.closest("#spReload")) return; dismissSplash(); });
+    document.addEventListener("keydown", dismissSplash, true);
+    sp.focus({ preventScroll: true });
+    $("spReload").addEventListener("click", (e) => { e.stopPropagation(); applyAppUpdate(); });
+  }
+  let pendingUpdate = null;
+  function offerUpdate(label) {
+    pendingUpdate = label || true; setStatus(label || "A newer version is ready.", "warn"); $("spReload").classList.remove("hidden");
+    App.toast && App.toast("Update available — open the start screen or reload to apply.", 4000);
+  }
+  async function applyAppUpdate() {
+    setStatus("Updating…");
+    try {
+      const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg) {
+        const done = new Promise((res) => { navigator.serviceWorker.addEventListener("controllerchange", res, { once: true }); setTimeout(res, 6000); });
+        if (reg.waiting) reg.waiting.postMessage("SKIP_WAITING");
+        await reg.update().catch(() => { });
+        await done;
+      }
+    } catch (e) { /* fall through to reload */ }
+    location.reload();
+  }
+  async function checkForUpdates(loaded) {
+    const ver = CFG.APP_VERSION;
+    if (loaded && loaded.cat) $("spCat").textContent = "Catalog v" + loaded.cat.version + (loaded.from === "cache" ? " (saved copy)" : "");
+    if (!loaded || loaded.from === "cache" || navigator.onLine === false) { setStatus(`Offline (cached v${ver})`, "warn"); return; }
+    try {
+      setStatus("Checking for updates…");
+      const swp = ("serviceWorker" in navigator && location.protocol !== "file:") ? navigator.serviceWorker.getRegistration().then((r) => r && r.update().catch(() => { })) : Promise.resolve();
+      const vr = await fetch((CFG.VERSION_URL || "version.json") + "?t=" + Date.now(), { cache: "no-store" });
+      if (!vr.ok) throw new Error("HTTP " + vr.status);
+      const remote = await vr.json(); await swp;
+      const catChanged = loaded.prevVersion && loaded.prevVersion !== loaded.cat.version;
+      if (cmpVer(remote.version, ver) > 0) { offerUpdate(`Update available — v${remote.version}. Tap to reload`); $("spReload").textContent = `Update available — v${remote.version}. Tap to reload`; }
+      else if (catChanged) setStatus(`Catalog updated: v${loaded.prevVersion} → v${loaded.cat.version} (applied). App up to date (v${ver})`, "ok");
+      else setStatus(`Up to date (v${ver})`, "ok");
+    } catch (e) { setStatus(`Offline (cached v${ver})`, "warn"); }
+  }
+  function watchServiceWorker() {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing; if (!w || !navigator.serviceWorker.controller) return;
+        w.addEventListener("statechange", () => { if (w.state === "installed" || w.state === "activated") { if (!pendingUpdate) { offerUpdate("Update available — Tap to reload"); } } });
+      });
+    }).catch(() => { });
+  }
+
   /* ---------- boot ---------- */
   async function boot() {
+    initSplash();
     try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
     readHash();
     let loaded;
     try { loaded = await loadCatalog(); }
-    catch (e) { $("banner").textContent = e.message; $("banner").classList.remove("hidden"); return; }
+    catch (e) { $("banner").textContent = e.message; $("banner").classList.remove("hidden"); setStatus("Catalog unavailable — check connection", "warn"); return; }
     App.cat = loaded.cat; App.catMeta = loaded;
     if (loaded.from === "cache") { $("banner").textContent = `Offline: using saved catalog v${loaded.cat.version} (saved ${new Date(loaded.savedAt).toLocaleString()}).`; $("banner").classList.remove("hidden"); }
     $("foot").innerHTML = `Catalog v${esc(App.cat.version)} · updated ${esc(App.cat.updatedAt.slice(0, 10))} · source ${esc(loaded.url)} (${loaded.from}) · Planning aid — verify against current manufacturer documents and local electrical code.`;
     buildControls(); bindPanZoom(); setMode(App.mode); update(true);
     App.ready = true;
-    if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => { });
+    watchServiceWorker();
+    checkForUpdates(loaded);
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();

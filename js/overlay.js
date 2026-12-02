@@ -97,7 +97,7 @@
     const app = O.app, s = app.state, fs = Math.max(16, Math.round(c.width / 70));
     g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(0, c.height - fs * 2.2, c.width, fs * 2.2);
     g.fillStyle = "#ffb000"; g.font = `bold ${fs}px Helvetica, Arial, sans-serif`;
-    g.fillText(`IVS ${O.mode === "data" ? "DATA" : "POWER"} OVERLAY · ${app.res.cab.name} ${app.res.cfg.cols}x${app.res.cfg.rows} · ${app.res.ctrl.name} · ${s.proj || ""} ${s.cust ? "· " + s.cust : ""} · ${new Date().toLocaleString("en-US")}`, fs * 0.6, c.height - fs * 0.75);
+    g.fillText(`connectION ${O.mode === "data" ? "DATA" : "POWER"} OVERLAY · ${app.res.cab.name} ${app.res.cfg.cols}x${app.res.cfg.rows} · ${app.res.ctrl.name} · ${s.proj || ""} ${s.cust ? "· " + s.cust : ""} · ${new Date().toLocaleString("en-US")}`, fs * 0.6, c.height - fs * 0.75);
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     const name = `${app.res.cab.name.replace(/\s+/g, "")}_${app.res.cfg.cols}X${app.res.cfg.rows}_${O.mode.toUpperCase()}_OVERLAY_${Date.now()}.png`;
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();

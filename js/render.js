@@ -17,6 +17,28 @@
     return res.power.runs.map((ru) => ({ id: ru.id, cells: ru.cells, label: ru.label, color: PALETTE[(ru.circuit - 1) % PALETTE.length], dash: DASH[ru.letter] || "" }));
   }
 
+  /* Line-style legend model — shared by the on-screen chip, Legend tab, SVG, PNG and PDF. */
+  const STYLE_NAME = { A: "Solid", B: "Dashed", C: "Dotted", D: "Dash-dot" };
+  function lineLegend(res, mode) {
+    if (mode === "data") {
+      return { title: "LINE STYLE", dataMode: true,
+        items: [{ key: "A", dash: "", name: "Solid", short: "Solid = data cable path", desc: "A data chain: CAT5 from a controller port (START) through each cabinet to END. Data lines are always solid." }],
+        notes: ["Color = one controller port chain (e.g. C1-P3). Arrows point away from the controller."] };
+    }
+    const counts = {}; res.power.runs.forEach((r) => { counts[r.letter] = (counts[r.letter] || 0) + 1; });
+    const letters = Object.keys(counts).sort();
+    const desc = { A: "Run A = 1st power cord on a circuit.", B: "Run B = 2nd cord plugged into the SAME circuit (duplex/quad outlet).", C: "Run C = 3rd cord on the same circuit (quad outlet).", D: "Run D = 4th cord on the same circuit (quad outlet)." };
+    const items = letters.map((l) => ({ key: l, dash: DASH[l] || "", name: STYLE_NAME[l], short: `${STYLE_NAME[l]} = Run ${l}${l === "A" ? " (1st cord on circuit)" : " (shares a circuit)"}`, desc: desc[l] + ` (${counts[l]} run${counts[l] > 1 ? "s" : ""})` }));
+    const notes = ["Color = one 20 A circuit (breaker). Same color = same breaker.",
+      letters.length > 1 ? "Dashed/dotted is NOT a different cable. It only tells runs on the same breaker apart. Wire every line the same way: START outlet > cabinets in arrow order > END."
+        : "Every circuit has a single run here, so all lines are solid."];
+    return { title: "LINE STYLE", dataMode: false, items, notes };
+  }
+  function legendSwatchSvg(dash, color, w, h) {
+    const da = dash ? ` stroke-dasharray="${dash.split(" ").map((v) => v * 3).join(" ")}"` : "";
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="1" y1="${h / 2}" x2="${w - 1}" y2="${h / 2}" stroke="${color}" stroke-width="3" stroke-linecap="round"${da}/></svg>`;
+  }
+
   /* opts: { bare:boolean, theme:"dark"|"light", selected:"c,r" } */
   function buildSvg(res, mode, opts) {
     opts = opts || {};
@@ -26,8 +48,10 @@
     const { cols, rows } = res.cfg; const W = res.cab.wMm, H = res.cab.hMm;
     const base = Math.min(W, H);
     const fs = base * 0.105, sw = base * 0.028;
-    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * 0.5, mT = opts.bare ? 0 : base * 0.25, mR = opts.bare ? 0 : base * 0.25;
-    const totW = mL + cols * W + mR, totH = mT + rows * H + mB;
+    const LL = opts.bare ? null : lineLegend(res, mode);
+    const llLines = LL ? LL.items.length + 1 : 0;
+    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * 0.25, mR = opts.bare ? 0 : base * 0.25;
+    const totW = Math.max(mL + cols * W + mR, opts.bare ? 0 : mL + fs * 26), totH = mT + rows * H + mB;
     const X = (c) => mL + (c - 1) * W, Y = (r) => mT + (rows - r) * H; // top-left of cabinet
     const cx = (c) => X(c) + W / 2, cy = (r) => Y(r) + H / 2;
     const out = [];
@@ -76,14 +100,21 @@
     });
     out.push(`</g>`);
     if (!opts.bare) {
-      for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + mB * 0.45)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
+      for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
       for (let r = 1; r <= rows; r++) out.push(`<text x="${f1(mL * 0.5)}" y="${f1(cy(r) + fs * 0.4)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">R${r}</text>`);
-      out.push(`<text x="${f1(mL)}" y="${f1(mT + rows * H + mB * 0.85)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · start bottom-left, vertical</text>`);
+      const y0 = mT + rows * H + base * 0.58;
+      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · start bottom-left, vertical</text>`);
+      LL.items.forEach((it, i) => {
+        const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;
+        const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";
+        out.push(`<line x1="${f1(mL)}" y1="${f1(yy - fs * 0.3)}" x2="${f1(ex)}" y2="${f1(yy - fs * 0.3)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/><text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
+      });
+      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
     }
     out.push(`</svg>`);
     return out.join("");
   }
 
-  const api = { buildSvg, PALETTE, DASH };
+  const api = { buildSvg, PALETTE, DASH, lineLegend, legendSwatchSvg };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSRender = api;
 })(typeof self !== "undefined" ? self : this);

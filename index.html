@@ -7,17 +7,31 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="IVS Wiring">
-<title>IVS dvLED Wiring Planner — Absen</title>
+<meta name="apple-mobile-web-app-title" content="connectION">
+<title>connectION — dvLED Wiring Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
+<link rel="preload" as="image" href="assets/ion-logo-tm.png">
 </head>
 <body>
+<div id="splash" class="splash" role="dialog" aria-label="connectION start screen" tabindex="0">
+  <div class="splash-inner">
+    <img class="splash-logo" src="assets/ion-logo-tm.png" alt="Ion Visual Solutions TM">
+    <img class="splash-gif" src="assets/ion-signature.gif" alt="Ion Visual Solutions — The last word in dvLED installation">
+    <div class="splash-title">connect<b>ION</b></div>
+    <div class="splash-sub">dvLED Wiring Planner</div>
+    <div class="splash-ver"><span id="spVer">v1.1.0</span> · <span id="spCat">Catalog …</span></div>
+    <div id="spStatus" class="splash-status">Checking for updates…</div>
+    <button id="spReload" class="splash-reload hidden" type="button">Update available — Tap to reload</button>
+    <div class="splash-tap">Tap anywhere to start</div>
+  </div>
+</div>
+
 <header class="topbar">
   <button id="drawerBtn" class="iconbtn drawer-btn" aria-label="Show setup controls">☰</button>
-  <div class="brand"><b>ION VISUAL</b> <span>dvLED Wiring Planner</span></div>
+  <div class="brand"><span class="logopill"><img id="hdrLogo" src="assets/ion-logo-tm-sm.png" alt="Ion Visual Solutions" width="48" height="32"></span><span class="appname">connect<b>ION</b></span><span class="appsub">dvLED Wiring Planner</span></div>
   <div class="mode" role="tablist" aria-label="Wiring mode">
     <button id="modeData" class="modebtn active" role="tab" aria-selected="true">DATA</button>
     <button id="modePower" class="modebtn" role="tab" aria-selected="false">POWER</button>
@@ -72,6 +86,7 @@
         <button id="btnPng" class="pill">PNG</button>
         <button id="btnPdf" class="pill">PDF</button>
       </div>
+      <div id="lineLegend" class="linelegend" aria-label="Line style legend"></div>
       <div id="inspector" class="inspector hidden"></div>
     </div>
     <nav class="tabs" role="tablist">

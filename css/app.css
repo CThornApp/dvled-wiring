@@ -5,7 +5,6 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-sys
 button,select,input{font:inherit;color:inherit}
 .hidden{display:none!important}
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) 8px calc(12px + var(--safe-l));background:#0a0d12;border-bottom:2px solid var(--acc)}
-.brand{font-size:14px;letter-spacing:.04em;white-space:nowrap}.brand b{color:var(--acc)}.brand span{color:var(--mut)}
 .mode{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}
 .modebtn{min-height:44px;min-width:84px;padding:0 14px;border:0;background:var(--panel);font-weight:800;letter-spacing:.06em;cursor:pointer}
 .modebtn.active#modeData{background:var(--data);color:#fff}.modebtn.active#modePower{background:var(--pow);color:#fff}
@@ -89,7 +88,6 @@ html,body{overflow-x:hidden}
 /* phones & tablets: controls live in a slide-over drawer so the diagram gets the screen */
 @media (max-width:999px){
   .drawer-btn{display:inline-flex}
-  .brand span{display:none}
   .controls{position:fixed;top:0;bottom:0;left:0;width:min(380px,88vw);z-index:40;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;padding-top:calc(10px + var(--safe-t));padding-bottom:calc(20px + var(--safe-b));box-shadow:4px 0 20px #000;align-content:start}
   body.drawer-open .controls{transform:none}
   .drawer-head{display:flex!important}
@@ -98,7 +96,7 @@ html,body{overflow-x:hidden}
   .modebtn{min-width:70px;padding:0 10px}
   .canvaswrap{height:calc(100dvh - 190px);min-height:300px}
 }
-@media (max-width:380px){ .brand{font-size:12px} .modebtn{min-width:60px;padding:0 8px;font-size:13px} }
+@media (max-width:380px){ .appname{font-size:15px} .modebtn{min-width:60px;padding:0 8px;font-size:13px} }
 /* phone landscape: diagram fills the sideways screen */
 @media (orientation:landscape) and (max-height:560px){
   .topbar{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}
@@ -113,4 +111,49 @@ html,body{overflow-x:hidden}
   .zoombar .iconbtn{min-width:40px;min-height:40px}
   .ovbar{flex-wrap:nowrap;overflow-x:auto;padding-top:4px;padding-bottom:calc(4px + var(--safe-b))}
   .ovbar .pill{min-height:38px;white-space:nowrap}
+}
+
+/* ---------- v1.1: brand / splash / line legend ---------- */
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logopill{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:9px;padding:3px 7px;height:42px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.logopill img{height:34px;width:auto;display:block}
+.appname{font-weight:700;font-size:17px;letter-spacing:.01em;color:var(--fg);white-space:nowrap}
+.appname b{color:var(--acc);font-weight:800}
+.appsub{display:none;color:var(--mut);font-size:13px;white-space:nowrap}
+@media (min-width:1000px){.appsub{display:inline}}
+@media (max-width:359px){.appname{display:none}}
+
+.splash{position:fixed;inset:0;z-index:200;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none;transition:opacity .35s ease,visibility .35s;padding:calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l));-webkit-tap-highlight-color:transparent}
+.splash.out{opacity:0;visibility:hidden;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(4px,1.4vh,12px);max-width:560px;width:100%}
+.splash-logo{height:clamp(90px,30vh,260px);width:auto;max-width:80vw;object-fit:contain}
+.splash-gif{width:min(88vw,360px);height:auto;aspect-ratio:294/60;display:block}
+.splash-title{font-size:clamp(24px,4.4vh,36px);font-weight:700;letter-spacing:.01em;margin-top:clamp(2px,1vh,10px)}
+.splash-title b{color:#c47f00;font-weight:800}
+.splash-sub{font-size:clamp(12px,2vh,15px);color:#555;margin-top:-4px}
+.splash-ver{font-size:clamp(11px,1.9vh,13px);color:#444;font-weight:600;letter-spacing:.02em}
+.splash-status{font-size:clamp(11px,1.9vh,13px);color:#666;min-height:1.3em}
+.splash-status.ok{color:#0a7a35}.splash-status.warn{color:#b45309}
+.splash-reload{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #c47f00;background:#fff3d6;color:#111;font-weight:800;cursor:pointer}
+.splash-tap{margin-top:clamp(4px,1.6vh,14px);font-size:clamp(14px,2.4vh,17px);color:#222;font-weight:600;animation:tapPulse 1.8s ease-in-out infinite}
+@keyframes tapPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@media (orientation:landscape) and (max-height:520px){
+  .splash-inner{gap:3px}.splash-logo{height:24vh}.splash-title{font-size:20px;margin-top:0}.splash-sub{display:none}
+}
+@media (prefers-reduced-motion:reduce){.splash-tap{animation:none}.splash{transition:none}}
+
+.linelegend{position:absolute;left:8px;bottom:8px;z-index:4;max-width:calc(100% - 16px);padding:6px 10px;border-radius:10px;background:rgba(13,17,23,.92);border:1px solid var(--line);font-size:12px;line-height:1.35;pointer-events:auto}
+.linelegend .ll-row{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.linelegend .ll-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.linelegend svg{width:38px;height:8px;flex:none;overflow:visible}
+.linelegend .ll-note{color:var(--mut);margin-top:3px;font-size:11px;white-space:normal}
+.linelegend b{color:var(--fg)}
+.inspector{bottom:calc(8px + var(--ll-h,56px))}
+.ll-tab{margin:0 0 10px}
+.ll-tab .ll-item{display:flex;align-items:center;gap:10px;margin:4px 0;white-space:normal}
+.ll-tab svg{width:64px;height:10px;flex:none;overflow:visible}
+@media (orientation:landscape) and (max-height:560px){
+  .viewlabel{left:auto!important;right:calc(8px + var(--safe-r));bottom:4px}
+  .linelegend{left:calc(8px + var(--safe-l));bottom:4px;font-size:11px;padding:4px 8px;max-width:62%}
+  .linelegend .ll-note{display:none}
 }

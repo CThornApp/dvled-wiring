@@ -1,4 +1,4 @@
-# Verified spec sheet — IVS dvLED Wiring Planner v1 (catalog 2026.12.02-1)
+# Verified spec sheet — connectION v1 (catalog 2026.12.02-1)
 
 Verified 2026-12-02 against official Absen and NovaStar PDFs. Every link below returned HTTP 200 that day.
 Provenance tags: **DATASHEET** / **MANUAL** = official document · **CALC** = arithmetic on official values · **DERIVED** = conservative estimate where Absen publishes nothing (confirm with Absen) · **NEC** = code calculation.
