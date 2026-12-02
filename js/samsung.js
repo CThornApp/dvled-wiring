@@ -27,16 +27,53 @@
       blockPxW: (cab.igBlockPx || [1920, 1080])[0], blockPxH: (cab.igBlockPx || [1920, 1080])[1] };
   }
 
-  /* Tile the wall into I/G blocks from the TOP-LEFT (configurator convention). */
+  /* S-Box canvas size (4K 3840×2160 or 8K 7680×4320). Prefer catalog maxW/maxH; fall back from maxPx. */
+  function sboxCanvas(sbox) {
+    const eightK = (sbox.maxPx || 0) > 8294400;
+    return { maxW: sbox.maxW || (eightK ? 7680 : 3840), maxH: sbox.maxH || (eightK ? 4320 : 2160) };
+  }
+  /* How many FHD/port blocks (and cabinets) fit in one S-Box canvas, as a rectangle of at most sbox.ports ports. */
+  function sboxTileSize(cab, sbox) {
+    const d = derived(cab), { maxW, maxH } = sboxCanvas(sbox);
+    const bw = Math.max(1, Math.floor(d.blockPxW / cab.pxW)), bh = Math.max(1, Math.floor(d.blockPxH / cab.pxH));
+    let pbW = Math.max(1, Math.floor(maxW / d.blockPxW)), pbH = Math.max(1, Math.floor(maxH / d.blockPxH));
+    if (pbW * pbH > sbox.ports) {
+      let best = [1, 1], score = -1;
+      for (let w = 1; w <= pbW; w++) for (let h = 1; h <= pbH; h++) {
+        if (w * h > sbox.ports) continue;
+        const s = w * h * 1000 - Math.abs(w / h - pbW / pbH);
+        if (s > score) { score = s; best = [w, h]; }
+      }
+      pbW = best[0]; pbH = best[1];
+    }
+    return { bw, bh, pbW, pbH, sbCols: pbW * bw, sbRows: pbH * bh, maxW, maxH };
+  }
+  /* Tile a rectangle into I/G (port) blocks from the TOP-LEFT (configurator convention). */
+  function tileBlocksInRect(c0, c1, r0, r1, bw, bh) {
+    const blocks = [];
+    for (let top = r1; top >= r0; top -= bh) {
+      const br0 = Math.max(r0, top - bh + 1), br1 = top;
+      for (let bc0 = c0; bc0 <= c1; bc0 += bw) blocks.push({ c0: bc0, c1: Math.min(c1, bc0 + bw - 1), r0: br0, r1: br1 });
+    }
+    blocks.forEach((b) => { b.w = b.c1 - b.c0 + 1; b.h = b.r1 - b.r0 + 1; b.n = b.w * b.h; });
+    return blocks;
+  }
+  /* Snap the wall into S-Box canvases from the top-left. Remainders (right, bottom, corner) each get a new S-Box. */
+  function tileSboxCanvases(cols, rows, cab, sbox) {
+    const S = sboxTileSize(cab, sbox);
+    const canvases = [];
+    for (let top = rows; top >= 1; top -= S.sbRows) {
+      const r0 = Math.max(1, top - S.sbRows + 1), r1 = top;
+      for (let c0 = 1; c0 <= cols; c0 += S.sbCols) canvases.push({ c0, c1: Math.min(cols, c0 + S.sbCols - 1), r0, r1 });
+    }
+    canvases.forEach((cv, i) => { cv.w = cv.c1 - cv.c0 + 1; cv.h = cv.r1 - cv.r0 + 1; cv.unit = i + 1; });
+    return Object.assign({ canvases }, S);
+  }
+  /* Whole-wall I/G block list (no S-Box grouping). Kept for tests and tooling. */
   function tileBlocks(cols, rows, cab) {
     const d = derived(cab);
     const bw = Math.max(1, Math.floor(d.blockPxW / cab.pxW)), bh = Math.max(1, Math.floor(d.blockPxH / cab.pxH));
-    const blocks = [];
-    for (let top = rows; top >= 1; top -= bh) {
-      const r0 = Math.max(1, top - bh + 1), r1 = top;
-      for (let c0 = 1; c0 <= cols; c0 += bw) blocks.push({ c0, c1: Math.min(cols, c0 + bw - 1), r0, r1 });
-    }
-    blocks.forEach((b) => { b.w = b.c1 - b.c0 + 1; b.h = b.r1 - b.r0 + 1; b.n = b.w * b.h; });
+    const blocks = tileBlocksInRect(1, cols, 1, rows, bw, bh);
     return { blocks, maxCols: bw, maxRows: bh };
   }
 
@@ -85,32 +122,34 @@
 
   function allocateData(cat, cab, sbox, cols, rows) {
     const d = derived(cab); const ig = igTypeOf(cat, sbox);
-    const T = tileBlocks(cols, rows, cab);
-    const strip = isStrip(cab);
+    const T = tileSboxCanvases(cols, rows, cab, sbox);
     const chains = [], sboxes = [];
-    T.blocks.forEach((b, i) => {
-      const unit = Math.floor(i / sbox.ports) + 1, port = (i % sbox.ports) + 1;
-      if (!sboxes[unit - 1]) sboxes[unit - 1] = { index: unit, ports: [], px: 0 };
-      const cells = blockPath(b);
-      const hops = cells.slice(1).map((c, j) => ({ from: cells[j], to: c, kind: hopKind(cells[j], c) }));
-      const retHop = cells.length > 1 ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
-      const px = cells.length * d.px;
-      const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: `IG${i + 1}`, cells, px,
-        pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
-      sboxes[unit - 1].ports.push(ch.id); sboxes[unit - 1].px += px; chains.push(ch);
-    });
     const warnings = [];
-    sboxes.forEach((k) => {
-      let c0 = 1e9, c1 = 0, r0 = 1e9, r1 = 0;
-      k.ports.forEach((id) => { const b = chains[id].block; c0 = Math.min(c0, b.c0); c1 = Math.max(c1, b.c1); r0 = Math.min(r0, b.r0); r1 = Math.max(r1, b.r1); });
-      k.regionW = (c1 - c0 + 1) * cab.pxW; k.regionH = (r1 - r0 + 1) * cab.pxH; k.pct = k.px / sbox.maxPx;
+    T.canvases.forEach((cv) => {
+      const unit = cv.unit;
+      const blocks = tileBlocksInRect(cv.c0, cv.c1, cv.r0, cv.r1, T.bw, T.bh);
+      if (blocks.length > sbox.ports) warnings.push(`S-Box ${unit} would need ${blocks.length} I/G ports; ${sbox.name} has ${sbox.ports}.`);
+      const k = { index: unit, ports: [], px: 0, c0: cv.c0, c1: cv.c1, r0: cv.r0, r1: cv.r1,
+        regionW: cv.w * cab.pxW, regionH: cv.h * cab.pxH };
+      sboxes.push(k);
+      blocks.forEach((b) => {
+        const i = chains.length, port = k.ports.length + 1;
+        const cells = blockPath(b);
+        const hops = cells.slice(1).map((c, j) => ({ from: cells[j], to: c, kind: hopKind(cells[j], c) }));
+        const retHop = cells.length > 1 ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
+        const px = cells.length * d.px;
+        const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: `IG${i + 1}`, cells, px,
+          pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
+        k.ports.push(ch.id); k.px += px; chains.push(ch);
+      });
+      k.pct = k.px / sbox.maxPx;
     });
     if (cab.sboxes && !cab.sboxes.includes(sbox.id)) warnings.push(`${sbox.name} is not listed as compatible with ${cab.name} (${cab.family}). Use: ${cab.sboxes.join(", ")}.`);
     const igCount = chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
     const igExtra = Math.max(0, igCount - igIncluded);
     const addOn = ig.addOnSku ? { sku: ig.addOnSku, qty: Math.ceil(igExtra / (ig.addOnQty || 1)) } : null;
     if (igExtra && !addOn) warnings.push(`${igCount} I/G cards needed but ${sbox.name} ×${sboxes.length} supplies ${igIncluded}. Order ${igExtra} extra I/G card(s) — confirm SKU with Samsung.`);
-    return { brand: "samsung", portPx: d.blockPxW * d.blockPxH, perPort: T.maxCols * T.maxRows, blockMax: [T.maxCols, T.maxRows], chains, controllers: sboxes, warnings,
+    return { brand: "samsung", portPx: d.blockPxW * d.blockPxH, perPort: T.bw * T.bh, blockMax: [T.bw, T.bh], chains, controllers: sboxes, warnings,
       ig: { type: ig, count: igCount, included: igIncluded, extra: igExtra, addOn }, trunk: sbox.trunk };
   }
 
@@ -229,6 +268,6 @@
     return out;
   }
 
-  const api = { compute, recommend, tileBlocks, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
+  const api = { compute, recommend, tileBlocks, tileSboxCanvases, sboxTileSize, sboxCanvas, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSSamsung = api;
 })(typeof self !== "undefined" ? self : this);

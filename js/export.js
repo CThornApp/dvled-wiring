@@ -102,7 +102,7 @@
       title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : `POWER (${(r.power && r.power.volts) || 120} VAC 20 A)`}`,
       l2: `Ion Visual Solutions    Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "-"}    Date: ${new Date().toLocaleDateString("en-US")}`,
       l3: r.brand === "samsung"
-        ? `Samsung ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  S-Box ${r.ctrl.name} (${r.ctrl.trunk})  |  ${r.data.ig.count} I/G cards  |  FRONT VIEW - looking at display face`
+        ? `Samsung ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  ${r.summary.ctrlLabel} (${r.ctrl.trunk})  |  ${r.data.ig.count} I/G cards  |  FRONT VIEW - looking at display face`
         : `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
     };
   }

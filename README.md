@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen + Samsung)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.4
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.5
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 

@@ -86,7 +86,8 @@
     const LL = opts.bare ? null : lineLegend(res, mode);
     const SAM = res.brand === "samsung" && mode === "data";
     const llLines = LL ? LL.items.length + 1 : 0;
-    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * 0.25, mR = opts.bare ? 0 : base * 0.25;
+    const multiSb = SAM && res.data.controllers && res.data.controllers.length > 1;
+    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * (multiSb ? 0.42 : 0.25), mR = opts.bare ? 0 : base * 0.25;
     const totW = Math.max(mL + cols * W + mR, opts.bare ? 0 : mL + fs * 26), totH = mT + rows * H + mB;
     const X = (c) => mL + (c - 1) * W, Y = (r) => mT + (rows - r) * H; // top-left of cabinet
     const cx = (c) => X(c) + W / 2, cy = (r) => Y(r) + H / 2;
@@ -107,6 +108,16 @@
       const step = mode === "data" ? cell.dStep : cell.pStep;
       if (step) out.push(`<text x="${f1(X(c) + base * 0.06)}" y="${f1(Y(r) + fs * 1.05)}" font-size="${f1(fs * 0.8)}" fill="${fg}" fill-opacity="0.8">#${step}</text>`);
       out.push(`</g>`);
+    }
+    if (SAM && res.data.controllers && res.data.controllers.length > 1) { // one outline + label per S-Box canvas
+      const frame = theme === "dark" ? "#e8edf2" : "#1a1f24";
+      res.data.controllers.forEach((k) => {
+        if (k.c0 == null) return;
+        const pad = sw * 0.6, x = X(k.c0) + pad, y = Y(k.r1) + pad, rw = (k.c1 - k.c0 + 1) * W - pad * 2, rh = (k.r1 - k.r0 + 1) * H - pad * 2;
+        out.push(`<rect class="sboxframe" data-sbox="${k.index}" x="${f1(x)}" y="${f1(y)}" width="${f1(rw)}" height="${f1(rh)}" fill="none" stroke="${frame}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 1.6)} ${f1(sw * 0.9)}" opacity="0.85"/>`);
+        const lw = fs * 5.2, lh = fs * 1.35, lx = x + sw, ly = Math.max(1, y - lh - sw);
+        out.push(`<g class="sboxlabel"><rect x="${f1(lx)}" y="${f1(ly)}" width="${f1(lw)}" height="${f1(lh)}" rx="${f1(fs * 0.2)}" fill="${frame}" fill-opacity="0.88"/><text x="${f1(lx + lw / 2)}" y="${f1(ly + lh * 0.74)}" font-size="${f1(fs * 0.85)}" font-weight="800" fill="${theme === "dark" ? "#111" : "#fff"}" text-anchor="middle">S-BOX ${k.index}</text></g>`);
+      });
     }
     // chains
     const chains = chainsFor(res, mode);
@@ -189,7 +200,7 @@
           : `<line x1="${f1(mL)}" y1="${f1(midy)}" x2="${f1(ex)}" y2="${f1(midy)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/>`;
         out.push(`${swatch}<text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
       });
-      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." : LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." + (res.data.controllers.length > 1 ? " Dashed frame = one S-Box canvas (remainders get their own S-Box)." : "") : LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
     }
     out.push(`</svg>`);
     return out.join("");
