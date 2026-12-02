@@ -1,8 +1,8 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 2,
-  "version": "2026.12.02-3",
-  "updatedAt": "2026-12-02T12:40:00-06:00",
+  "version": "2026.12.02-4",
+  "updatedAt": "2026-12-02T15:45:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
     "datasheet": "Official manufacturer datasheet / spec sheet",
@@ -969,7 +969,7 @@
       "series": "Samsung IEA",
       "family": "IEA",
       "name": "IE025A",
-      "model": null,
+      "model": "LH025IEACLS",
       "pitch": 2.5,
       "wMm": 960,
       "hMm": 540,
@@ -1022,7 +1022,7 @@
       "series": "Samsung IEA",
       "family": "IEA",
       "name": "IE040A",
-      "model": null,
+      "model": "LH040IEACLS",
       "pitch": 4.0,
       "wMm": 960,
       "hMm": 540,
@@ -1075,7 +1075,7 @@
       "series": "Samsung IEA-F",
       "family": "IEA-F",
       "name": "IE015A-F",
-      "model": null,
+      "model": "LH015IEACFS",
       "pitch": 1.5,
       "wMm": 240,
       "hMm": 540,
@@ -1183,7 +1183,7 @@
       "series": "Samsung IEA-F",
       "family": "IEA-F",
       "name": "IE025A-F",
-      "model": null,
+      "model": "LH025IEACFS",
       "pitch": 2.5,
       "wMm": 240,
       "hMm": 540,
@@ -1224,6 +1224,60 @@
       ],
       "runNote": "IEA manual: 10 per daisy chain at 110 V, 20 at 220 V; 60 W max (brochure).",
       "dataNote": "Narrow ¼-width cabinet; FHD pixel cap per I/G (20×5 cabinets).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE040A-F",
+      "brand": "samsung",
+      "series": "Samsung IEA-F",
+      "family": "IEA-F",
+      "name": "IE040A-F",
+      "model": "LH040IEACFS",
+      "pitch": 4,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 60,
+      "pxH": 135,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 20,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 800,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIeaManual2025",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 60 W max, 20 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 32×8 cabinets; one 4K S-Box canvas = 64×16 cabinets.",
       "wiringNotes": [
         "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
@@ -1276,6 +1330,162 @@
       ],
       "runNote": "Configurator (6×3, 4×2): 2 cabinets per daisy chain at 110 V, 4 at 208/230 V; 190 W max (typical 127 W = 2,286 W ÷ 18, calc).",
       "dataNote": "Configurator: SBB-CS4FPGS (copper HDBT); 1 I/G = 3×3 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE020A-E",
+      "brand": "samsung",
+      "series": "Samsung IEA-E",
+      "family": "IEA-E",
+      "name": "IE020A-E",
+      "model": "LH020IEAELS",
+      "pitch": 2,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 177,
+      "wTyp": 118,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4FPGS",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIeaePage",
+        "samCs4fManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 2 cabinets per daisy chain at 110 V, 4 at 208/220/230 V; 177 W max, 118 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 4×4 cabinets; one 4K S-Box canvas = 8×8 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE015A-EF",
+      "brand": "samsung",
+      "series": "Samsung IEA-EF",
+      "family": "IEA-EF",
+      "name": "IE015A-EF",
+      "model": "LH015IEAEFS",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 160,
+      "pxH": 360,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 40,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4FPGS",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIeaePage",
+        "samCs4fManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 60 W max, 40 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 12×3 cabinets; one 4K S-Box canvas = 24×6 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE020A-EF",
+      "brand": "samsung",
+      "series": "Samsung IEA-EF",
+      "family": "IEA-EF",
+      "name": "IE020A-EF",
+      "model": "LH020IEAEFS",
+      "pitch": 2,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 120,
+      "pxH": 270,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 40,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4FPGS",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIeaePage",
+        "samCs4fManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 60 W max, 40 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 16×4 cabinets; one 4K S-Box canvas = 32×8 cabinets.",
       "wiringNotes": [
         "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
@@ -1451,7 +1661,7 @@
       "kg": 11.8,
       "lbs": 26.01,
       "wMax": 360,
-      "wTyp": null,
+      "wTyp": 117,
       "chain110": 1,
       "chain220": 3,
       "chainSrc": "manual",
@@ -1483,6 +1693,59 @@
       ],
       "runNote": "IER/IFR manual: 1 cabinet per power input at 110 V (no daisy chain), 3 at 220 V. 360 W max = 694 W/m² (product page) × 0.5184 m² (calc).",
       "dataNote": "1 I/G = 3×3 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF020R",
+      "brand": "samsung",
+      "series": "Samsung IFR",
+      "family": "IFR",
+      "name": "IF020R",
+      "model": "LH020IFRCLS",
+      "pitch": 2,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 260,
+      "wTyp": 87,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 1600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 2 cabinets per daisy chain at 110 V, 4 at 208/220/230 V; 260 W max, 87 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 4×4 cabinets; one 4K S-Box canvas = 8×8 cabinets.",
       "wiringNotes": [
         "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
@@ -1538,6 +1801,424 @@
       ],
       "runNote": "Configurator (8×4) and IFR manual agree: 2 per daisy chain at 110 V, 4 at 208/230 V; 260 W max.",
       "dataNote": "Configurator: 3072×864 wall = 2 I/G blocks (5×4 + 3×4).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF040R",
+      "brand": "samsung",
+      "series": "Samsung IFR",
+      "family": "IFR",
+      "name": "IF040R",
+      "model": "LH040IFRCLS",
+      "pitch": 4,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 240,
+      "pxH": 135,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 260,
+      "wTyp": 87,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 1500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 2 cabinets per daisy chain at 110 V, 4 at 208/220/230 V; 260 W max, 87 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 8×8 cabinets; one 4K S-Box canvas = 16×16 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF015R-F",
+      "brand": "samsung",
+      "series": "Samsung IFR-F",
+      "family": "IFR-F",
+      "name": "IF015R-F",
+      "model": "LH015IFRCFS",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 160,
+      "pxH": 360,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 95,
+      "wTyp": 40,
+      "chain110": 7,
+      "chain220": 15,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 1600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 7 cabinets per daisy chain at 110 V, 15 at 208/220/230 V; 95 W max, 40 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 12×3 cabinets; one 4K S-Box canvas = 24×6 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF020R-F",
+      "brand": "samsung",
+      "series": "Samsung IFR-F",
+      "family": "IFR-F",
+      "name": "IF020R-F",
+      "model": "LH020IFRCFS",
+      "pitch": 2,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 120,
+      "pxH": 270,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 80,
+      "wTyp": 30,
+      "chain110": 7,
+      "chain220": 15,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 1600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 7 cabinets per daisy chain at 110 V, 15 at 208/220/230 V; 80 W max, 30 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 16×4 cabinets; one 4K S-Box canvas = 32×8 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF025R-F",
+      "brand": "samsung",
+      "series": "Samsung IFR-F",
+      "family": "IFR-F",
+      "name": "IF025R-F",
+      "model": "LH025IFRCFS",
+      "pitch": 2.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 96,
+      "pxH": 216,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 80,
+      "wTyp": 30,
+      "chain110": 7,
+      "chain220": 15,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 2000,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 7 cabinets per daisy chain at 110 V, 15 at 208/220/230 V; 80 W max, 30 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 20×5 cabinets; one 4K S-Box canvas = 40×10 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF040R-F",
+      "brand": "samsung",
+      "series": "Samsung IFR-F",
+      "family": "IFR-F",
+      "name": "IF040R-F",
+      "model": "LH040IFRCFS",
+      "pitch": 4,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 60,
+      "pxH": 135,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 80,
+      "wTyp": 30,
+      "chain110": 7,
+      "chain220": 15,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 1500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 7 cabinets per daisy chain at 110 V, 15 at 208/220/230 V; 80 W max, 30 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 32×8 cabinets; one 4K S-Box canvas = 64×16 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF015R-M",
+      "brand": "samsung",
+      "series": "Samsung IFR-M",
+      "family": "IFR-M",
+      "name": "IF015R-M",
+      "model": "LH015IFRILS",
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 11.8,
+      "lbs": 26.01,
+      "wMax": 190,
+      "wTyp": 105,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4BPGS",
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4BPGS",
+      "brightness": 1700,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 2 cabinets per daisy chain at 110 V, 4 at 208/220/230 V; 190 W max, 105 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 3×3 cabinets; one 4K S-Box canvas = 6×6 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF015R-MF",
+      "brand": "samsung",
+      "series": "Samsung IFR-MF",
+      "family": "IFR-MF",
+      "name": "IF015R-MF",
+      "model": "LH015IFRIFS",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 160,
+      "pxH": 360,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 40,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4BPGS",
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4BPGS",
+      "brightness": 1700,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 60 W max, 40 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 12×3 cabinets; one 4K S-Box canvas = 24×6 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE012F",
+      "brand": "samsung",
+      "series": "Samsung IEF",
+      "family": "IEF",
+      "name": "IE012F",
+      "model": "LH012IEFAAA",
+      "pitch": 1.25,
+      "wMm": 600.1,
+      "hMm": 337.5,
+      "dMm": 50.1,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 5.4,
+      "lbs": 11.9,
+      "wMax": 100,
+      "wTyp": 67,
+      "chain110": 5,
+      "chain220": 10,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4BPGS",
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4BPGS",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "configurator"
+      },
+      "sources": [
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): 5 cabinets per daisy chain at 110 V, 10 at 208/220/230 V; 100 W max, 67 W typical per cabinet.",
+      "dataNote": "Configurator: 1 I/G (FHD 1920×1080) = 4×4 cabinets; one 4K S-Box canvas = 8×8 cabinets.",
       "wiringNotes": [
         "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
@@ -1832,7 +2513,11 @@
         "IEA-F",
         "IEA-E",
         "IFR",
-        "IFR-F"
+        "IFR-F",
+        "IEA-EF",
+        "IFR-M",
+        "IFR-MF",
+        "IEF"
       ],
       "tier": 1,
       "notes": "CS4F. HDBT 1–4 → I/G cards via LAN cable. Configurator choice for IE015A-E and current IE015A (Dec 2026). 4 OCM supplied (I/G count = ports; calc).",
@@ -1860,7 +2545,10 @@
         "IFR",
         "IFR-F",
         "IWB",
-        "IWC"
+        "IWC",
+        "IFR-M",
+        "IFR-MF",
+        "IEF"
       ],
       "tier": 3,
       "notes": "CS4B. 4× ONE CONNECT (QSFP+ optical, modules sold separately, up to 10 km) → optical I/G cards. 4 OCM supplied.",
