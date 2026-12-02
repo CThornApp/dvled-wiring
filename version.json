@@ -1,7 +1,7 @@
 {
   "app": "connectION",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "catalog": "2026.12.02-3",
   "released": "2026-12-02",
-  "notes": "v1.3.2: Samsung leapfrog hops drawn as simple angled lines (Samsung Display Configurator style), not curved LEAP arcs. v1.3.1: Samsung OCM routing now follows the Samsung Display Configurator data-flow drawings — leapfrog on 1-wide / 1-high sections, configurator loop on larger blocks, every OCM hop and the return to the I/G card kept within ~1.5 m (adjacent, diagonal return or one-cabinet leap). Catalog unchanged (2026.12.02-3). Samsung engine: brand selector (Absen / Samsung), Samsung S-Boxes (copper HDBT & fiber), I/G cards per block with tappable details, OCM chains with redundancy return, Samsung daisy-chain power rules (no Absen PF factor), up to 64 columns. Catalog schema v2."
+  "notes": "v1.3.3: leapfrog drawing matches Samsung configurator clips — straight lines for adjacent hops, 2-segment V-chevrons only when skipping a cabinet (outbound above/left, return below/right). v1.3.1: Samsung OCM routing now follows the Samsung Display Configurator data-flow drawings — leapfrog on 1-wide / 1-high sections, configurator loop on larger blocks, every OCM hop and the return to the I/G card kept within ~1.5 m (adjacent, diagonal return or one-cabinet leap). Catalog unchanged (2026.12.02-3). Samsung engine: brand selector (Absen / Samsung), Samsung S-Boxes (copper HDBT & fiber), I/G cards per block with tappable details, OCM chains with redundancy return, Samsung daisy-chain power rules (no Absen PF factor), up to 64 columns. Catalog schema v2."
 }

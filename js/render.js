@@ -45,19 +45,33 @@
   function legendSwatchSvg(dash, color, w, h, zag) {
     if (zag) {
       const y = h * 0.78, peak = h * 0.18;
-      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="1,${y} ${w * 0.32},${y} ${w * 0.5},${peak} ${w * 0.68},${y} ${w - 1},${y}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="miter" stroke-linecap="round"/></svg>`;
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="1,${y} ${w / 2},${peak} ${w - 1},${y}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="miter" stroke-linecap="round"/></svg>`;
     }
     const da = dash ? ` stroke-dasharray="${dash.split(" ").map((v) => v * 3).join(" ")}"` : "";
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="1" y1="${h / 2}" x2="${w - 1}" y2="${h / 2}" stroke="${color}" stroke-width="3" stroke-linecap="round"${da}/></svg>`;
   }
-  /* Samsung configurator leapfrog: a sharp two-segment chevron around the skipped cabinet.
-   * Horizontal: leftward peaks above, rightward peaks below. Vertical: upward peaks left, downward peaks right.
-   * Keeps outbound and return on opposite sides, inside the strip (offset 0.42 of the cross dimension). */
-  function leapVertex(x1, y1, x2, y2, W, H) {
+  /* Samsung configurator leapfrog (Chas clips: 4-cab and 8-cab rows):
+   * Adjacent hops stay on the cabinet centerline (pure straight). Only a skip (|dc| or |dr| === 2)
+   * is a 2-segment V: start → apex over the skipped cabinet's center → end.
+   * Outbound (away from the I/G: left along a row, up a column) peaks above / left.
+   * Return (back toward the I/G) peaks below / right, so the two directions never stack.
+   * Apex height aims for a clearly readable ~22° chevron, clamped to the seam when a neighbouring
+   * row/column is occupied and allowed to rise into empty space on a standalone 1-wide strip. */
+  function leapVertex(x1, y1, x2, y2, W, H, room) {
     const dx = x2 - x1, dy = y2 - y1, horiz = Math.abs(dx) >= Math.abs(dy);
-    const off = (horiz ? H : W) * 0.42;
+    const want = Math.max((horiz ? H : W) * 0.42, (Math.hypot(dx, dy) / 2) * Math.tan((22 * Math.PI) / 180));
+    const off = Math.min(want, room != null ? room : (horiz ? H : W) * 0.52);
     return [horiz ? (x1 + x2) / 2 : (x1 + x2) / 2 + (dy > 0 ? off : -off),
             horiz ? (y1 + y2) / 2 + (dx > 0 ? off : -off) : (y1 + y2) / 2];
+  }
+  function leapRoom(c1, r1, c2, r2, cols, rows, W, H) {
+    const sc = (c1 + c2) / 2, sr = (r1 + r2) / 2;
+    if (Math.abs(c2 - c1) >= Math.abs(r2 - r1)) { // horizontal: left → above, right → below
+      if (c2 - c1 < 0) return (sr + 1 <= rows ? 0.52 : 0.95) * H; // top edge of wall: plenty of room
+      return (sr - 1 >= 1 ? 0.52 : 0.62) * H; // bottom row: stay clear of the C1, C2… labels
+    }
+    const neighbour = (r2 > r1) ? sc - 1 >= 1 : sc + 1 <= cols; // up → left, down → right
+    return (neighbour ? 0.52 : 0.95) * W;
   }
 
   /* opts: { bare:boolean, theme:"dark"|"light", selected:"c,r" } */
@@ -100,7 +114,8 @@
         hops.forEach((h, i) => {
           const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
           if (h.kind === "leap") {
-            const [qx, qy] = leapVertex(x1, y1, x2, y2, W, H);
+            const room = leapRoom(h.from[0], h.from[1], h.to[0], h.to[1], cols, rows, W, H);
+            const [qx, qy] = leapVertex(x1, y1, x2, y2, W, H, room);
             segs.push({ d: `M${f1(x1)},${f1(y1)} L${f1(qx)},${f1(qy)} L${f1(x2)},${f1(y2)}`, leap: true, m: [(qx + x2) / 2, (qy + y2) / 2], a: Math.atan2(y2 - qy, x2 - qx) });
           } else segs.push({ d: `M${f1(x1)},${f1(y1)} L${f1(x2)},${f1(y2)}`, leap: false, m: [(x1 + x2) / 2, (y1 + y2) / 2], a: Math.atan2(y2 - y1, x2 - x1) });
         });
@@ -132,8 +147,9 @@
       out.push(`<g class="start"><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pillW)}" height="${f1(pillH)}" rx="${f1(pillH / 2)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.45)}"/><text x="${f1(px + pillW / 2)}" y="${f1(py + pillH * 0.72)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(ch.label)}</text></g>`);
       if (SAM && res.data.chains[ch.id].ret) { // OCM redundancy return: last cabinet → I/G (short hop: adjacent, diagonal or one leap)
         const ig = res.data.chains[ch.id].igCell; const ex = cx(ec), ey = cy(er), gx = cx(ig[0]) + W * 0.2, gy = cy(ig[1]) + H * 0.2;
-        const leapRet = (res.data.chains[ch.id].retHop || {}).kind === "leap";
-        const d = leapRet ? (([qx, qy]) => `M${f1(ex)},${f1(ey)} L${f1(qx)},${f1(qy)} L${f1(gx)},${f1(gy)}`)(leapVertex(ex, ey, gx, gy, W, H)) : `M${f1(ex)},${f1(ey)} L${f1(gx)},${f1(gy)}`;
+        const rh = res.data.chains[ch.id].retHop || {};
+        const leapRet = rh.kind === "leap";
+        const d = leapRet ? (([qx, qy]) => `M${f1(ex)},${f1(ey)} L${f1(qx)},${f1(qy)} L${f1(gx)},${f1(gy)}`)(leapVertex(ex, ey, gx, gy, W, H, leapRoom(rh.from[0], rh.from[1], rh.to[0], rh.to[1], cols, rows, W, H))) : `M${f1(ex)},${f1(ey)} L${f1(gx)},${f1(gy)}`;
         out.push(`<path class="ocmret" d="${d}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 0.9)} ${f1(sw * 0.9)}" stroke-linecap="round" stroke-linejoin="miter"/>`);
       }
       const sbW = fs * 4.6, sbH = fs * 1.35, sbx = X(sc) + W / 2 - sbW / 2, sby = Y(sr) + H * 0.12 + fs * 0.6;
@@ -164,7 +180,7 @@
         const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";
         const midy = yy - fs * 0.3;
         const swatch = it.zag
-          ? `<polyline points="${f1(mL)},${f1(midy)} ${f1(mL + (ex - mL) * 0.32)},${f1(midy)} ${f1(mL + (ex - mL) * 0.5)},${f1(midy - fs * 0.55)} ${f1(mL + (ex - mL) * 0.68)},${f1(midy)} ${f1(ex)},${f1(midy)}" fill="none" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linejoin="miter" stroke-linecap="round"/>`
+          ? `<polyline points="${f1(mL)},${f1(midy)} ${f1((mL + ex) / 2)},${f1(midy - fs * 0.7)} ${f1(ex)},${f1(midy)}" fill="none" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linejoin="miter" stroke-linecap="round"/>`
           : `<line x1="${f1(mL)}" y1="${f1(midy)}" x2="${f1(ex)}" y2="${f1(midy)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/>`;
         out.push(`${swatch}<text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
       });
