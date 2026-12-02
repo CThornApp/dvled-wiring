@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IVS Wiring">
+<title>IVS dvLED Wiring Planner — Absen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="drawerBtn" class="iconbtn drawer-btn" aria-label="Show setup controls">☰</button>
+  <div class="brand"><b>ION VISUAL</b> <span>dvLED Wiring Planner</span></div>
+  <div class="mode" role="tablist" aria-label="Wiring mode">
+    <button id="modeData" class="modebtn active" role="tab" aria-selected="true">DATA</button>
+    <button id="modePower" class="modebtn" role="tab" aria-selected="false">POWER</button>
+  </div>
+  <div class="topsum" id="topSum"></div>
+</header>
+
+<div id="banner" class="banner hidden"></div>
+
+<main class="layout">
+  <aside id="controls" class="controls" aria-label="Setup">
+    <div class="drawer-head"><b>Setup</b><button id="drawerClose" class="iconbtn" aria-label="Close setup">✕</button></div>
+    <label>dvLED Product<select id="selCab"></select></label>
+    <label>Controller <span id="recHint" class="hint"></span><select id="selCtrl"></select></label>
+    <div class="row2">
+      <label>Columns<input id="inCols" type="number" inputmode="numeric" min="1" max="40" value="8"></label>
+      <span class="times">×</span>
+      <label>Rows<input id="inRows" type="number" inputmode="numeric" min="1" max="20" value="8"></label>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="row2 toggles">
+      <label class="chk">Bit depth
+        <select id="selBits"><option value="8">8-bit (default)</option><option value="10">10-bit</option></select></label>
+      <label class="chk">Chain fill
+        <select id="selFill"><option value="column">Whole columns (manual style)</option><option value="serpentine">Max fill (serpentine)</option></select></label>
+    </div>
+    <label class="chk inline"><input id="chkAbsen" type="checkbox" checked> Absen design factor (W ÷ PF 0.9 × 1.15) for circuits</label>
+    <label class="chk inline"><input id="chkMaxBreaker" type="checkbox"> Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)</label>
+    <details class="proj"><summary>Project info (export header)</summary>
+      <label>Project name / Quote #<input id="inProj" type="text" placeholder="e.g. 26626 Navy RMN"></label>
+      <label>Customer<input id="inCust" type="text" placeholder="Customer company"></label>
+      <label>Prepared by<input id="inBy" type="text" placeholder="Ion Visual Solutions"></label>
+    </details>
+    <p class="tiny">120 VAC / 20 A basis · Front view · Vertical routing from bottom-left.</p>
+  </aside>
+  <div id="scrim" class="scrim hidden"></div>
+
+  <section class="stage">
+    <button id="cfgChip" class="cfgchip" aria-label="Change setup">⚙ <span id="cfgChipTxt">Setup</span> <em>change</em></button>
+    <div class="viewlabel"><span id="viewLabel">FRONT VIEW — Looking at Display Face</span><span id="modeLabel" class="modetag">DATA WIRING</span></div>
+    <div id="canvasWrap" class="canvaswrap">
+      <div id="svgHost" class="svghost"></div>
+      <div class="zoombar">
+        <button id="zIn" class="iconbtn" aria-label="Zoom in">＋</button>
+        <button id="zOut" class="iconbtn" aria-label="Zoom out">－</button>
+        <button id="zFit" class="iconbtn txt" aria-label="Fit wall">Fit</button>
+        <button id="z100" class="iconbtn txt" aria-label="Zoom to 4 cabinets">1:1</button>
+        <button id="zReset" class="iconbtn txt" aria-label="Reset view">Reset</button>
+      </div>
+      <div class="actionbar">
+        <button id="btnOverlay" class="pill">📷 Overlay / Camera</button>
+        <button id="btnPng" class="pill">PNG</button>
+        <button id="btnPdf" class="pill">PDF</button>
+      </div>
+      <div id="inspector" class="inspector hidden"></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="summary">Summary</button>
+      <button class="tab" data-tab="legend">Legend</button>
+      <button class="tab" data-tab="manuals">Manuals &amp; Notes</button>
+    </nav>
+    <div id="panel-summary" class="panel"></div>
+    <div id="panel-legend" class="panel hidden"></div>
+    <div id="panel-manuals" class="panel hidden"></div>
+    <footer class="foot" id="foot"></footer>
+  </section>
+</main>
+
+<!-- Camera / photo overlay ("X-Ray" service mode) -->
+<div id="overlay" class="overlay hidden" aria-label="Wall overlay">
+  <div id="ovStage" class="ovstage">
+    <video id="ovVideo" class="hidden" playsinline muted autoplay></video>
+    <img id="ovImg" class="hidden" alt="">
+    <div id="ovEmpty" class="ovempty">Start the rear camera or choose / take a photo of the wall, frame or finished display.<br>Then drag the 4 yellow corners onto the wall's corners.</div>
+    <img id="ovDiagram" class="ovdiagram" alt="Wiring diagram overlay">
+    <div class="handle" data-h="0"></div><div class="handle" data-h="1"></div><div class="handle" data-h="2"></div><div class="handle" data-h="3"></div>
+  </div>
+  <div class="ovbar">
+    <button id="ovCam" class="pill">Camera</button>
+    <label class="pill filepill">Photo<input id="ovFile" type="file" accept="image/*" capture="environment"></label>
+    <button id="ovFreeze" class="pill">Freeze</button>
+    <button id="ovMode" class="pill">Show POWER</button>
+    <label class="ovslider">Opacity <input id="ovOpacity" type="range" min="20" max="100" value="60"></label>
+    <label class="ovslider">Scale <input id="ovScale" type="range" min="20" max="200" value="100"></label>
+    <button id="ovFit" class="pill">Re-fit</button>
+    <button id="ovSnap" class="pill primary">Save snapshot PNG</button>
+    <button id="ovClose" class="pill">✕ Close</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/config.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/render.js"></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="js/export.js"></script>
+<script src="js/overlay.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

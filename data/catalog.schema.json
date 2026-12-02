@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IVS dvLED Wiring Planner catalog",
+  "type": "object",
+  "required": ["schemaVersion", "version", "updatedAt", "sources", "rules", "electrical", "cabinets", "controllers"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "version": { "type": "string" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "sources": { "type": "object", "additionalProperties": { "type": "object", "required": ["title", "url"], "properties": { "title": { "type": "string" }, "url": { "type": "string", "format": "uri" } } } },
+    "rules": { "type": "object", "required": ["absenPortMaxPx", "derivedRunBudgetW"], "properties": { "absenPortMaxPx": { "type": "integer" }, "derivedRunBudgetW": { "type": "number" } } },
+    "electrical": { "type": "object", "required": ["volts", "breakerA", "necFactor", "circuitW", "absenPF", "absenCoef", "maxRunsPerCircuit"] },
+    "cabinets": { "type": "array", "items": { "type": "object",
+      "required": ["id", "series", "name", "pitch", "wMm", "hMm", "dMm", "pxW", "pxH", "kg", "lbs", "wM2Max", "wM2Avg", "run110Src", "sources"],
+      "properties": {
+        "id": { "type": "string" }, "series": { "type": "string" }, "name": { "type": "string" },
+        "pitch": { "type": "number" }, "wMm": { "type": "number" }, "hMm": { "type": "number" }, "dMm": { "type": "number" },
+        "pxW": { "type": "integer" }, "pxH": { "type": "integer" }, "kg": { "type": "number" }, "lbs": { "type": "number" },
+        "wM2Max": { "type": "number", "description": "Max power W/m² (datasheet)" }, "wM2Avg": { "type": "number" },
+        "btuM2Max": { "type": "number" }, "btuM2Avg": { "type": "number" },
+        "run110": { "type": ["integer", "null"], "description": "Cabinets per main power cable at 110 V from manual; null = not published" },
+        "run110Src": { "enum": ["manual", "derived"] },
+        "sources": { "type": "array", "items": { "type": "string", "description": "key into sources" } }
+      } } },
+    "controllers": { "type": "array", "items": { "type": "object",
+      "required": ["id", "name", "ports", "maxPx", "port8", "source"],
+      "properties": { "ports": { "type": "integer" }, "maxPx": { "type": "integer" }, "port8": { "type": "integer" }, "port10": { "type": ["integer", "null"] }, "maxW": { "type": "integer" }, "maxH": { "type": "integer" } } } }
+  }
+}

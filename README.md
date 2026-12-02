@@ -1,0 +1,28 @@
+# IVS dvLED Wiring Planner (Absen v1)
+
+This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
+
+There's no build step: GitHub Pages serves this folder as is.
+
+## Files
+- `index.html`, `css/app.css`: the UI. On phones, the controls slide in as a drawer. In landscape on a phone, the diagram fills the screen.
+- `js/calc.js`: the pure calculation engine (port and controller allocation, power runs and circuit grouping).
+- `js/render.js`: the SVG renderer.
+- `js/export.js`: PNG (canvas) and PDF export (`vendor/jspdf.umd.min.js` 2.5.2, bundled for offline use).
+- `js/overlay.js`: the live rear camera (`getUserMedia`, environment facing) or photo upload. It adds a 4-corner perspective fit, an opacity slider, a scale control and a snapshot PNG.
+- `data/catalog.json` (+ `catalog.schema.json`): **all** cabinet, controller and manual data. It's versioned with `version` and `updatedAt`.
+- `js/config.js`: `CATALOG_URL`, a one-line change. You can also override it at runtime with `?catalog=<url>`. The app saves the last good catalog in `localStorage` for offline use, and `sw.js` caches the app shell.
+- `SPECS.md`: the verified spec table with provenance.
+- `tests/calc.test.js`: run with `node --test tests/calc.test.js`.
+
+## Hosting the catalog elsewhere (e.g. ion-visual.com)
+1. Upload `data/catalog.json` to the hidden path.
+2. The server must send `Access-Control-Allow-Origin: https://<user>.github.io` (or `*`).
+3. Set `CATALOG_URL` in `js/config.js`, or link to the app with `?catalog=https://ion-visual.com/<path>/catalog.json`.
+4. To update, bump `version` and `updatedAt` in the JSON. Clients pick up the change on their next online load.
+
+## Deploy to GitHub Pages
+Push this folder to a repo, then go to Settings → Pages → Deploy from branch `main` / root. HTTPS is required for the camera, and GitHub Pages provides it.
+
+## Caveats
+Values tagged DERIVED (the 110 V run caps for NX1.8, NX2.5 and CL V3) are conservative estimates, because Absen publishes no figure for them. Confirm them with Absen. Final circuit design belongs to the electrician of record.

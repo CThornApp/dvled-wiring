@@ -1,0 +1,349 @@
+{
+  "$schema": "./catalog.schema.json",
+  "schemaVersion": 1,
+  "version": "2026.12.02-1",
+  "updatedAt": "2026-12-02T09:20:00-06:00",
+  "publisher": "Ion Visual Solutions",
+  "provenanceKey": {
+    "datasheet": "Official manufacturer datasheet",
+    "manual": "Official manufacturer user/installation manual",
+    "derived": "Conservatively derived from official figures (see note)",
+    "nec": "Calculated per NEC 80% continuous-load rule"
+  },
+  "sources": {
+    "klcobSpecs": {
+      "title": "KLCOB V2 / KLCOB V2 Pro Series Specifications (Absen US, 2026-04-11)",
+      "url": "https://www.usabsen.com/wp-content/uploads/2026/04/KLCOB-V2KLCOB-V2-Pro-Series-Specifications202604111-KLCOB-V2KLCOB-V2-Pro-Series-Specifications202604111.pdf"
+    },
+    "klcobManual": {
+      "title": "KLCOB V2 Series User Manual (2025, Absen Europe)",
+      "url": "https://www.absen-europe.com/wp-content/uploads/2025/10/KLCOB-V2-Series-User-Manual-2025-KLCOB-V2-Series-User-Manual-2025-KLCOB-V2-Series-User-Manual-2025-KLCOB-V2-Series-User-Manual-2025.pdf"
+    },
+    "klcobPage": {
+      "title": "KLCOB V2 Series product page (Absen US)",
+      "url": "https://www.usabsen.com/product/klcob-v2-series/"
+    },
+    "nxSpecs": {
+      "title": "NX Series Specifications (Absen US, V20260330)",
+      "url": "https://www.usabsen.com/wp-content/uploads/2026/04/NX-Specifications-2026.04.131-NX-Specifications-2026.04.131.pdf"
+    },
+    "nxCutsheet": {
+      "title": "NX Series Cutsheet V2.1 (NA)",
+      "url": "https://usabsen.com/nx-series/NX-Series-Cutsheet_V2.1.pdf"
+    },
+    "nxManual": {
+      "title": "NX Series Product User Manual (NX1.5/1.8/2.5/3.7)",
+      "url": "https://cdn.assetserver.net/_assets/absen/pdf/b5618300-manual.pdf"
+    },
+    "clSpecs": {
+      "title": "CL V3 Specifications (Absen US, V20260203)",
+      "url": "https://www.usabsen.com/wp-content/uploads/2026/02/CL-V3-Specifications-CL-V3-Specifications.pdf"
+    },
+    "clPage": {
+      "title": "CL V3 Series product page (Absen)",
+      "url": "https://www.absen.com/product/cl-v3-series/"
+    },
+    "vx400": {
+      "title": "NovaStar VX400 Pro Specifications V1.2.0",
+      "url": "https://oss.novastar.tech/uploads/2025/10/VX400-Pro-All-in-One-Controller-Specifications-V1.2.0.pdf"
+    },
+    "vx1000": {
+      "title": "NovaStar VX1000 Pro Specifications V1.2.0",
+      "url": "https://oss.novastar.tech/uploads/2025/10/VX1000-Pro-All-in-One-Controller-Specifications-V1.2.0.pdf"
+    },
+    "vx2000": {
+      "title": "NovaStar VX2000 Pro Specifications V1.2.0",
+      "url": "https://oss.novastar.tech/uploads/2025/10/VX2000-Pro-All-in-One-Controller-Specifications-V1.2.0.pdf"
+    },
+    "mx40": {
+      "title": "NovaStar MX40 Pro Specifications V1.5.0",
+      "url": "https://oss.novastar.tech/uploads/2025/10/MX40-Pro-LED-Display-Controller-Specifications-V1.5.0.pdf"
+    }
+  },
+  "rules": {
+    "absenPortMaxPx": 655360,
+    "absenPortMaxPxSrc": "manual",
+    "derivedRunBudgetW": 708.75,
+    "derivedRunBudgetNote": "Lowest wattage-per-110V-main-cable implied by Absen published figures: KLCOB0.9 V2 9x79.99W=719.9W, KLCOB1.2 V2 10x70.88W=708.8W, NX1.5 3x248.8W=746.5W."
+  },
+  "electrical": {
+    "volts": 120,
+    "breakerA": 20,
+    "necFactor": 0.8,
+    "circuitW": 1920,
+    "circuitWMax": 2400,
+    "absenPF": 0.9,
+    "absenCoef": 1.15,
+    "maxRunsPerCircuit": 4
+  },
+  "cabinets": [
+    {
+      "id": "KLCOB0.9V2",
+      "series": "KLCOB V2 (Flip-Chip COB)",
+      "name": "KLCOB0.9 V2",
+      "pitch": 0.93,
+      "wMm": 600,
+      "hMm": 337.5,
+      "dMm": 39.3,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 4.4,
+      "lbs": 9.68,
+      "wM2Max": 395,
+      "wM2Avg": 132,
+      "btuM2Max": 1348,
+      "btuM2Avg": 451,
+      "led": "Flip-Chip COB",
+      "voltage": "100–240 VAC",
+      "maint": "Front (modules & PSU)",
+      "brightness": 800,
+      "run110": 9,
+      "run110Src": "manual",
+      "runNote": "KLCOB V2 User Manual §4.1: one 3×1.5 mm² / 14 AWG main power cable carries up to 9 KLCOB0.9 V2 panels at 110 V (18 at 220 V).",
+      "dataNote": "KLCOB V2 User Manual §4.2: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port.",
+      "wiringNotes": [
+        "Panel-to-panel up/down network and power jumpers are pre-installed in each panel (manual §2.2).",
+        "Left/right column jumps use the supplied left/right network cable and the T-type power cord (manual §2.2).",
+        "Main 3×1.5 mm² / 14 AWG cable from distribution box/socket feeds the BOTTOM cabinet of each run (manual §4.1).",
+        "Install panels from the bottom row upward (manual §3)."
+      ],
+      "sources": [
+        "klcobSpecs",
+        "klcobManual",
+        "klcobPage"
+      ]
+    },
+    {
+      "id": "KLCOB1.2V2",
+      "series": "KLCOB V2 (Flip-Chip COB)",
+      "name": "KLCOB1.2 V2",
+      "pitch": 1.25,
+      "wMm": 600,
+      "hMm": 337.5,
+      "dMm": 39.3,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 4.4,
+      "lbs": 9.68,
+      "wM2Max": 350,
+      "wM2Avg": 117,
+      "btuM2Max": 1195,
+      "btuM2Avg": 399,
+      "led": "Flip-Chip COB",
+      "voltage": "100–240 VAC",
+      "maint": "Front (modules & PSU)",
+      "brightness": 800,
+      "run110": 10,
+      "run110Src": "manual",
+      "runNote": "KLCOB V2 User Manual §4.1: one 3×1.5 mm² / 14 AWG main power cable carries up to 10 KLCOB1.2 V2 panels at 110 V (20 at 220 V).",
+      "dataNote": "KLCOB V2 User Manual §4.2: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port.",
+      "wiringNotes": [
+        "Panel-to-panel up/down network and power jumpers are pre-installed in each panel (manual §2.2).",
+        "Left/right column jumps use the supplied left/right network cable and the T-type power cord (manual §2.2).",
+        "Main 3×1.5 mm² / 14 AWG cable from distribution box/socket feeds the BOTTOM cabinet of each run (manual §4.1).",
+        "Install panels from the bottom row upward (manual §3)."
+      ],
+      "sources": [
+        "klcobSpecs",
+        "klcobManual",
+        "klcobPage"
+      ]
+    },
+    {
+      "id": "NX1.8",
+      "series": "NX (SMD)",
+      "name": "NX1.8",
+      "pitch": 1.875,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 43.5,
+      "pxW": 512,
+      "pxH": 288,
+      "kg": 10.5,
+      "lbs": 23.1,
+      "wM2Max": 450,
+      "wM2Avg": 150,
+      "btuM2Max": 1536,
+      "btuM2Avg": 512,
+      "led": "Black SMD 3-in-1 1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "run110": null,
+      "run110Src": "derived",
+      "runNote": "Not published for NX1.8. NX manual §4.2 gives only NX1.5 (3 cabinets per main cable at 110 V). Cap derived conservatively from Absen's lowest published 110 V run budget (708.75 W).",
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual's own 3×3 NX1.8 example: 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Datasheet values from Absen US V20260330 sheet (450/150 W/m²). Older NX manual/cutsheet list 420/140 W/m² — the higher, newer figure is used.",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxManual",
+        "nxCutsheet"
+      ]
+    },
+    {
+      "id": "NX2.5",
+      "series": "NX (SMD)",
+      "name": "NX2.5",
+      "pitch": 2.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 43.5,
+      "pxW": 384,
+      "pxH": 216,
+      "kg": 10.4,
+      "lbs": 22.88,
+      "wM2Max": 420,
+      "wM2Avg": 140,
+      "btuM2Max": 1433,
+      "btuM2Avg": 478,
+      "led": "Black SMD 3-in-1 2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "run110": null,
+      "run110Src": "derived",
+      "runNote": "Not published for NX2.5. NX manual §4.2 gives only NX1.5 (3 cabinets per main cable at 110 V). Cap derived conservatively from Absen's lowest published 110 V run budget (708.75 W).",
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port.",
+      "wiringNotes": [
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Current Absen US sheet (V20260330) lists 420/140 W/m²; older 2022/2023 sheets and the NX manual list 450/150 W/m² (±15% tolerance either way).",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxManual",
+        "nxCutsheet"
+      ]
+    },
+    {
+      "id": "CL0.9V3",
+      "series": "CL V3 (Flip-Chip COB, flagship)",
+      "name": "CL0.9 V3",
+      "pitch": 0.9375,
+      "wMm": 600,
+      "hMm": 337.5,
+      "dMm": 29.8,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 4.4,
+      "lbs": 9.7,
+      "wM2Max": 427,
+      "wM2Avg": 143,
+      "btuM2Max": 1457,
+      "btuM2Avg": 488,
+      "led": "Flip-Chip COB",
+      "voltage": "100–240 VAC",
+      "maint": "Front (modules & PSU)",
+      "brightness": 1200,
+      "run110": null,
+      "run110Src": "derived",
+      "runNote": "No public CL V3 user manual found (Dec 2026). Cap derived conservatively from Absen's lowest published 110 V run budget (708.75 W). Confirm with Absen.",
+      "dataNote": "No CL V3 manual published; Absen's 655,360 px/port ceiling (KLCOB V2 & NX manuals) applied. Same 600×337.5 mm form factor as KLCOB V2.",
+      "wiringNotes": [
+        "No public CL V3 installation manual found — wiring practice assumed same as KLCOB V2 (same 600×337.5 mm form factor). Verify with Absen before field use.",
+        "Datasheet: front maintenance for modules and PSU; fixed installation; max rigging 15.",
+        "Brightness 1200 nits (1600 peak per CL V3 cutsheet)."
+      ],
+      "sources": [
+        "clSpecs",
+        "clPage",
+        "klcobManual"
+      ]
+    },
+    {
+      "id": "CL1.2V3",
+      "series": "CL V3 (Flip-Chip COB, flagship)",
+      "name": "CL1.2 V3",
+      "pitch": 1.25,
+      "wMm": 600,
+      "hMm": 337.5,
+      "dMm": 29.8,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 4.4,
+      "lbs": 9.7,
+      "wM2Max": 399,
+      "wM2Avg": 133,
+      "btuM2Max": 1362,
+      "btuM2Avg": 454,
+      "led": "Flip-Chip COB",
+      "voltage": "100–240 VAC",
+      "maint": "Front (modules & PSU)",
+      "brightness": 1200,
+      "run110": null,
+      "run110Src": "derived",
+      "runNote": "No public CL V3 user manual found (Dec 2026). Cap derived conservatively from Absen's lowest published 110 V run budget (708.75 W). Confirm with Absen.",
+      "dataNote": "No CL V3 manual published; Absen's 655,360 px/port ceiling (KLCOB V2 & NX manuals) applied.",
+      "wiringNotes": [
+        "No public CL V3 installation manual found — wiring practice assumed same as KLCOB V2 (same 600×337.5 mm form factor). Verify with Absen before field use.",
+        "Datasheet: front maintenance for modules and PSU; fixed installation; max rigging 15.",
+        "Brightness 1200 nits (1600 peak per CL V3 cutsheet)."
+      ],
+      "sources": [
+        "clSpecs",
+        "clPage",
+        "klcobManual"
+      ]
+    }
+  ],
+  "controllers": [
+    {
+      "id": "VX400PRO",
+      "name": "VX400 Pro",
+      "family": "VX Pro (NovaLCT)",
+      "ports": 4,
+      "maxPx": 2600000,
+      "port8": 650000,
+      "port10": null,
+      "maxW": 10240,
+      "maxH": 8192,
+      "notes": "4× Gigabit Ethernet out, 2× 10G fiber (OPT1 out / OPT2 copy). 10-bit per-port capacity not published.",
+      "source": "vx400"
+    },
+    {
+      "id": "VX1000PRO",
+      "name": "VX1000 Pro",
+      "family": "VX Pro (NovaLCT)",
+      "ports": 10,
+      "maxPx": 6500000,
+      "port8": 650000,
+      "port10": null,
+      "maxW": 10240,
+      "maxH": 8192,
+      "notes": "10× Gigabit Ethernet out, 2× 10G fiber. 10-bit per-port capacity not published.",
+      "source": "vx1000"
+    },
+    {
+      "id": "VX2000PRO",
+      "name": "VX2000 Pro",
+      "family": "VX Pro (NovaLCT)",
+      "ports": 20,
+      "maxPx": 13000000,
+      "port8": 650000,
+      "port10": 480000,
+      "maxW": 16384,
+      "maxH": 8192,
+      "notes": "20× Gigabit Ethernet out, 4× 10G fiber (OPT1/2 = ports 1–10 / 11–20).",
+      "source": "vx2000"
+    },
+    {
+      "id": "MX40PRO",
+      "name": "MX40 Pro",
+      "family": "COEX (VMP)",
+      "ports": 20,
+      "maxPx": 9000000,
+      "port8": 659722,
+      "port10": 494791,
+      "maxW": 16384,
+      "maxH": 16384,
+      "notes": "20× Gigabit Ethernet out, 4× 10G fiber. 10-bit 494,791 px/port only with A10s Pro or A8s Pro receiving cards. Full per-port load needs load width ≥ 128 px.",
+      "source": "mx40"
+    }
+  ]
+}

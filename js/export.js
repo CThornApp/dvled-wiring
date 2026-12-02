@@ -1,0 +1,179 @@
+/* IVS dvLED Wiring Planner — PNG & PDF documentation export (client-side, no server). */
+(function () {
+  "use strict";
+  const fmt = (n, d = 0) => (n == null || !isFinite(n)) ? "-" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const P = () => window.IVSRender.PALETTE;
+
+  /* Rasterise an SVG string to a canvas of the given pixel width. */
+  function svgToCanvas(svgStr, pxW) {
+    return new Promise((resolve, reject) => {
+      const m = svgStr.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/); const vw = +m[1], vh = +m[2];
+      const W = Math.round(pxW), H = Math.round(pxW * vh / vw);
+      const sized = svgStr.replace(/width="[\d.]+" height="[\d.]+"/, `width="${W}" height="${H}"`);
+      const img = new Image();
+      img.onload = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H); resolve(c); };
+      img.onerror = () => reject(new Error("Could not rasterise diagram"));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sized);
+    });
+  }
+
+  function fileBase(app) {
+    const s = app.state, r = app.res;
+    const proj = (s.proj || "").trim().replace(/[^\w\-]+/g, "_");
+    return [r.cab.name.replace(/\s+/g, ""), `${r.cfg.cols}X${r.cfg.rows}`, proj].filter(Boolean).join("_");
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  async function deliver(blob, name, app) {
+    // Mobile: prefer native share sheet ("Save to Files/Photos") when files can be shared; else download.
+    try {
+      const file = new File([blob], name, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    download(blob, name); app.toast && app.toast("Saved " + name);
+  }
+
+  function summaryLines(app) {
+    const r = app.res, S = r.summary;
+    return [
+      ["Cabinets", `${S.cabinets} (${S.cols} x ${S.rows}) ${r.cab.name}`],
+      ["Wall size", `${fmt(S.wFt, 2)} x ${fmt(S.hFt, 2)} ft (${fmt(S.wMm, 0)} x ${fmt(S.hMm, 0)} mm)`],
+      ["Diagonal", `${fmt(S.diagIn, 1)} in`], ["Resolution", `${S.resW} x ${S.resH} (${fmt(S.px)} px)`],
+      ["Weight", `${fmt(S.lbs)} lb / ${fmt(S.kg, 1)} kg (cabinets only)`],
+      ["Power max / typ", `${fmt(S.maxW)} W / ${fmt(S.avgW)} W`], ["Amps @120V max / typ", `${fmt(S.maxA, 1)} A / ${fmt(S.avgA, 1)} A`],
+      ["Design load", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA (Absen /0.9 PF x 1.15)" : "W"} = ${fmt(S.designA, 1)} A`],
+      ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`],
+      ["Controllers", S.controllers ? `${S.controllers} x NovaStar ${r.ctrl.name} (${r.cfg.bitDepth}-bit)` : "-"],
+      ["Data home runs", `${S.dataRuns} (max ${r.data.perPort} cabinets / ${fmt(r.data.portPx)} px per port)`],
+      ["20 A circuits @120V", `${S.circuits} (${S.powerRuns} power home runs, max ${r.power.runCap} cabinets/run - ${r.power.limitedBy})`],
+      ["Circuit limit", `${fmt(r.power.circuitLimit)} W per 20 A circuit (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`]
+    ];
+  }
+  function legendRows(app, mode) {
+    const r = app.res;
+    if (mode === "data") return { head: ["Chain", "Controller", "Port", "Cabinets", "Start -> End", "Pixels", "% port"],
+      rows: (r.data.chains || []).map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
+        return { color: P()[ch.id % P().length], cells: [ch.label, `CTRL ${ch.ctrl}`, `P${ch.port}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ch.px), fmt(ch.pct * 100, 1) + "%"] }; }) };
+    return { head: ["Run", "Circuit", "Receptacle", "Cabinets", "Start -> End", "Max W", "Circuit A / %20A"],
+      rows: r.power.runs.map((ru) => { const k = r.power.circuits[ru.circuit - 1]; const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
+        return { color: P()[(ru.circuit - 1) % P().length], cells: [ru.label, `CKT ${ru.circuit}`, k.receptacle, ru.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ru.maxW), `${fmt(k.amps, 1)} A / ${fmt(k.pctBreaker * 100)}%`] }; }) };
+  }
+  function headerInfo(app, mode) {
+    const s = app.state, r = app.res;
+    return {
+      title: `ION VISUAL SOLUTIONS  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : "POWER (120 VAC 20 A)"}`,
+      l2: `Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "Ion Visual Solutions"}    Date: ${new Date().toLocaleDateString("en-US")}`,
+      l3: `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
+    };
+  }
+
+  /* ---------------- PNG ---------------- */
+  async function png(app) {
+    const mode = app.mode, r = app.res;
+    const W = 2400, pad = 50;
+    const diag = await svgToCanvas(window.IVSRender.buildSvg(r, mode, { theme: "light" }), W - pad * 2);
+    const sum = summaryLines(app), leg = legendRows(app, mode);
+    const maxLeg = 80, legShown = leg.rows.slice(0, maxLeg);
+    const headH = 190, sumH = 40 + Math.ceil(sum.length / 2) * 38, legH = 60 + (legShown.length + 1) * 34 + (leg.rows.length > maxLeg ? 40 : 0);
+    const H = headH + diag.height + pad + sumH + legH + 80;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    const hi = headerInfo(app, mode);
+    g.fillStyle = "#0d1117"; g.fillRect(0, 0, W, headH - 20); g.fillStyle = "#ffb000"; g.fillRect(0, headH - 26, W, 6);
+    g.fillStyle = "#ffb000"; g.font = "bold 46px Helvetica, Arial, sans-serif"; g.fillText(hi.title, pad, 66);
+    g.fillStyle = "#e8edf2"; g.font = "28px Helvetica, Arial, sans-serif"; g.fillText(hi.l2, pad, 112); g.fillText(hi.l3, pad, 150);
+    g.drawImage(diag, pad, headH); let y = headH + diag.height + pad;
+    g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText("WALL SPECS", pad, y); y += 16;
+    g.font = "24px Helvetica, Arial, sans-serif";
+    sum.forEach(([k, v], i) => { const x = pad + (i % 2) * (W / 2), yy = y + 34 + Math.floor(i / 2) * 38; g.fillStyle = "#666"; g.fillText(k, x, yy); g.fillStyle = "#111"; g.fillText(v, x + 300, yy); });
+    y += sumH + 10;
+    g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText(mode === "data" ? "DATA CHAIN LEGEND" : "POWER CIRCUIT / RUN LEGEND", pad, y); y += 46;
+    const colX = [pad, pad + 260, pad + 520, pad + 760, pad + 960, pad + 1460, pad + 1760];
+    g.font = "bold 22px Helvetica, Arial, sans-serif"; g.fillStyle = "#666"; leg.head.forEach((h, i) => g.fillText(h, colX[i] + (i === 0 ? 34 : 0), y));
+    g.font = "22px Helvetica, Arial, sans-serif";
+    legShown.forEach((row) => { y += 34; g.fillStyle = row.color; g.fillRect(colX[0], y - 20, 24, 24); g.fillStyle = "#111"; row.cells.forEach((v, i) => g.fillText(String(v), colX[i] + (i === 0 ? 34 : 0), y)); });
+    if (leg.rows.length > maxLeg) { y += 40; g.fillStyle = "#b45309"; g.fillText(`+ ${leg.rows.length - maxLeg} more rows - see PDF export for the full legend.`, pad, y); }
+    g.fillStyle = "#666"; g.font = "18px Helvetica, Arial, sans-serif";
+    g.fillText(`Catalog v${app.cat.version}. Specs from official Absen/NovaStar documents; DERIVED values flagged in app. Planning aid - verify with manufacturer & electrician of record.`, pad, H - 30);
+    const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+    await deliver(blob, `${fileBase(app)}_${mode.toUpperCase()}.png`, app);
+    return blob;
+  }
+
+  /* ---------------- PDF ---------------- */
+  async function pdf(app) {
+    if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("PDF library not loaded yet");
+    const { jsPDF } = window.jspdf; const r = app.res;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
+    const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 30;
+    let page = 1;
+    const head = (mode, sub) => {
+      const hi = headerInfo(app, mode);
+      doc.setFillColor(13, 17, 23); doc.rect(0, 0, PW, 58, "F"); doc.setFillColor(255, 176, 0); doc.rect(0, 58, PW, 3, "F");
+      doc.setTextColor(255, 176, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text(sub ? hi.title.replace(/ - .*/, " - " + sub) : hi.title, M, 22);
+      doc.setTextColor(232, 237, 242); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.text(hi.l2, M, 37); doc.text(hi.l3, M, 50);
+      doc.setTextColor(110); doc.setFontSize(7); doc.text(`Page ${page}  |  Catalog v${app.cat.version}  |  Planning aid - verify with manufacturer documents and electrician of record.`, M, PH - 14);
+      doc.setTextColor(0);
+    };
+    const newPage = (mode, sub) => { doc.addPage(); page++; head(mode, sub); return 78; };
+    const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    const table = (mode, y, t, colW) => {
+      const xs = []; let x = M + 14; colW.forEach((w) => { xs.push(x); x += w; });
+      const hdr = (yy) => { doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100); t.head.forEach((h, i) => doc.text(h, xs[i], yy)); doc.setTextColor(0); doc.setFont("helvetica", "normal"); };
+      hdr(y); y += 4;
+      t.rows.forEach((row) => {
+        y += 13; if (y > PH - 30) { y = newPage(mode, mode === "data" ? "DATA LEGEND (cont.)" : "POWER LEGEND (cont.)") + 10; hdr(y); y += 17; }
+        doc.setFillColor(...hex(row.color)); doc.rect(M, y - 8, 9, 9, "F");
+        doc.setFontSize(8); row.cells.forEach((v, i) => doc.text(String(v), xs[i], y));
+      });
+      return y;
+    };
+    // Page 1: project header + wall specs
+    head(app.mode, "WALL SPECS SUMMARY");
+    let y = 84; doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text("Wall specifications", M, y); y += 8;
+    doc.setFontSize(9.5);
+    summaryLines(app).forEach(([k, v]) => { y += 16; doc.setFont("helvetica", "bold"); doc.text(k, M, y); doc.setFont("helvetica", "normal"); doc.text(v, M + 150, y); });
+    y += 26; doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("Cabinet & rule provenance", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+    const d = r.derived;
+    const lines = [
+      `Cabinet: ${r.cab.name} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wM2Max}/${r.cab.wM2Avg} W/m2 (${fmt(d.maxW, 1)}/${fmt(d.avgW, 1)} W per panel) - DATASHEET.`,
+      `Power run cap @110/120 V: ${d.run110} cabinets per main cable - ${d.run110Src === "manual" ? "OFFICIAL MANUAL" : "DERIVED (no published figure; conservative, confirm with Absen)"}.`,
+      `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each - NEC CALCULATION.`,
+      `Data: max ${fmt(r.data.portPx)} px per port (NovaStar ${r.ctrl.name} spec & Absen manual 655,360 px ceiling) = ${r.data.perPort} cabinets per port.`,
+      ...doc.splitTextToSize("Power rule: " + r.cab.runNote.replace(/[×]/g, "x").replace(/[²]/g, "2"), PW - 2 * M),
+      ...doc.splitTextToSize("Data rule: " + r.cab.dataNote.replace(/[×]/g, "x"), PW - 2 * M),
+      ...r.warnings.map((w) => "NOTE: " + w)
+    ].map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, ""));
+    lines.forEach((l) => { y += 12; if (y > PH - 30) y = newPage(app.mode, "WALL SPECS (cont.)") + 10; doc.text(l, M, y); });
+    y += 18; doc.setFont("helvetica", "bold"); doc.text("Official documents", M, y); doc.setFont("helvetica", "normal");
+    [...r.cab.sources, r.ctrl.source].forEach((k) => { const s = app.cat.sources[k]; if (!s) return; y += 11; if (y > PH - 30) y = newPage(app.mode, "DOCUMENTS (cont.)") + 10; doc.setTextColor(30, 90, 200); doc.textWithLink(s.title.replace(/[^\x20-\x7E]/g, "-"), M, y, { url: s.url }); doc.setTextColor(0); });
+    // Diagrams + legends
+    for (const mode of ["data", "power"]) {
+      y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : "POWER WIRING DIAGRAM (120 VAC 20 A)");
+      const svg = window.IVSRender.buildSvg(r, mode, { theme: "light" });
+      const cv = await svgToCanvas(svg, 3000);
+      const availW = PW - 2 * M, availH = PH - y - 30; const s = Math.min(availW / cv.width, availH / cv.height);
+      doc.addImage(cv.toDataURL("image/png"), "PNG", M + (availW - cv.width * s) / 2, y, cv.width * s, cv.height * s, undefined, "FAST");
+      y = newPage(mode, mode === "data" ? "DATA LEGEND" : "POWER LEGEND");
+      if (mode === "data" && r.data.controllers) {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Controllers", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+        r.data.controllers.forEach((k) => { y += 12; doc.text(`CTRL ${k.index}: NovaStar ${r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
+        y += 22;
+      }
+      if (mode === "power") {
+        doc.setFontSize(8.5); doc.text("Runs on the same circuit share one 20 A breaker via duplex (2 runs) or quad (3-4 runs) receptacle. Dash style on diagram: A solid, B dashed, C dotted, D dash-dot.", M, y); y += 18;
+      }
+      table(mode, y, legendRows(app, mode), mode === "data" ? [80, 80, 50, 60, 160, 90, 60] : [80, 70, 80, 60, 160, 70, 110]);
+    }
+    const blob = doc.output("blob");
+    await deliver(blob, `${fileBase(app)}_WIRING.pdf`, app);
+    return blob;
+  }
+
+  window.IVSExport = { png, pdf, svgToCanvas, summaryLines, legendRows };
+})();
