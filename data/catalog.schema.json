@@ -19,11 +19,16 @@
         "wM2Max": { "type": "number", "description": "Max power W/m² (datasheet)" }, "wM2Avg": { "type": "number" },
         "btuM2Max": { "type": "number" }, "btuM2Avg": { "type": "number" },
         "run110": { "type": ["integer", "null"], "description": "Cabinets per main power cable at 110 V from manual; null = not published" },
-        "run110Src": { "enum": ["manual", "derived"] },
+        "run110Src": { "enum": ["manual", "estimated", "derived"], "description": "estimated (alias: derived) = not published; cap computed from rules.derivedRunBudgetW" },
+        "refreshHz": { "type": "number" }, "brightness": { "type": "number" },
+        "prov": { "type": "object", "additionalProperties": { "enum": ["datasheet", "manual", "estimated", "calc", "nec"] } },
         "sources": { "type": "array", "items": { "type": "string", "description": "key into sources" } }
       } } },
     "controllers": { "type": "array", "items": { "type": "object",
       "required": ["id", "name", "ports", "maxPx", "port8", "source"],
-      "properties": { "ports": { "type": "integer" }, "maxPx": { "type": "integer" }, "port8": { "type": "integer" }, "port10": { "type": ["integer", "null"] }, "maxW": { "type": "integer" }, "maxH": { "type": "integer" } } } }
+      "properties": { "ports": { "type": "integer" }, "maxPx": { "type": "integer" }, "port8": { "type": "integer" }, "port10": { "type": ["integer", "null"] }, "maxW": { "type": "integer" }, "maxH": { "type": "integer" },
+        "tier": { "type": "integer", "description": "1 all-in-one, 2 COEX box, 3 modular chassis (auto-recommend tie-break)" },
+        "modular": { "type": "boolean", "description": "true = ports/maxPx/maxW are PER OUTPUT CARD; cardsPerUnit cards fit in one chassis" },
+        "cardsPerUnit": { "type": "integer" }, "cardName": { "type": "string" }, "unitName": { "type": "string" } } } }
   }
 }

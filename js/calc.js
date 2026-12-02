@@ -14,7 +14,7 @@
     const btuMax = (cab.btuM2Max != null ? cab.btuM2Max : cab.wM2Max * 3.412) * area;
     const btuAvg = (cab.btuM2Avg != null ? cab.btuM2Avg : cab.wM2Avg * 3.412) * area;
     const run110 = cab.run110 != null ? cab.run110 : Math.floor(cat.rules.derivedRunBudgetW / maxW);
-    return { area, maxW, avgW, btuMax, btuAvg, px: cab.pxW * cab.pxH, run110, run110Src: cab.run110 != null ? "manual" : "derived" };
+    return { area, maxW, avgW, btuMax, btuAvg, px: cab.pxW * cab.pxH, run110, run110Src: cab.run110 != null ? "manual" : "estimated" };
   }
 
   /* Split a cols×rows wall into ordered chains of ≤ cap cabinets.
@@ -103,7 +103,7 @@
     const circuitLimit = opts.circuitBasis === "max" ? E.circuitWMax : E.circuitW;
     const capCircuit = Math.floor(circuitLimit / loadPer);
     const runCap = Math.min(d.run110, capCircuit);
-    const limitedBy = d.run110 <= capCircuit ? (d.run110Src === "manual" ? "manual run limit" : "derived run limit") : "20 A circuit capacity";
+    const limitedBy = d.run110 <= capCircuit ? (d.run110Src === "manual" ? "manual run limit" : "estimated run limit") : "20 A circuit capacity";
     const raw = chainOrder(cols, rows, runCap, opts.fillMode);
     const runs = []; const circuits = [];
     let cur = null;
@@ -149,12 +149,14 @@
       designVA: n * power.loadPer, designA: n * power.loadPer / E.volts,
       btuMax: n * d.btuMax, btuAvg: n * d.btuAvg,
       controllers: data.error ? null : data.controllers.length,
+      units: data.error ? null : unitsFor(ctrl, data.controllers.length),
+      ctrlLabel: data.error ? "—" : qtyLabel(ctrl, data.controllers.length),
       dataRuns: data.error ? null : data.chains.length,
       circuits: power.circuits.length, powerRuns: power.runs.length
     };
     const warnings = [].concat(data.warnings || []);
     if (data.error) warnings.push(data.error);
-    if (d.run110Src === "derived") warnings.push(`${cab.name}: Absen does not publish a 110 V cabinets-per-cable figure — power run cap of ${d.run110} is DERIVED. Confirm with Absen.`);
+    if (d.run110Src !== "manual") warnings.push(`${cab.name}: Absen does not publish a 110 V cabinets-per-cable figure — power run cap of ${d.run110} is ESTIMATED. Confirm with Absen.`);
     // cell lookup
     const cells = {};
     for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) cells[c + "," + r] = { c, r };
@@ -163,15 +165,27 @@
     return { cab, ctrl, cfg: Object.assign({ cols, rows }, opts), derived: d, data, power, summary, warnings, cells };
   }
 
+  /* Modular chassis (H2/H5/MX6000 Pro): catalog ports/maxPx/maxW are per output card; the allocator's
+   * "controllers" are cards, and units = chassis needed. All-in-one boxes: units === controllers. */
+  function unitsFor(ctrl, n) { return ctrl.modular ? Math.ceil(n / (ctrl.cardsPerUnit || 1)) : n; }
+  function unitPorts(ctrl) { return ctrl.ports * (ctrl.modular ? (ctrl.cardsPerUnit || 1) : 1); }
+  function qtyLabel(ctrl, n) {
+    if (!n) return "—";
+    if (!ctrl.modular) return `${n}× NovaStar ${ctrl.name}`;
+    const u = unitsFor(ctrl, n);
+    return `${u}× NovaStar ${ctrl.unitName || ctrl.name} (${n}× ${ctrl.cardName || "output card"})`;
+  }
   function recommendController(cat, cfg) {
     const out = cat.controllers.map((ctrl) => {
       const r = computeWall(cat, Object.assign({}, cfg, { ctrlId: ctrl.id }));
-      return { ctrl, count: r.data.error ? Infinity : r.data.controllers.length, ports: r.data.error ? Infinity : r.data.chains.length, warn: r.data.warnings ? r.data.warnings.length : 0 };
+      const n = r.data.error ? Infinity : r.data.controllers.length;
+      return { ctrl, cards: n, count: isFinite(n) ? unitsFor(ctrl, n) : Infinity, ports: r.data.error ? Infinity : r.data.chains.length, warn: r.data.warnings ? r.data.warnings.length : 0 };
     }).filter((x) => isFinite(x.count));
-    out.sort((a, b) => (a.count - b.count) || (a.warn - b.warn) || (a.ctrl.ports - b.ctrl.ports) || ((a.ctrl.family.startsWith("VX") ? 0 : 1) - (b.ctrl.family.startsWith("VX") ? 0 : 1)));
+    // fewest boxes → no size warnings → simplest tier (all-in-one < COEX box < modular chassis) → smallest box → VX first
+    out.sort((a, b) => (a.count - b.count) || (a.warn - b.warn) || ((a.ctrl.tier || 1) - (b.ctrl.tier || 1)) || (unitPorts(a.ctrl) - unitPorts(b.ctrl)) || ((a.ctrl.family.startsWith("VX") ? 0 : 1) - (b.ctrl.family.startsWith("VX") ? 0 : 1)));
     return out;
   }
 
-  const api = { computeWall, chainOrder, recommendController, cabinetDerived, portCapacity, LETTERS };
+  const api = { computeWall, chainOrder, recommendController, cabinetDerived, portCapacity, unitsFor, unitPorts, qtyLabel, LETTERS };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSCalc = api;
 })(typeof self !== "undefined" ? self : this);

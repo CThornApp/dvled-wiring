@@ -1,6 +1,7 @@
 /* IVS dvLED Wiring Planner — PNG & PDF documentation export (client-side, no server). */
 (function () {
   "use strict";
+  const pdfSafe = (t) => String(t).replace(/×/g, "x").replace(/²/g, "2").replace(/÷/g, "/").replace(/[—–]/g, "-").replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/[“”]/g, '"').replace(/[’]/g, "'");
   const fmt = (n, d = 0) => (n == null || !isFinite(n)) ? "-" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   const P = () => window.IVSRender.PALETTE;
 
@@ -59,7 +60,7 @@
       ["Power max / typ", `${fmt(S.maxW)} W / ${fmt(S.avgW)} W`], ["Amps @120V max / typ", `${fmt(S.maxA, 1)} A / ${fmt(S.avgA, 1)} A`],
       ["Design load", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA (Absen /0.9 PF x 1.15)" : "W"} = ${fmt(S.designA, 1)} A`],
       ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`],
-      ["Controllers", S.controllers ? `${S.controllers} x NovaStar ${r.ctrl.name} (${r.cfg.bitDepth}-bit)` : "-"],
+      ["Controllers", S.controllers ? `${S.ctrlLabel.replace(/×/g, "x")} (${r.cfg.bitDepth}-bit)` : "-"],
       ["Data home runs", `${S.dataRuns} (max ${r.data.perPort} cabinets / ${fmt(r.data.portPx)} px per port)`],
       ["20 A circuits @120V", `${S.circuits} (${S.powerRuns} power home runs, max ${r.power.runCap} cabinets/run - ${r.power.limitedBy})`],
       ["Circuit limit", `${fmt(r.power.circuitLimit)} W per 20 A circuit (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`]
@@ -119,7 +120,7 @@
     legShown.forEach((row) => { y += 34; g.fillStyle = row.color; g.fillRect(colX[0], y - 20, 24, 24); g.fillStyle = "#111"; row.cells.forEach((v, i) => g.fillText(String(v), colX[i] + (i === 0 ? 34 : 0), y)); });
     if (leg.rows.length > maxLeg) { y += 40; g.fillStyle = "#b45309"; g.fillText(`+ ${leg.rows.length - maxLeg} more rows - see PDF export for the full legend.`, pad, y); }
     g.fillStyle = "#666"; g.font = "18px Helvetica, Arial, sans-serif";
-    g.fillText(`Catalog v${app.cat.version}. Specs from official Absen/NovaStar documents; DERIVED values flagged in app. Planning aid - verify with manufacturer & electrician of record.`, pad, H - 30);
+    g.fillText(`Catalog v${app.cat.version}. Specs from official Absen/NovaStar documents; ESTIMATED values flagged in app. Planning aid - verify with manufacturer & electrician of record.`, pad, H - 30);
     const blob = await new Promise((res) => c.toBlob(res, "image/png"));
     await deliver(blob, `${fileBase(app)}_${mode.toUpperCase()}.png`, app);
     return blob;
@@ -163,11 +164,11 @@
     const d = r.derived;
     const lines = [
       `Cabinet: ${r.cab.name} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wM2Max}/${r.cab.wM2Avg} W/m2 (${fmt(d.maxW, 1)}/${fmt(d.avgW, 1)} W per panel) - DATASHEET.`,
-      `Power run cap @110/120 V: ${d.run110} cabinets per main cable - ${d.run110Src === "manual" ? "OFFICIAL MANUAL" : "DERIVED (no published figure; conservative, confirm with Absen)"}.`,
+      `Power run cap @110/120 V: ${d.run110} cabinets per main cable - ${d.run110Src === "manual" ? "OFFICIAL MANUAL" : "ESTIMATED (no published figure; conservative, confirm with Absen)"}.`,
       `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each - NEC CALCULATION.`,
       `Data: max ${fmt(r.data.portPx)} px per port (NovaStar ${r.ctrl.name} spec & Absen manual 655,360 px ceiling) = ${r.data.perPort} cabinets per port.`,
-      ...doc.splitTextToSize("Power rule: " + r.cab.runNote.replace(/[×]/g, "x").replace(/[²]/g, "2"), PW - 2 * M),
-      ...doc.splitTextToSize("Data rule: " + r.cab.dataNote.replace(/[×]/g, "x"), PW - 2 * M),
+      ...doc.splitTextToSize("Power rule: " + pdfSafe(r.cab.runNote), PW - 2 * M),
+      ...doc.splitTextToSize("Data rule: " + pdfSafe(r.cab.dataNote), PW - 2 * M),
       ...r.warnings.map((w) => "NOTE: " + w)
     ].map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, ""));
     lines.forEach((l) => { y += 12; if (y > PH - 30) y = newPage(app.mode, "WALL SPECS (cont.)") + 10; doc.text(l, M, y); });
@@ -183,7 +184,7 @@
       y = newPage(mode, mode === "data" ? "DATA LEGEND" : "POWER LEGEND");
       if (mode === "data" && r.data.controllers) {
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Controllers", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        r.data.controllers.forEach((k) => { y += 12; doc.text(`CTRL ${k.index}: NovaStar ${r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
+        r.data.controllers.forEach((k) => { y += 12; doc.text(`${r.ctrl.modular ? "CARD" : "CTRL"} ${k.index}: NovaStar ${r.ctrl.modular ? `${r.ctrl.unitName} ${Math.ceil(k.index / r.ctrl.cardsPerUnit)} / ${r.ctrl.cardName}` : r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
         y += 22;
       }
       if (mode === "power") {

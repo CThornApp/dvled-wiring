@@ -7,7 +7,7 @@
  *   Bump it together with version.json and the VERSION constant in sw.js on every release. */
 window.IVS_CONFIG = {
   APP_NAME: "connectION",
-  APP_VERSION: "1.1.1",
+  APP_VERSION: "1.2.0",
   CATALOG_URL: "data/catalog.json",
   VERSION_URL: "version.json",
   CACHE_KEY: "ivs.catalog.v1"

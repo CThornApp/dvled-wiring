@@ -68,7 +68,12 @@
     const groups = {};
     cat.cabinets.forEach((c) => (groups[c.series] = groups[c.series] || []).push(c));
     $("selCab").innerHTML = Object.keys(groups).map((g) => `<optgroup label="${esc(g)}">${groups[g].map((c) => `<option value="${esc(c.id)}">${esc(c.name)} — ${c.pitch} mm · ${c.wMm}×${c.hMm} mm</option>`).join("")}</optgroup>`).join("");
-    $("selCtrl").innerHTML = cat.controllers.map((c) => `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px</option>`).join("");
+    const cg = {};
+    cat.controllers.forEach((c) => (cg[c.family] = cg[c.family] || []).push(c));
+    const cOpt = (c) => c.modular
+      ? `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px per card (≤${c.cardsPerUnit} cards)</option>`
+      : `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px</option>`;
+    $("selCtrl").innerHTML = Object.keys(cg).map((g) => `<optgroup label="${esc(g)}">${cg[g].map(cOpt).join("")}</optgroup>`).join("");
     $("presets").innerHTML = PRESETS.map(([c, r]) => `<button data-c="${c}" data-r="${r}">${c}×${r}</button>`).join("");
     const s = App.state;
     if (!cat.cabinets.some((c) => c.id === s.cabId)) s.cabId = cat.cabinets[0].id;
@@ -126,8 +131,9 @@
     const hint = $("recHint");
     if (best) {
       const need = mine ? mine.count : null;
-      if (need > 1) { hint.className = "hint warn"; hint.textContent = `needs ${need}× · Auto-rec: ${best.count}× ${best.ctrl.name}`; }
-      else if (best.ctrl.id !== s.ctrlId && best.ctrl.ports < ctrl.ports) { hint.className = "hint"; hint.textContent = `Auto-rec: ${best.count}× ${best.ctrl.name}`; }
+      const bestTxt = window.IVSCalc.qtyLabel(best.ctrl, best.cards).replace("NovaStar ", "");
+      if (need > 1) { hint.className = "hint warn"; hint.textContent = `needs ${need}× · Auto-rec: ${bestTxt}`; }
+      else if (best.ctrl.id !== s.ctrlId && ((best.ctrl.tier || 1) < (ctrl.tier || 1) || window.IVSCalc.unitPorts(best.ctrl) < window.IVSCalc.unitPorts(ctrl))) { hint.className = "hint"; hint.textContent = `Auto-rec: ${bestTxt}`; }
       else { hint.className = "hint"; hint.textContent = "✓ 1 unit fits"; }
     }
     App.recommend = rec;
@@ -136,8 +142,8 @@
     document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("on", +b.dataset.c === s.cols && +b.dataset.r === s.rows));
     renderSvg(); renderSummary(); renderLegend(); renderManuals(); writeHash();
     const S = App.res.summary;
-    $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.name}${S.controllers > 1 ? " ×" + S.controllers : ""} · ${S.cols}×${S.rows}`;
-    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.controllers || "—"}× ${App.res.ctrl.name} · ${S.circuits} ckts`;
+    $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.modular ? App.res.ctrl.unitName : App.res.ctrl.name}${S.units > 1 ? " ×" + S.units : ""} · ${S.cols}×${S.rows}`;
+    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "")} · ${S.circuits} ckts`;
   }
 
   function renderSvg() {
@@ -236,14 +242,14 @@
       ["Diagonal", `${fmt(S.diagIn, 1)} in`], ["Resolution", `${S.resW} × ${S.resH}`], ["Total pixels", fmt(S.px)],
       ["Weight (cabinets)", `${fmt(S.lbs, 0)} lb / ${fmt(S.kg, 1)} kg`], ["Max power", `${fmt(S.maxW)} W`], ["Typical power", `${fmt(S.avgW)} W`],
       ["Max amps @120V", `${fmt(S.maxA, 1)} A`], ["Typical amps @120V", `${fmt(S.avgA, 1)} A`], ["Design load (circuits)", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA" : "W"} · ${fmt(S.designA, 1)} A`],
-      ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`], ["Controllers", S.controllers ? `${S.controllers}× NovaStar ${r.ctrl.name}` : "—"],
+      ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`], ["Controllers", S.ctrlLabel],
       ["Data home runs", fmt(S.dataRuns)], ["20 A circuits", fmt(S.circuits)], ["Power home runs", fmt(S.powerRuns)],
       ["Cabinets / data port", `${r.data.perPort || "—"} (${fmt(r.data.portPx)} px cap)`],
       ["Cabinets / power run", `${r.power.runCap} — ${r.power.limitedBy}`], ["Circuit limit", `${fmt(r.power.circuitLimit)} W (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80%"} of ${E.volts} V × ${E.breakerA} A)`]
     ];
     $("panel-summary").innerHTML = `<div class="kv">${items.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
       ${r.warnings.length ? `<h3>Notes &amp; warnings</h3><ul>${r.warnings.map((w) => `<li class="warn">${esc(w)}</li>`).join("")}</ul>` : ""}
-      <h3>Controller options for this wall</h3><table><tr><th>Controller</th><th>Qty</th><th>Ports used</th></tr>${App.recommend.map((x, i) => `<tr><td>${i === 0 ? "★ " : ""}NovaStar ${esc(x.ctrl.name)}</td><td>${x.count}</td><td>${x.ports} of ${x.count * x.ctrl.ports}</td></tr>`).join("")}</table>`;
+      <h3>Controller options for this wall</h3><table><tr><th>Controller</th><th>Qty</th><th>Ports used</th></tr>${App.recommend.map((x, i) => `<tr><td>${i === 0 ? "★ " : ""}NovaStar ${esc(x.ctrl.modular ? x.ctrl.unitName : x.ctrl.name)}${x.ctrl.modular ? `<br><small>${x.cards}× ${esc(x.ctrl.cardName)}</small>` : ""}</td><td>${x.count}</td><td>${x.ports} of ${x.cards * x.ctrl.ports}</td></tr>`).join("")}</table>`;
   }
 
   function lineLegendHtml(res, mode, full) {
@@ -265,7 +271,7 @@
       const LLH = lineLegendHtml(r, "data", true);
       const rows = r.data.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return `<tr><td><span class="sw" style="background:${P[ch.id % P.length]}"></span><b>${ch.label}</b></td><td>CTRL ${ch.ctrl}</td><td>P${ch.port}</td><td>${ch.cells.length}</td><td>C${s[0]}-R${s[1]} → C${e[0]}-R${e[1]}</td><td>${fmt(ch.px)}</td><td>${fmt(ch.pct * 100, 1)}%</td></tr>`; }).join("");
-      const ctl = r.data.controllers.map((k) => `<tr><td>CTRL ${k.index}</td><td>${esc(r.ctrl.name)}</td><td>${k.ports.length} / ${r.ctrl.ports}</td><td>${fmt(k.px)}</td><td>${fmt(k.pct * 100, 1)}%</td><td>${k.regionW}×${k.regionH}</td></tr>`).join("");
+      const ctl = r.data.controllers.map((k) => `<tr><td>${r.ctrl.modular ? "CARD" : "CTRL"} ${k.index}</td><td>${esc(r.ctrl.modular ? `${r.ctrl.unitName} ${Math.ceil(k.index / r.ctrl.cardsPerUnit)} · ${r.ctrl.cardName}` : r.ctrl.name)}</td><td>${k.ports.length} / ${r.ctrl.ports}</td><td>${fmt(k.px)}</td><td>${fmt(k.pct * 100, 1)}%</td><td>${k.regionW}×${k.regionH}</td></tr>`).join("");
       $("panel-legend").innerHTML = `${LLH}<h3>Controllers</h3><table><tr><th>Unit</th><th>Model</th><th>Ports used</th><th>Pixels</th><th>% capacity</th><th>Region px</th></tr>${ctl}</table>
         <h3>Data chains (home run = START cabinet)</h3><table><tr><th>Chain</th><th>Controller</th><th>Port</th><th>Cabinets</th><th>Start → End</th><th>Pixels</th><th>% of port</th></tr>${rows}</table>`;
     } else {
@@ -278,23 +284,26 @@
     }
   }
 
-  function tag(src) { return `<span class="tag ${src}">${{ manual: "MANUAL", datasheet: "DATASHEET", derived: "DERIVED", nec: "NEC CALC" }[src] || src}</span>`; }
+  function tag(src) { if (src === "derived") src = "estimated"; return `<span class="tag ${src}">${{ manual: "MANUAL", datasheet: "DATASHEET", estimated: "ESTIMATED", calc: "CALC", nec: "NEC CALC" }[src] || src}</span>`; }
   function renderManuals() {
     const r = App.res, cab = r.cab, ctrl = r.ctrl, d = r.derived, src = App.cat.sources;
+    const pv = (k) => (cab.prov && cab.prov[k]) || "datasheet";
     const link = (k) => src[k] ? `<li><a href="${esc(src[k].url)}" target="_blank" rel="noopener">${esc(src[k].title)}</a></li>` : "";
     $("panel-manuals").innerHTML = `
       <h3>${esc(cab.name)} — official documents</h3><ul>${cab.sources.map(link).join("")}</ul>
-      <h3>NovaStar ${esc(ctrl.name)}</h3><ul>${link(ctrl.source)}</ul><p class="tiny">${esc(ctrl.notes)}</p>
+      <h3>NovaStar ${esc(ctrl.name)}</h3><ul>${link(ctrl.source)}</ul><p class="tiny">${esc(ctrl.notes)} ${tag("datasheet")}</p>
+      ${ctrl.modular ? `<p class="tiny"><b>Modular chassis:</b> ports, pixel load and max width/height are per output card (${esc(ctrl.cardName)}). Data labels C1, C2… are cards; one ${esc(ctrl.unitName)} holds up to ${ctrl.cardsPerUnit} cards. ${tag("datasheet")}</p>` : ""}
       <h3>Cabinet spec (per panel)</h3>
       <table>
-      <tr><td>Dimensions</td><td>${cab.wMm}×${cab.hMm}×${cab.dMm} mm (${fmt(cab.wMm / 25.4, 2)}×${fmt(cab.hMm / 25.4, 2)}×${fmt(cab.dMm / 25.4, 2)} in)</td><td>${tag("datasheet")}</td></tr>
-      <tr><td>Pixels / pitch</td><td>${cab.pxW}×${cab.pxH} px · ${cab.pitch} mm</td><td>${tag("datasheet")}</td></tr>
-      <tr><td>Weight</td><td>${cab.kg} kg / ${cab.lbs} lb</td><td>${tag("datasheet")}</td></tr>
-      <tr><td>Power W/m² max/avg</td><td>${cab.wM2Max} / ${cab.wM2Avg}</td><td>${tag("datasheet")}</td></tr>
-      <tr><td>Power per panel max/avg</td><td>${fmt(d.maxW, 1)} / ${fmt(d.avgW, 1)} W</td><td>${tag("nec").replace("NEC CALC", "CALC")}</td></tr>
-      <tr><td>Heat per panel max/avg</td><td>${fmt(d.btuMax, 0)} / ${fmt(d.btuAvg, 0)} BTU/h</td><td>${tag("nec").replace("NEC CALC", "CALC")}</td></tr>
-      <tr><td>LED / voltage</td><td>${esc(cab.led)} · ${esc(cab.voltage)}</td><td>${tag("datasheet")}</td></tr>
-      <tr><td>Maintenance</td><td>${esc(cab.maint)}</td><td>${tag("datasheet")}</td></tr>
+      <tr><td>Dimensions</td><td>${cab.wMm}×${cab.hMm}×${cab.dMm} mm (${fmt(cab.wMm / 25.4, 2)}×${fmt(cab.hMm / 25.4, 2)}×${fmt(cab.dMm / 25.4, 2)} in)</td><td>${tag(pv("dims"))}</td></tr>
+      <tr><td>Pixels / pitch</td><td>${cab.pxW}×${cab.pxH} px · ${cab.pitch} mm</td><td>${tag(pv("pixels"))}</td></tr>
+      <tr><td>Weight</td><td>${cab.kg} kg / ${cab.lbs} lb</td><td>${tag(pv("weight"))}${pv("lbs") === "calc" ? " " + tag("calc") + "<small> (lb)</small>" : ""}</td></tr>
+      <tr><td>Brightness / refresh</td><td>${cab.brightness != null ? cab.brightness + " nit" : "—"} · ${cab.refreshHz != null ? fmt(cab.refreshHz) + " Hz" : "—"}</td><td>${tag(pv("brightness"))}</td></tr>
+      <tr><td>Power W/m² max/avg</td><td>${cab.wM2Max} / ${cab.wM2Avg}</td><td>${tag(pv("power"))}</td></tr>
+      <tr><td>Power per panel max/avg</td><td>${fmt(d.maxW, 1)} / ${fmt(d.avgW, 1)} W</td><td>${tag("calc")}</td></tr>
+      <tr><td>Heat per panel max/avg</td><td>${fmt(d.btuMax, 0)} / ${fmt(d.btuAvg, 0)} BTU/h</td><td>${tag("calc")}</td></tr>
+      <tr><td>LED / voltage</td><td>${esc(cab.led)} · ${esc(cab.voltage)}</td><td>${tag(pv("led"))}</td></tr>
+      <tr><td>Maintenance</td><td>${esc(cab.maint)}</td><td>${tag(pv("maint"))}</td></tr>
       <tr><td>Cabinets per 110 V main cable</td><td>${d.run110}</td><td>${tag(d.run110Src)}</td></tr>
       <tr><td>Cabinets per 20 A circuit</td><td>${r.power.capCircuit} (${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each vs ${fmt(r.power.circuitLimit)} W)</td><td>${tag("nec")}</td></tr>
       <tr><td>Max px per data port</td><td>${fmt(r.data.portPx)} (min of NovaStar ${fmt(r.cfg.bitDepth === 10 ? ctrl.port10 : ctrl.port8)} & Absen ${fmt(App.cat.rules.absenPortMaxPx)})</td><td>${tag("manual")}</td></tr>
@@ -306,7 +315,7 @@
         <li>120 VAC, 20 A branch circuits. NEC continuous-load rule: load ≤ 80% of breaker = <b>1,920 W</b> (toggle allows 2,400 W).</li>
         <li>Absen KLCOB V2 manual §4.1 distribution formula: design power = active power ÷ power factor (0.9) × 1.15 coefficient. On by default.</li>
         <li>Datasheet power tolerance is ±15%. Final circuit design must be confirmed by the electrician of record.</li></ul>
-      <p class="tiny">Tags: ${tag("datasheet")} official datasheet · ${tag("manual")} official manual · ${tag("derived")} conservatively derived — confirm with Absen · ${tag("nec")} code calculation.</p>`;
+      <p class="tiny">Tags: ${tag("datasheet")} official datasheet · ${tag("manual")} official manual · ${tag("estimated")} not published — conservative estimate, confirm with Absen · ${tag("calc")} arithmetic on official values · ${tag("nec")} code calculation.</p>`;
   }
 
   /* ---------- splash + update check ---------- */

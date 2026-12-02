@@ -1,6 +1,6 @@
 /* Offline support: app shell cache-first; catalog network-first (falls back to cache). */
 /* Bump VERSION on EVERY release (also js/config.js APP_VERSION and version.json) so installed home-screen PWAs swap caches cleanly. */
-const VERSION = "connection-v1.1.1";
+const VERSION = "connection-v1.2.0";
 const SHELL = ["./", "index.html", "css/app.css", "js/config.js", "js/calc.js", "js/render.js", "js/export.js", "js/overlay.js", "js/app.js",
   "vendor/jspdf.umd.min.js", "data/catalog.json", "manifest.webmanifest", "version.json", "assets/ion-logo-tm.png", "assets/ion-logo-tm-sm.png", "assets/connection-lockup.png", "assets/connection-lockup-sm.png", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: "reload" })).then((r) => { if (r.ok) return c.put(u, r); })))).then(() => self.skipWaiting())); });
