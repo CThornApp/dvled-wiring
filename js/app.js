@@ -131,11 +131,14 @@
   function fillCtrls() {
     const cat = App.cat, s = App.state, brand = curBrand(); const cab = cat.cabinets.find((c) => c.id === s.cabId);
     let list = cat.controllers.filter((c) => brandOf(c) === brand);
-    if (brand === "samsung" && cab.sboxes) list = cab.sboxes.map((id) => list.find((c) => c.id === id)).filter(Boolean);
+    /* Strict S-Box compatibility: a Samsung cabinet only ever offers the S-Boxes in cab.sboxes (Samsung Display Configurator) unless cab.sboxStrict === false. */
+    if (brand === "samsung" && cab.sboxes && cab.sboxStrict !== false) { const strict = cab.sboxes.map((id) => list.find((c) => c.id === id)).filter(Boolean); if (strict.length) list = strict; }
     const cg = {};
     list.forEach((c) => (cg[c.family] = cg[c.family] || []).push(c));
     const cOpt = (c) => brand === "samsung"
-      ? `<option value="${esc(c.id)}">Samsung ${esc(c.name)} — ${c.ports}× ${c.trunk === "fiber" ? "fiber ONE CONNECT" : "copper HDBT"} → I/G · ${c.maxW}×${c.maxH}</option>`
+      ? (c.noIG
+        ? `<option value="${esc(c.id)}">Samsung ${esc(c.name)} — ${c.ports}× Ethernet (≤${fmt(c.portMaxPx / 1e3, 0)}k px/port) → cabinets · ${c.maxW}×${c.maxH}</option>`
+        : `<option value="${esc(c.id)}">Samsung ${esc(c.name)} — ${c.ports}× ${c.trunk === "fiber" ? "fiber ONE CONNECT" : "copper HDBT"} → I/G · ${c.maxW}×${c.maxH}</option>`)
       : c.modular
       ? `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px per card (≤${c.cardsPerUnit} cards)</option>`
       : `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px</option>`;

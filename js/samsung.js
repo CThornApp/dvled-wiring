@@ -35,6 +35,12 @@
   /* How many FHD/port blocks (and cabinets) fit in one S-Box canvas, as a rectangle of at most sbox.ports ports. */
   function sboxTileSize(cab, sbox) {
     const d = derived(cab), { maxW, maxH } = sboxCanvas(sbox);
+    if (sbox.portMaxPx) { // pixel-capped Ethernet ports (SBB-CJ4J / MEJ): canvas = whole cabinets inside maxW×maxH, ports partitioned by pixel budget
+      const capCells = Math.max(1, Math.floor(sbox.portMaxPx / (cab.pxW * cab.pxH)));
+      const sbCols = Math.max(1, Math.floor(maxW / cab.pxW)), sbRows = Math.max(1, Math.floor(maxH / cab.pxH));
+      const nom = partitionRect(sbCols, sbRows, capCells, sbox.ports).blocks[0];
+      return { bw: nom ? nom.w : 1, bh: nom ? nom.h : 1, pbW: 1, pbH: 1, sbCols, sbRows, maxW, maxH, capCells, portMaxPx: sbox.portMaxPx };
+    }
     const bw = Math.max(1, Math.floor(d.blockPxW / cab.pxW)), bh = Math.max(1, Math.floor(d.blockPxH / cab.pxH));
     let pbW = Math.max(1, Math.floor(maxW / d.blockPxW)), pbH = Math.max(1, Math.floor(maxH / d.blockPxH));
     if (pbW * pbH > sbox.ports) {
@@ -47,6 +53,32 @@
       pbW = best[0]; pbH = best[1];
     }
     return { bw, bh, pbW, pbH, sbCols: pbW * bw, sbRows: pbH * bh, maxW, maxH };
+  }
+  /* Pixel-capped port partition (SBB-CJ4J): split a w×h cabinet rectangle into the fewest rectangular blocks of at most
+   * capCells cabinets each. Uniform grid first (fewest ports, then squarest); if that needs more than maxPorts ports,
+   * one guillotine cut into two uniform bands. Blocks are returned top-left first, relative to (1,1) = bottom-left. */
+  function uniformPlan(w, h, cap) {
+    let best = null;
+    for (let bw = 1; bw <= Math.min(w, cap); bw++) for (let bh = 1; bh <= Math.min(h, Math.floor(cap / bw)); bh++) {
+      const n = Math.ceil(w / bw) * Math.ceil(h / bh), sq = Math.abs(bw - bh);
+      if (!best || n < best.n || (n === best.n && (sq < best.sq || (sq === best.sq && bw * bh > best.bw * best.bh)))) best = { bw, bh, n, sq };
+    }
+    return best;
+  }
+  function partitionRect(w, h, cap, maxPorts) {
+    const rects = (c0, c1, r0, r1, bw, bh) => tileBlocksInRect(c0, c1, r0, r1, bw, bh);
+    const u = uniformPlan(w, h, cap);
+    if (u.n <= maxPorts) return { blocks: rects(1, w, 1, h, u.bw, u.bh), uniform: true, ports: u.n };
+    let best = null;
+    for (let k = 1; k < w; k++) { const a = uniformPlan(k, h, cap), b = uniformPlan(w - k, h, cap), n = a.n + b.n; // vertical cut after k columns
+      if (!best || n < best.n) best = { n, parts: [[1, k, 1, h, a.bw, a.bh], [k + 1, w, 1, h, b.bw, b.bh]] }; }
+    for (let k = 1; k < h; k++) { const a = uniformPlan(w, k, cap), b = uniformPlan(w, h - k, cap), n = a.n + b.n; // horizontal cut after k rows
+      if (!best || n < best.n) best = { n, parts: [[1, w, 1, k, a.bw, a.bh], [1, w, k + 1, h, b.bw, b.bh]] }; }
+    if (best && best.n <= maxPorts) {
+      const blocks = [].concat(...best.parts.map((q) => rects(...q))).sort((a, b) => (b.r1 - a.r1) || (a.c0 - b.c0));
+      return { blocks, uniform: false, ports: blocks.length };
+    }
+    return { blocks: rects(1, w, 1, h, u.bw, u.bh), uniform: true, ports: u.n, over: true };
   }
   /* Tile a rectangle into I/G (port) blocks from the TOP-LEFT (configurator convention). */
   function tileBlocksInRect(c0, c1, r0, r1, bw, bh) {
@@ -127,8 +159,12 @@
     const warnings = [];
     T.canvases.forEach((cv) => {
       const unit = cv.unit;
-      const blocks = tileBlocksInRect(cv.c0, cv.c1, cv.r0, cv.r1, T.bw, T.bh);
-      if (blocks.length > sbox.ports) warnings.push(`S-Box ${unit} would need ${blocks.length} I/G ports; ${sbox.name} has ${sbox.ports}.`);
+      let blocks;
+      if (sbox.portMaxPx) {
+        const P = partitionRect(cv.w, cv.h, T.capCells, sbox.ports);
+        blocks = P.blocks.map((b) => { const o = { c0: b.c0 + cv.c0 - 1, c1: b.c1 + cv.c0 - 1, r0: b.r0 + cv.r0 - 1, r1: b.r1 + cv.r0 - 1 }; o.w = b.w; o.h = b.h; o.n = b.n; return o; });
+      } else blocks = tileBlocksInRect(cv.c0, cv.c1, cv.r0, cv.r1, T.bw, T.bh);
+      if (blocks.length > sbox.ports) warnings.push(`S-Box ${unit} would need ${blocks.length} ${sbox.noIG ? "Ethernet" : "I/G"} ports; ${sbox.name} has ${sbox.ports}.`);
       const k = { index: unit, ports: [], px: 0, c0: cv.c0, c1: cv.c1, r0: cv.r0, r1: cv.r1,
         regionW: cv.w * cab.pxW, regionH: cv.h * cab.pxH };
       sboxes.push(k);
@@ -138,18 +174,21 @@
         const hops = cells.slice(1).map((c, j) => ({ from: cells[j], to: c, kind: hopKind(cells[j], c) }));
         const retHop = cells.length > 1 ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
         const px = cells.length * d.px;
-        const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: `IG${i + 1}`, cells, px,
-          pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
+        const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: sbox.noIG ? `ETH${i + 1}` : `IG${i + 1}`, cells, px,
+          pct: px / (sbox.portMaxPx || d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
         k.ports.push(ch.id); k.px += px; chains.push(ch);
       });
       k.pct = k.px / sbox.maxPx;
     });
     if (cab.sboxes && !cab.sboxes.includes(sbox.id)) warnings.push(`${sbox.name} is not listed as compatible with ${cab.name} (${cab.family}). Use: ${cab.sboxes.join(", ")}.`);
-    const igCount = chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
+    if (cab.sboxes && cab.sboxes.includes(sbox.id) && cab.sboxesMulti && sboxes.length > 1 && !cab.sboxesMulti.includes(sbox.id)) warnings.push(`${cab.name}: the Samsung configurator does not offer ${sbox.name} when a wall needs more than one S-Box (its multi-S-Box mode; ${sboxes.length} S-Boxes needed here). Use: ${cab.sboxesMulti.join(", ")}.`);
+    if (cab.chainByCableM) warnings.push(`${cab.name}: daisy-chain limit depends on the power-cable length (Samsung configurator: ${Object.keys(cab.chainByCableM).map((m) => `${cab.chainByCableM[m]} cabinets at ${m} m`).join(", ")}). Planner uses ${cab.chain110} (${Object.keys(cab.chainByCableM)[0]} m run) — reduce the chain for longer cable runs.`);
+    if (sbox.portMaxPx) warnings.push(`${sbox.name}: each Ethernet port carries up to ${sbox.portMaxPx.toLocaleString("en-US")} px (no I/G card). The planner splits the canvas into the fewest rectangular port blocks within that budget — block shapes and the cabinet-to-cabinet data cabling are planner estimates; confirm in the Samsung configurator / MEJ install guide.`);
+    const igCount = sbox.noIG ? 0 : chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
     const igExtra = Math.max(0, igCount - igIncluded);
     const addOn = ig.addOnSku ? { sku: ig.addOnSku, qty: Math.ceil(igExtra / (ig.addOnQty || 1)) } : null;
     if (igExtra && !addOn) warnings.push(`${igCount} I/G cards needed but ${sbox.name} ×${sboxes.length} supplies ${igIncluded}. Order ${igExtra} extra I/G card(s) — confirm SKU with Samsung.`);
-    return { brand: "samsung", portPx: d.blockPxW * d.blockPxH, perPort: T.bw * T.bh, blockMax: [T.bw, T.bh], chains, controllers: sboxes, warnings,
+    return { brand: "samsung", portPx: sbox.portMaxPx || d.blockPxW * d.blockPxH, perPort: T.bw * T.bh, blockMax: [T.bw, T.bh], chains, controllers: sboxes, warnings,
       ig: { type: ig, count: igCount, included: igIncluded, extra: igExtra, addOn }, trunk: sbox.trunk };
   }
 
@@ -211,18 +250,24 @@
     const items = [
       { item: `${cab.name} cabinet${cab.model ? " (" + cab.model + ")" : ""}`, qty: n, note: "+ spare per Samsung configurator (typically 1)" },
       { item: `S-Box ${sbox.name}`, qty: units, note: "+1 spare (configurator lists one)" },
-      { item: `I/G card — ${ig.type.name}`, qty: ig.count, note: `${ig.type.sku}. ${ig.included} supplied with ${units}× ${sbox.name}${ig.extra ? `; ${ig.extra} extra needed` : ""}` }
     ];
+    if (!sbox.noIG) items.push({ item: `I/G card — ${ig.type.name}`, qty: ig.count, note: `${ig.type.sku}. ${ig.included} supplied with ${units}× ${sbox.name}${ig.extra ? `; ${ig.extra} extra needed` : ""}` });
     if (ig.addOn) items.push({ item: `Additional I/G pack ${ig.addOn.sku}`, qty: ig.addOn.qty, note: "2 I/G + 2 Module RX + Module TX + 4 OCM per pack (configurator line item)" });
-    items.push(sbox.trunk === "fiber"
+    if (sbox.noIG) {
+      items.push({ item: "Cat7 STP Ethernet S-Box port → first cabinet", qty: blocks, note: "Direct port connection, no I/G card (SBB-CJ4J: 16× 1G Ethernet, ≤650,000 px each)" });
+      items.push({ item: "Data cable cabinet → cabinet", qty: n - blocks, note: "Inter-cabinet data cable per Samsung MEJ install guide — not verified in this planner" });
+      items.push({ item: "Return data cable last cabinet → S-Box port (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung lists forward / reverse 1G transmission for redundancy" });
+    } else items.push(sbox.trunk === "fiber"
       ? { item: "Fiber trunk S-Box ONE CONNECT → I/G", qty: blocks, note: sbox.id === "SBB-CS4BPGS" ? "Optical cable + QSFP+ modules (2 per link, sold separately; up to 10 km)" : "Optical cable per port (not provided)" }
       : { item: "Copper HDBT trunk S-Box → I/G (Cat6 STP or better)", qty: blocks, note: "15–100 m each (Samsung manual)" });
-    items.push({ item: "OCM cable I/G Forward → first cabinet", qty: blocks, note: "" });
-    items.push({ item: "OCM cable cabinet → cabinet", qty: n - blocks, note: "" });
-    items.push({ item: "OCM cable last cabinet → I/G Reverse (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung manual \"connecting cable for redundancy\"" });
+    if (!sbox.noIG) {
+      items.push({ item: "OCM cable I/G Forward → first cabinet", qty: blocks, note: "" });
+      items.push({ item: "OCM cable cabinet → cabinet", qty: n - blocks, note: "" });
+      items.push({ item: "OCM cable last cabinet → I/G Reverse (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung manual \"connecting cable for redundancy\"" });
+    }
     items.push({ item: "Power extension cable cabinet → cabinet", qty: n - power.runs.length, note: "Never use POWER OUT of the last cabinet" });
     items.push({ item: "Power feeds (one per daisy chain)", qty: power.runs.length, note: `${power.circuits.length} × 20 A circuits @ ${power.volts} V` });
-    const meta = samsungMeta(cat); if (meta.jig) items.push({ item: `Jig ${meta.jig}`, qty: 1, note: "Configurator line item (IE/IF)" });
+    const meta = samsungMeta(cat), jig = cab.jig !== undefined ? cab.jig : meta.jig; if (jig) items.push({ item: `Jig ${jig}`, qty: 1, note: "Configurator line item" });
     return items;
   }
 
@@ -261,7 +306,7 @@
 
   function recommend(cat, cfg) {
     const cab = cat.cabinets.find((x) => x.id === cfg.cabId);
-    const list = cat.controllers.filter((s) => s.brand === "samsung" && (!cab || !cab.sboxes || cab.sboxes.includes(s.id)));
+    const list = cat.controllers.filter((s) => s.brand === "samsung" && (!cab || !cab.sboxes || cab.sboxStrict === false || cab.sboxes.includes(s.id)));
     const out = list.map((ctrl) => { const r = compute(cat, Object.assign({}, cfg, { ctrlId: ctrl.id })); const n = r.data.controllers.length;
       return { ctrl, cards: n, count: n, ports: r.data.chains.length, warn: r.data.warnings.length, def: cab && cab.defaultSbox === ctrl.id ? 0 : 1 }; });
     out.sort((a, b) => (a.count - b.count) || (a.warn - b.warn) || (a.def - b.def) || ((a.ctrl.tier || 1) - (b.ctrl.tier || 1)));

@@ -26,7 +26,7 @@
         items: [{ key: "A", dash: "", name: "Solid", short: "Solid = OCM data chain (I/G → cabinets)", desc: "OCM cable from the I/G card DATA OUT (Forward) into the first cabinet, then cabinet DATA OUT → next DATA IN in arrow order." },
           { key: "R", dash: "2 2", name: "Dotted", short: "Dotted = OCM return to I/G (redundancy)", desc: "OCM cable from the last cabinet DATA OUT back to the I/G card DATA IN (Reverse) — Samsung redundancy connection. Always a short hop (OCM ≈ 1.5 m)." }]
           .concat(res.data.chains.some((c) => c.leaps) ? [{ key: "L", dash: "", zag: true, name: "Angled", short: "Angled = leapfrog hop (skips one cabinet)", desc: "Samsung leapfrog on 1-wide / 1-high sections: a simple angled line skips one cabinet so the last cabinet ends beside the I/G card (OCM cables are only ≈ 1.5 m)." }] : []),
-        notes: [`Color = one I/G card block (one S-Box port). IGn badge = I/G card fed by a ${fiber ? "fiber ONE CONNECT" : "copper HDBT (Cat6 STP)"} trunk from the S-Box. Tap a badge for card details.`] };
+        notes: [res.ctrl.noIG ? `Color = one S-Box Ethernet port block (≤${(res.ctrl.portMaxPx || 0).toLocaleString("en-US")} px each, no I/G card). ETHn badge = Cat7 STP Ethernet from the S-Box port into this cabinet. Block shapes are a planner estimate. Tap a badge for details.` : `Color = one I/G card block (one S-Box port). IGn badge = I/G card fed by a ${fiber ? "fiber ONE CONNECT" : "copper HDBT (Cat6 STP)"} trunk from the S-Box. Tap a badge for card details.`] };
     }
     if (mode === "data") {
       return { title: "LINE STYLE", dataMode: true,

@@ -36,9 +36,9 @@
       const sb = D.controllers.map((k) => `<tr><td>S-Box ${k.index}</td><td>Samsung ${esc(r.ctrl.name)}</td><td>${k.ports.length} / ${r.ctrl.ports}</td><td>${fmt(k.px)}</td><td>${k.regionW}×${k.regionH}</td></tr>`).join("");
       const rows = D.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return `<tr data-igrow="${ch.id}" style="cursor:pointer"><td><span class="sw" style="background:${P[ch.id % P.length]}"></span><b>${ch.igLabel}</b></td><td>${ch.label}</td><td>${ch.block.w}×${ch.block.h}</td><td>${ch.cells.length}</td><td>${cr(s)} → ${cr(e)}${ch.ret ? " → IG" : ""}${ch.leaps ? ` · leapfrog ×${ch.leaps}` : ""}</td><td>${fmt(ch.px)}</td><td>${fmt(ch.pct * 100, 0)}%</td></tr>`; }).join("");
-      return `<h3>Signal chain</h3><div class="igchain"><span>S-Box</span>→<span class="${r.ctrl.trunk === "fiber" ? "fi" : "cu"}">${r.ctrl.trunk === "fiber" ? "fiber trunk" : "HDBT Cat6"}</span>→<span class="ig">I/G card</span>→<span>OCM → cabinets</span>→<span>OCM return → I/G</span></div>
+      return `<h3>Signal chain</h3><div class="igchain"><span>S-Box</span>→<span class="${r.ctrl.trunk === "fiber" ? "fi" : "cu"}">${r.ctrl.trunk === "fiber" ? "fiber trunk" : r.ctrl.noIG ? "Cat7 Ethernet" : "HDBT Cat6"}</span>→${r.ctrl.noIG ? "" : `<span class="ig">I/G card</span>→`}<span>${r.ctrl.noIG ? "data chain → cabinets" : "OCM → cabinets"}</span>→<span>${r.ctrl.noIG ? "return → S-Box" : "OCM return → I/G"}</span></div>
         <h3>S-Boxes</h3><table><tr><th>Unit</th><th>Model</th><th>Ports used</th><th>Pixels</th><th>Region px</th></tr>${sb}</table>
-        <h3>I/G cards &amp; OCM chains (tap a row for card details)</h3><table><tr><th>I/G</th><th>S-Box port</th><th>Block</th><th>Cabinets</th><th>I/G → chain → return</th><th>Pixels</th><th>% of FHD</th></tr>${rows}</table>`;
+        <h3>I/G cards &amp; OCM chains (tap a row for card details)</h3><table><tr><th>${r.ctrl.noIG ? "Port" : "I/G"}</th><th>S-Box port</th><th>Block</th><th>Cabinets</th><th>${r.ctrl.noIG ? "Port" : "I/G"} → chain → return</th><th>Pixels</th><th>% of ${r.ctrl.noIG ? "port cap" : "FHD"}</th></tr>${rows}</table>`;
     }
     const rows = r.power.circuits.map((k) => { const runs = k.runs.map((id) => r.power.runs[id]);
       return runs.map((ru, i) => { const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
