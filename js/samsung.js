@@ -38,8 +38,14 @@
     if (sbox.portMaxPx) { // pixel-capped Ethernet ports (SBB-CJ4J / MEJ): canvas = whole cabinets inside maxW×maxH, ports partitioned by pixel budget
       const capCells = Math.max(1, Math.floor(sbox.portMaxPx / (cab.pxW * cab.pxH)));
       const sbCols = Math.max(1, Math.floor(maxW / cab.pxW)), sbRows = Math.max(1, Math.floor(maxH / cab.pxH));
-      const nom = partitionRect(sbCols, sbRows, capCells, sbox.ports).blocks[0];
+      const nom = portBlocks(cab, sbCols, sbRows, capCells, sbox.ports).blocks[0];
       return { bw: nom ? nom.w : 1, bh: nom ? nom.h : 1, pbW: 1, pbH: 1, sbCols, sbRows, maxW, maxH, capCells, portMaxPx: sbox.portMaxPx };
+    }
+    if (cab.fracPorts) { // port blocks are not whole cabinets (IW009B: 1920×2160 = 1.5 × 3 cabinets): the canvas is whole cabinets, bands are cut by pixel
+      let sbCols = Math.max(1, Math.floor(maxW / cab.pxW)), sbRows = Math.max(1, Math.floor(maxH / cab.pxH));
+      const bandsW = (n) => Math.ceil(n * cab.pxW / d.blockPxW), bandsH = (n) => Math.ceil(n * cab.pxH / d.blockPxH);
+      while (bandsW(sbCols) * bandsH(sbRows) > sbox.ports && (sbCols > 1 || sbRows > 1)) { if (sbCols >= sbRows) sbCols--; else sbRows--; }
+      return { bw: d.blockPxW / cab.pxW, bh: d.blockPxH / cab.pxH, pbW: bandsW(sbCols), pbH: bandsH(sbRows), sbCols, sbRows, maxW, maxH, frac: true };
     }
     const bw = Math.max(1, Math.floor(d.blockPxW / cab.pxW)), bh = Math.max(1, Math.floor(d.blockPxH / cab.pxH));
     let pbW = Math.max(1, Math.floor(maxW / d.blockPxW)), pbH = Math.max(1, Math.floor(maxH / d.blockPxH));
@@ -79,6 +85,36 @@
       return { blocks, uniform: false, ports: blocks.length };
     }
     return { blocks: rects(1, w, 1, h, u.bw, u.bh), uniform: true, ports: u.n, over: true };
+  }
+  /* Samsung configurator allocation for pixel-capped Ethernet ports (SBB-CJ4J / MEJ), reverse-engineered from the
+   * ME012J 8×8 and ME015J 10×10 configurator data-flow diagrams (cap = floor(659,722 px / cabinet px) cabinets per port):
+   *  - wider than one port can carry (w > cap): the left `cap` columns become one cap×1 row strip per row
+   *  - then, for the remaining narrow band taller than cap: vertical 1×cap strips from the top, repeated
+   *  - the left-over corner (≤ cap each way) takes the largest rectangle (≤ cap cabinets, wider first) at its top-left,
+   *    then the right strip (full height) and the strip under it.
+   * ME012J 8×8 → 14 ports (8 row strips of 5, 3 vertical strips of 5, 2×2 + 1×3 + 2×1); ME015J 10×10 → 15 ports
+   * (10 strips of 7, 3 vertical strips of 7, 3×2 + 3×1). Other sizes extend the same rules (planner estimate). */
+  function stripPartition(w0, h0, cap) {
+    const out = [], blk = (c0, c1, r0, r1) => out.push({ c0, c1, r0, r1, w: c1 - c0 + 1, h: r1 - r0 + 1, n: (c1 - c0 + 1) * (r1 - r0 + 1) });
+    const rec = (c0, c1, r0, r1) => {
+      const w = c1 - c0 + 1, h = r1 - r0 + 1;
+      if (w <= 0 || h <= 0) return;
+      if (w * h <= cap) { blk(c0, c1, r0, r1); return; }
+      if (w > cap) { for (let r = r1; r >= r0; r--) blk(c0, c0 + cap - 1, r, r); rec(c0 + cap, c1, r0, r1); return; }
+      if (h > cap) { let top = r1; while (top - r0 + 1 >= cap) { for (let c = c0; c <= c1; c++) blk(c, c, top - cap + 1, top); top -= cap; } rec(c0, c1, r0, top); return; }
+      let a = 1, b = 1;
+      for (let x = 1; x <= w; x++) for (let y = 1; y <= h; y++) if (x * y <= cap && (x * y > a * b || (x * y === a * b && x > a))) { a = x; b = y; }
+      blk(c0, c0 + a - 1, r1 - b + 1, r1);
+      rec(c0 + a, c1, r0, r1); rec(c0, c0 + a - 1, r0, r1 - b);
+    };
+    rec(1, w0, 1, h0);
+    return out;
+  }
+  /* Port blocks of a pixel-capped canvas: configurator strip rules when they fit the S-Box, else the generic minimal split. */
+  function portBlocks(cab, w, h, cap, maxPorts) {
+    const st = stripPartition(w, h, cap);
+    if (st.length <= maxPorts || cab.stripRules === false) return { blocks: st, uniform: false, ports: st.length };
+    return partitionRect(w, h, cap, maxPorts);
   }
   /* Tile a rectangle into I/G (port) blocks from the TOP-LEFT (configurator convention). */
   function tileBlocksInRect(c0, c1, r0, r1, bw, bh) {
@@ -142,6 +178,54 @@
     }
     return out;
   }
+  /* Per-family path styles seen in the Samsung configurator (cab.pathStyle):
+   *  "uLeft"   IWA-R (IW008A-R 4×4, 2×4 blocks): I/G at the block's bottom-LEFT, up column 1, across the top, down column 2 (U). 2-wide blocks only.
+   *  "rowSerp" MEJ (ME012J 8×8, ME015J 10×10): straight Ethernet chain, no leapfrog — port at the bottom-RIGHT cabinet, bottom row right→left,
+   *            then row serpentine upward (3×2 / 2×2 corner blocks are a U); 1-wide strips run straight up from the port. */
+  function stylePath(cab, b) {
+    if (cab.pathStyle === "uLeft" && b.c1 - b.c0 === 1) { // 2-wide blocks only (the only shape in the configurator's IWA-R diagram); other widths keep the standard block path
+      const out = [], W = 2;
+      for (let i = 0; i < W; i++) { const c = b.c0 + i; if (i % 2 === 0) for (let r = b.r0; r <= b.r1; r++) out.push([c, r]); else for (let r = b.r1; r >= b.r0; r--) out.push([c, r]); }
+      return out;
+    }
+    if (cab.pathStyle === "rowSerp") {
+      const out = [];
+      for (let r = b.r0, j = 0; r <= b.r1; r++, j++) { if (j % 2 === 0) for (let c = b.c1; c >= b.c0; c--) out.push([c, r]); else for (let c = b.c0; c <= b.c1; c++) out.push([c, r]); }
+      return out;
+    }
+    return blockPath(b);
+  }
+  /* IW009B (cab.fracPorts): an I/G (1920×2160 px) is 1.5 cabinets wide × 3 tall. The configurator slices the canvas into 1920-px bands from the
+   * left; a cabinet cut by a band edge feeds each neighbouring port from its own DATA connector (half a cabinet each, left half to the left port).
+   * Path (IW009B 6×6 diagram): primary at the bottom of the band's whole cabinet column, up that column, across the top, down the shared column
+   * (left port: whole column on the left, shared on the right; right port mirrored). A band with one cabinet column runs straight up. */
+  function fracBlocks(cv, cab, d) {
+    const pw = cab.pxW, bandPx = d.blockPxW, bh = Math.max(1, Math.round(d.blockPxH / cab.pxH)), totalPx = cv.w * pw, nB = Math.ceil(totalPx / bandPx), out = [];
+    for (let top = cv.r1; top >= cv.r0; top -= bh) {
+      const r0 = Math.max(cv.r0, top - bh + 1), r1 = top;
+      for (let k = 0; k < nB; k++) {
+        const x0 = k * bandPx, x1 = Math.min(totalPx, (k + 1) * bandPx), items = [];
+        for (let j = 0; j < cv.w; j++) { const a = Math.max(x0, j * pw), e = Math.min(x1, (j + 1) * pw); if (e > a) items.push({ c: cv.c0 + j, frac: (e - a) / pw, left: a === j * pw }); }
+        const cells = [], fracs = [], offs = [];
+        const up = (it) => { for (let r = r0; r <= r1; r++) { cells.push([it.c, r]); fracs.push(it.frac); offs.push(0); } };
+        if (items.length === 1) up(items[0]);
+        else {
+          const F = items.find((it) => it.frac === 1) || items[0], P = items.find((it) => it !== F);
+          up(F);
+          for (let r = r1; r >= r0; r--) { cells.push([P.c, r]); fracs.push(P.frac); offs.push(P.c > F.c ? -1 : 1); } // shared column: this port uses the half facing it
+        }
+        const cs = items.map((it) => it.c), w = items.reduce((a, it) => a + it.frac, 0);
+        out.push({ c0: Math.min(...cs), c1: Math.max(...cs), r0, r1, w, h: r1 - r0 + 1, n: w * (r1 - r0 + 1), frac: true, band: k, cells, fracs, offs, igCell: [items.length === 1 ? items[0].c : (items.find((it) => it.frac === 1) || items[0]).c, r0] });
+      }
+    }
+    return out;
+  }
+  /* Port numbering: Z-order (rows left→right from the top) unless cab.portOrder === "N" (IWB: columns of blocks left→right, each top→bottom). */
+  function orderBlocks(cab, blocks) {
+    if (cab.portOrder !== "N") return blocks;
+    const key = (b) => (b.band != null ? b.band : b.c0);
+    return blocks.map((b, i) => [b, i]).sort((x, y) => (key(x[0]) - key(y[0])) || (y[0].r1 - x[0].r1) || (x[1] - y[1])).map((x) => x[0]);
+  }
   /* OCM hop class: adjacent (shares an edge), diagonal (return only, as drawn by the configurator),
    * leap (skips exactly one cabinet in a straight line). Anything else is out of OCM reach. */
   function hopKind(a, b) {
@@ -160,22 +244,26 @@
     T.canvases.forEach((cv) => {
       const unit = cv.unit;
       let blocks;
-      if (sbox.portMaxPx) {
-        const P = partitionRect(cv.w, cv.h, T.capCells, sbox.ports);
+      if (cab.fracPorts) blocks = fracBlocks(cv, cab, d);
+      else if (sbox.portMaxPx) {
+        const P = portBlocks(cab, cv.w, cv.h, T.capCells, sbox.ports);
         blocks = P.blocks.map((b) => { const o = { c0: b.c0 + cv.c0 - 1, c1: b.c1 + cv.c0 - 1, r0: b.r0 + cv.r0 - 1, r1: b.r1 + cv.r0 - 1 }; o.w = b.w; o.h = b.h; o.n = b.n; return o; });
       } else blocks = tileBlocksInRect(cv.c0, cv.c1, cv.r0, cv.r1, T.bw, T.bh);
+      blocks = orderBlocks(cab, blocks);
       if (blocks.length > sbox.ports) warnings.push(`S-Box ${unit} would need ${blocks.length} ${sbox.noIG ? "Ethernet" : "I/G"} ports; ${sbox.name} has ${sbox.ports}.`);
       const k = { index: unit, ports: [], px: 0, c0: cv.c0, c1: cv.c1, r0: cv.r0, r1: cv.r1,
         regionW: cv.w * cab.pxW, regionH: cv.h * cab.pxH };
       sboxes.push(k);
       blocks.forEach((b) => {
         const i = chains.length, port = k.ports.length + 1;
-        const cells = blockPath(b);
+        const cells = b.cells || stylePath(cab, b);
         const hops = cells.slice(1).map((c, j) => ({ from: cells[j], to: c, kind: hopKind(cells[j], c) }));
-        const retHop = cells.length > 1 ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
-        const px = cells.length * d.px;
+        const ret = cells.length > 1 && !cab.noReturn; // MEJ: configurator draws a straight Ethernet chain, no return to the port
+        const retHop = ret ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
+        const px = b.fracs ? b.fracs.reduce((a, f) => a + f, 0) * d.px : cells.length * d.px;
         const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: sbox.noIG ? `ETH${i + 1}` : `IG${i + 1}`, cells, px,
-          pct: px / (sbox.portMaxPx || d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
+          pct: px / (sbox.portMaxPx || d.blockPxW * d.blockPxH), block: b, ret, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: b.igCell || [cells[0][0], cells[0][1]] };
+        if (b.fracs) { ch.fracs = b.fracs; ch.offs = b.offs; }
         k.ports.push(ch.id); k.px += px; chains.push(ch);
       });
       k.pct = k.px / sbox.maxPx;
@@ -183,7 +271,7 @@
     if (cab.sboxes && !cab.sboxes.includes(sbox.id)) warnings.push(`${sbox.name} is not listed as compatible with ${cab.name} (${cab.family}). Use: ${cab.sboxes.join(", ")}.`);
     if (cab.sboxes && cab.sboxes.includes(sbox.id) && cab.sboxesMulti && sboxes.length > 1 && !cab.sboxesMulti.includes(sbox.id)) warnings.push(`${cab.name}: the Samsung configurator does not offer ${sbox.name} when a wall needs more than one S-Box (its multi-S-Box mode; ${sboxes.length} S-Boxes needed here). Use: ${cab.sboxesMulti.join(", ")}.`);
     if (cab.chainByCableM) warnings.push(`${cab.name}: daisy-chain limit depends on the power-cable length (Samsung configurator: ${Object.keys(cab.chainByCableM).map((m) => `${cab.chainByCableM[m]} cabinets at ${m} m`).join(", ")}). Planner uses ${cab.chain110} (${Object.keys(cab.chainByCableM)[0]} m run) — reduce the chain for longer cable runs.`);
-    if (sbox.portMaxPx) warnings.push(`${sbox.name}: each Ethernet port carries up to ${sbox.portMaxPx.toLocaleString("en-US")} px (no I/G card). The planner splits the canvas into the fewest rectangular port blocks within that budget — block shapes and the cabinet-to-cabinet data cabling are planner estimates; confirm in the Samsung configurator / MEJ install guide.`);
+    if (sbox.portMaxPx) warnings.push(`${sbox.name}: each Ethernet port carries up to ${sbox.portMaxPx.toLocaleString("en-US")} px at 8-bit (Samsung configurator BOM; no I/G card). Port blocks and the straight cabinet-to-cabinet chain follow the configurator's ME012J 8×8 and ME015J 10×10 diagrams; other wall sizes apply the same rules and the port numbering is not verified.`);
     const igCount = sbox.noIG ? 0 : chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
     const igExtra = Math.max(0, igCount - igIncluded);
     const addOn = ig.addOnSku ? { sku: ig.addOnSku, qty: Math.ceil(igExtra / (ig.addOnQty || 1)) } : null;
@@ -213,6 +301,28 @@
     return chains;
   }
 
+  /* The Wall IWB / IWC and IVC power routing (configurator IW006B 4×4, IW012C 6×6, IV016C 8×4 diagrams): full-capacity runs go straight up each
+   * column from the bottom; the remainder rows (rows mod cap) at the TOP are joined across columns instead of leaving short stubs:
+   *   1 remainder row  → horizontal runs along that row, as few as possible and balanced (IV016C 8 cols, cap 3 → 3,3,2; IW006B 4 cols, cap 3 → 2,2)
+   *   k remainder rows → U-shaped runs of floor(cap/k) adjacent columns × k rows, input at the bottom-left of the strip (IW012C: cap 4, 2 rows → 2 columns)
+   * When rows ≤ cap this is the ordinary runOrder (whole columns, U-joined). Strip grouping beyond the examples above is inferred. */
+  function runOrderWall(cols, rows, cap) {
+    if (cap >= rows) return runOrder(cols, rows, cap);
+    const full = Math.floor(rows / cap), rem = rows - full * cap, chains = [];
+    for (let c = 1; c <= cols; c++) for (let q = 0; q < full; q++) { const ch = []; for (let i = 1; i <= cap; i++) ch.push([c, q * cap + i]); chains.push(ch); }
+    if (rem) {
+      const r0 = full * cap + 1, per = rem === 1 ? cap : Math.max(1, Math.floor(cap / rem)), n = Math.ceil(cols / per);
+      const base = Math.floor(cols / n), extra = cols % n; let c = 1;
+      for (let g = 0; g < n; g++) {
+        const len = base + (g < extra ? 1 : 0), ch = [];
+        if (rem === 1) for (let i = 0; i < len; i++) ch.push([c + i, r0]);
+        else for (let i = 0; i < len; i++) { if (i % 2 === 0) for (let r = r0; r < r0 + rem; r++) ch.push([c + i, r]); else for (let r = r0 + rem - 1; r >= r0; r--) ch.push([c + i, r]); }
+        chains.push(ch); c += len;
+      }
+    }
+    return chains;
+  }
+
   function configuratorCircuits(n, wMax) { // Samsung configurator min circuits per basis (cabinet-count formula)
     const f = (v, a) => { const per = Math.floor(v * a * 0.8 / wMax); return { perCircuit: per, circuits: per ? Math.ceil(n / per) : null }; };
     return { v110: f(110, 20), v208: f(208, 20), v230x13: f(230, 13), v230x16: f(230, 16) };
@@ -229,7 +339,8 @@
     const capCircuit = Math.floor(circuitLimit / loadPer);
     const runCap = Math.max(1, Math.min(chainLimit, capCircuit));
     const limitedBy = chainLimit <= capCircuit ? `Samsung ${B.chainKey === "chain110" ? "110 V" : "220 V"} daisy-chain limit (${(cab.chainSrc || "manual").toUpperCase()})` : "20 A circuit capacity";
-    const raw = runOrder(cols, rows, runCap);
+    const wall = cab.powerLayout === "wall";
+    const raw = wall ? runOrderWall(cols, rows, runCap) : runOrder(cols, rows, runCap);
     const maxRuns = E.maxRunsPerCircuit || 4;
     const runs = [], circuits = [];
     let cur = null;
@@ -241,7 +352,8 @@
       cur.runs.push(run.id); cur.load += load; cur.maxW += load; cur.avgW += run.avgW || 0; cur.cabs += cells.length; runs.push(run);
     });
     circuits.forEach((k) => { k.amps = k.load / volts; k.pctBreaker = k.amps / breakerA; k.receptacle = k.runs.length <= 1 ? "Single" : k.runs.length === 2 ? "Duplex" : "Quad"; });
-    return { loadPer, circuitLimit, capCircuit, runCap, chainLimit, limitedBy, runs, circuits, volts, breakerA, basis: opts.samBasis || "nec120", basisLabel: B.label,
+    const wallRem = wall && runCap < rows && rows % runCap !== 0;
+    return { wallRem, loadPer, circuitLimit, capCircuit, runCap, chainLimit, limitedBy, runs, circuits, volts, breakerA, basis: opts.samBasis || "nec120", basisLabel: B.label,
       configurator: configuratorCircuits(cols * rows, d.maxW) };
   }
 
@@ -254,9 +366,10 @@
     if (!sbox.noIG) items.push({ item: `I/G card — ${ig.type.name}`, qty: ig.count, note: `${ig.type.sku}. ${ig.included} supplied with ${units}× ${sbox.name}${ig.extra ? `; ${ig.extra} extra needed` : ""}` });
     if (ig.addOn) items.push({ item: `Additional I/G pack ${ig.addOn.sku}`, qty: ig.addOn.qty, note: "2 I/G + 2 Module RX + Module TX + 4 OCM per pack (configurator line item)" });
     if (sbox.noIG) {
-      items.push({ item: "Cat7 STP Ethernet S-Box port → first cabinet", qty: blocks, note: "Direct port connection, no I/G card (SBB-CJ4J: 16× 1G Ethernet, ≤650,000 px each)" });
+      items.push({ item: "Cat7 STP Ethernet S-Box port → first cabinet", qty: blocks, note: `Direct port connection, no I/G card (SBB-CJ4J: 16× 1G Ethernet, ≤${(sbox.portMaxPx || 0).toLocaleString("en-US")} px each at 8-bit — Samsung configurator BOM)` });
       items.push({ item: "Data cable cabinet → cabinet", qty: n - blocks, note: "Inter-cabinet data cable per Samsung MEJ install guide — not verified in this planner" });
-      items.push({ item: "Return data cable last cabinet → S-Box port (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung lists forward / reverse 1G transmission for redundancy" });
+      const rets = data.chains.filter((c) => c.ret).length;
+      if (rets) items.push({ item: "Return data cable last cabinet → S-Box port (redundancy)", qty: rets, note: "Samsung lists forward / reverse 1G transmission for redundancy" });
     } else items.push(sbox.trunk === "fiber"
       ? { item: "Fiber trunk S-Box ONE CONNECT → I/G", qty: blocks, note: sbox.id === "SBB-CS4BPGS" ? "Optical cable + QSFP+ modules (2 per link, sold separately; up to 10 km)" : "Optical cable per port (not provided)" }
       : { item: "Copper HDBT trunk S-Box → I/G (Cat6 STP or better)", qty: blocks, note: "15–100 m each (Samsung manual)" });
@@ -292,11 +405,15 @@
       circuits: power.circuits.length, powerRuns: power.runs.length
     };
     const warnings = [].concat(data.warnings);
+    if (power.wallRem) warnings.push(`${cab.name}: the ${power.runCap}-cabinet chain does not divide ${rows} rows — the remainder rows at the top are joined across columns as in the Samsung configurator's IW006B / IW012C / IV016C diagrams; grouping for other sizes is inferred.`);
+    if (cab.fracPorts && (cols % 3 || rows % 3)) warnings.push(`${cab.name}: I/G bands (1.5 cabinets wide) and shared cabinets follow the Samsung configurator's 6×6 diagram; partial bands at ${cols}×${rows} apply the same 1920-px slicing (planner estimate).`);
+    if (cab.pathStyle === "uLeft" && Math.floor(cab.igBlockPx[0] / cab.pxW) !== 2) warnings.push(`${cab.name}: the Samsung configurator's IWA-R data path (U-shape, I/G bottom-left) was only seen for IW008A-R's 2-wide blocks; ${cab.name} blocks are ${Math.floor(cab.igBlockPx[0] / cab.pxW)} wide and use the standard block path (planner estimate).`);
     if (d.chainSrc !== "configurator") warnings.push(`${cab.name}: daisy-chain limit (${cab.chain110} @110 V / ${cab.chain220} @220 V) is from the Samsung ${d.chainSrc === "manual" ? "user manual" : "spec"}; not yet cross-checked in the Samsung Display Configurator.`);
     if (cab.id.startsWith("IE0") && cab.family === "IEA" && d.chainSrc === "configurator") warnings.push(`${cab.name}: Samsung configurator allows ${cab.chain110} per daisy chain at 110 V (${cab.chain220} at 220 V); the IEA manual lists 3 / 6. Planner follows the stricter configurator value.`);
     const cells = {};
     for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) cells[c + "," + r] = { c, r };
-    data.chains.forEach((ch) => ch.cells.forEach(([c, r], i) => Object.assign(cells[c + "," + r], { dChain: ch.id, dStep: i + 1 })));
+    data.chains.forEach((ch) => ch.cells.forEach(([c, r], i) => { const cl = cells[c + "," + r], o = ch.offs ? ch.offs[i] : 0; // shared cabinet (IW009B): left half → dChain, right half → dChain2
+      if (o > 0) Object.assign(cl, { dChain2: ch.id, dStep2: i + 1 }); else if (o < 0 || cl.dChain == null) Object.assign(cl, { dChain: ch.id, dStep: i + 1 }); else Object.assign(cl, { dChain2: ch.id, dStep2: i + 1 }); }));
     data.chains.forEach((ch) => { cells[ch.igCell[0] + "," + ch.igCell[1]].ig = ch.id; });
     power.runs.forEach((ru) => ru.cells.forEach(([c, r], i) => Object.assign(cells[c + "," + r], { pRun: ru.id, pStep: i + 1 })));
     const res = { brand: "samsung", cab, ctrl: sbox, cfg: Object.assign({ cols, rows }, opts), derived: Object.assign({ run110: power.runCap, run110Src: d.chainSrc }, d), data, power, summary, warnings, cells };

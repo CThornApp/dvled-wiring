@@ -1,7 +1,7 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 2,
-  "version": "2026.12.02-5",
+  "version": "2026.12.02-6",
   "updatedAt": "2026-12-02T18:00:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
@@ -178,7 +178,7 @@
       "url": "https://www.samsung.com/hk_en/business/smart-signage/others/mbox-ace-sbb-mboxace-xk/"
     },
     "samCj4jPage": {
-      "title": "Samsung SBB-CJ4J S-Box for MEJ (NexusTech spec: 4K, 16× 1G Ethernet, 650,000 px per port, 2× SFP+ 10G ready)",
+      "title": "Samsung SBB-CJ4J S-Box for MEJ (NexusTech page: 4K, 16× 1G Ethernet, 2× SFP+ 10G ready; per-port pixel cap taken from the Samsung configurator BOM, 659,722 px at 8-bit)",
       "url": "https://www.nexustechnologies.com.mx/audio-video-pro/videowall-led/sbb-cj4j-controlador-de-senal-para-pantallas-led"
     },
     "samCs4bDatasheet": {
@@ -2760,7 +2760,9 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "portOrder": "N",
+      "powerLayout": "wall"
     },
     {
       "id": "IW009B",
@@ -2809,13 +2811,16 @@
         "samMboxacePage"
       ],
       "runNote": "Samsung Display Configurator (Dec 2026): 3 cabinets per daisy chain at 110 V, 5 at 208/220/230 V; 264 W max, 161 W typical per cabinet.",
-      "dataNote": "IW009B's FHD block is 1.5×1.5 cabinets (1280×720 px), so a half-UHD I/G (1920×2160) cannot hold a whole number of cabinets. The planner keeps whole cabinets per I/G: 1 wide × 3 high (1280×2160) → one 4K canvas (3×3 cabinets) = 3 ports, one 8K canvas = 4×6 cabinets on 8 ports. Conservative; the configurator's own IW009B allocation is not verified.",
+      "dataNote": "Configurator (IW009B 6×6, Dec 2026): an I/G (1920×2160 px) is 1.5 cabinets wide × 3 tall, so one SBB-SNOWAAE (7680×4320) carries a whole 6×6 wall on its 8 ports in 4×2 blocks, numbered in N-order (down, then across). A cabinet cut by a block edge feeds both neighbouring ports from its two DATA connectors (left half → left port). Path: bottom of the block's whole cabinet column, up, across the top, down the shared column. Verified for 6×6; other sizes apply the same 1920-px slicing (estimate).",
       "wiringNotes": [
         "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "portOrder": "N",
+      "powerLayout": "wall",
+      "fracPorts": true
     },
     {
       "id": "IW008C",
@@ -2874,7 +2879,8 @@
         "SBB-CS4BPGS"
       ],
       "jig": "CY-WJCPWP",
-      "sboxStrict": true
+      "sboxStrict": true,
+      "powerLayout": "wall"
     },
     {
       "id": "IW012C",
@@ -2935,7 +2941,8 @@
       "sboxesMulti": [
         "SBB-SNOWAAE",
         "SBB-CS4BPGS"
-      ]
+      ],
+      "powerLayout": "wall"
     },
     {
       "id": "IW016C",
@@ -2990,7 +2997,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "powerLayout": "wall"
     },
     {
       "id": "IW008A",
@@ -3209,7 +3217,8 @@
         "35": 5,
         "65": 3,
         "100": 2
-      }
+      },
+      "pathStyle": "uLeft"
     },
     {
       "id": "IW012A-R",
@@ -3267,7 +3276,8 @@
         "35": 5,
         "65": 3,
         "100": 2
-      }
+      },
+      "pathStyle": "uLeft"
     },
     {
       "id": "IW016A-R",
@@ -3325,7 +3335,8 @@
         "35": 5,
         "65": 3,
         "100": 2
-      }
+      },
+      "pathStyle": "uLeft"
     },
     {
       "id": "IW016A-V",
@@ -3434,7 +3445,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "powerLayout": "wall"
     },
     {
       "id": "IV021C",
@@ -3488,7 +3500,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "powerLayout": "wall"
     },
     {
       "id": "MP008F",
@@ -3966,12 +3979,14 @@
         "samCs4fManual"
       ],
       "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 60 W max, 19 W typical per cabinet.",
-      "dataNote": "Configurator: SBB-CJ4J (16× Ethernet, ≤650,000 px per port, no I/G) drives one 4K canvas = 8×8 cabinets (64 cabinets, 518k px per port if evenly split).",
+      "dataNote": "Configurator ME012J 8×8: SBB-CJ4J drives the whole 4K canvas on 14 Ethernet ports (≤659,722 px each at 8-bit = 5 cabinets): 8 row strips of 5 (left 5 columns, port at the right end), 3 vertical strips of 5 (right 3 columns, port at the bottom), and the bottom-right 3×3 as a 2×2 U + 1×3 + 2×1. Straight chains, no return to the port, no leapfrog.",
       "wiringNotes": [
-        "Data: SBB-CJ4J Ethernet port (Cat7 STP) → first cabinet of the port block → cabinet-to-cabinet data cable → … → last cabinet (forward / reverse transmission available for redundancy). No I/G card. Block shapes and the inter-cabinet cable are planner estimates — confirm in the Samsung configurator / MEJ install guide.",
+        "Data: SBB-CJ4J Ethernet port (Cat7 STP) → the port block's bottom-right cabinet → straight cabinet-to-cabinet data cable along the block (row strips run right→left, vertical strips bottom→top, U blocks bottom row right→left then up and back) → last cabinet. No I/G card, no return cable (Samsung configurator ME012J / ME015J diagrams). Port numbering is not verified.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet."
       ],
-      "jig": null
+      "jig": null,
+      "pathStyle": "rowSerp",
+      "noReturn": true
     },
     {
       "id": "ME015J",
@@ -4019,12 +4034,14 @@
         "samCs4fManual"
       ],
       "runNote": "Samsung Display Configurator (Dec 2026): 10 cabinets per daisy chain at 110 V, 20 at 208/220/230 V; 52 W max, 18 W typical per cabinet.",
-      "dataNote": "Configurator: SBB-CJ4J (16× Ethernet, ≤650,000 px per port, no I/G) drives one 4K canvas = 10×10 cabinets (100 cabinets, 518k px per port if evenly split).",
+      "dataNote": "Configurator ME015J 10×10: SBB-CJ4J drives the whole 4K canvas on 15 Ethernet ports (≤659,722 px each at 8-bit = 7 cabinets): 10 row strips of 7 (left 7 columns, port at the right end), 3 vertical strips of 7 (right 3 columns, port at the bottom) and the bottom-right 3×3 as a 3×2 U + 3×1. Straight chains, no return to the port, no leapfrog.",
       "wiringNotes": [
-        "Data: SBB-CJ4J Ethernet port (Cat7 STP) → first cabinet of the port block → cabinet-to-cabinet data cable → … → last cabinet (forward / reverse transmission available for redundancy). No I/G card. Block shapes and the inter-cabinet cable are planner estimates — confirm in the Samsung configurator / MEJ install guide.",
+        "Data: SBB-CJ4J Ethernet port (Cat7 STP) → the port block's bottom-right cabinet → straight cabinet-to-cabinet data cable along the block (row strips run right→left, vertical strips bottom→top, U blocks bottom row right→left then up and back) → last cabinet. No I/G card, no return cable (Samsung configurator ME012J / ME015J diagrams). Port numbering is not verified.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet."
       ],
-      "jig": null
+      "jig": null,
+      "pathStyle": "rowSerp",
+      "noReturn": true
     }
   ],
   "controllers": [
@@ -4423,20 +4440,20 @@
       "igType": "IG-NONE",
       "igIncluded": 0,
       "noIG": true,
-      "portMaxPx": 650000,
+      "portMaxPx": 659722,
       "supports": [
         "MEJ"
       ],
       "tier": 3,
-      "notes": "CJ4J for MEJ MicroLED. 3,840×2,160 max @60 Hz; 16× 1G copper Ethernet ports straight to the cabinets (no I/G card), each up to 650,000 px; 2× 10G SFP+ (ready). Cabinet-to-cabinet cabling and port-block shapes are planner estimates.",
+      "notes": "CJ4J for MEJ MicroLED. 3,840×2,160 max @60 Hz; 16× 1G copper Ethernet ports straight to the cabinets (no I/G card), each up to 659,722 px at 8-bit (Samsung configurator BOM: \"Max Load Capacity per Ethernet Port: 8 Bit(659,722)\"); 2× 10G SFP+ (ready). Port-block shapes follow the configurator's ME012J 8×8 / ME015J 10×10 diagrams; other wall sizes are planner estimates.",
       "source": "samCj4jPage",
-      "prov": "estimated",
+      "prov": "configurator",
       "accessories": [
         "Cat7 STP Ethernet cable per port (not provided)"
       ],
       "ig": "No I/G card — direct Ethernet",
       "igCardSku": "—",
-      "igNotes": "SBB-CJ4J has 16× 1G Ethernet ports (each up to 650,000 px) that connect straight to MEJ cabinets with a Cat7 STP cable — no I/G card (SBB-CS4F/CJ4F/CJ4J manual: 'ETHERNET (16EA): Connect the Display Cabinet using an Ethernet LAN cable')."
+      "igNotes": "SBB-CJ4J has 16× 1G Ethernet ports (each up to 659,722 px at 8-bit) that connect straight to MEJ cabinets with a Cat7 STP cable — no I/G card (SBB-CS4F/CJ4F/CJ4J manual: 'ETHERNET (16EA): Connect the Display Cabinet using an Ethernet LAN cable')."
     }
   ],
   "manufacturers": {
@@ -4641,7 +4658,7 @@
             "samCj4jPage",
             "samCs4fManual"
           ],
-          "igNotes": "SBB-CJ4J has 16× 1G Ethernet ports (each up to 650,000 px) that connect straight to MEJ cabinets with a Cat7 STP cable — no I/G card (SBB-CS4F/CJ4F/CJ4J manual: 'ETHERNET (16EA): Connect the Display Cabinet using an Ethernet LAN cable')."
+          "igNotes": "SBB-CJ4J has 16× 1G Ethernet ports (each up to 659,722 px at 8-bit) that connect straight to MEJ cabinets with a Cat7 STP cable — no I/G card (SBB-CS4F/CJ4F/CJ4J manual: 'ETHERNET (16EA): Connect the Display Cabinet using an Ethernet LAN cable')."
         }
       },
       "jig": "CY-LJRNLS",

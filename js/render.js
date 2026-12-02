@@ -24,7 +24,7 @@
       const fiber = res.ctrl.trunk === "fiber";
       return { title: "LINE STYLE", dataMode: true, samsung: true,
         items: [{ key: "A", dash: "", name: "Solid", short: "Solid = OCM data chain (I/G → cabinets)", desc: "OCM cable from the I/G card DATA OUT (Forward) into the first cabinet, then cabinet DATA OUT → next DATA IN in arrow order." },
-          { key: "R", dash: "2 2", name: "Dotted", short: "Dotted = OCM return to I/G (redundancy)", desc: "OCM cable from the last cabinet DATA OUT back to the I/G card DATA IN (Reverse) — Samsung redundancy connection. Always a short hop (OCM ≈ 1.5 m)." }]
+          { key: "R", dash: "2 2", name: "Dotted", short: "Dotted = OCM return to I/G (redundancy)", desc: "OCM cable from the last cabinet DATA OUT back to the I/G card DATA IN (Reverse) — Samsung redundancy connection. Always a short hop (OCM ≈ 1.5 m)." }].filter((it) => it.key !== "R" || res.data.chains.some((c) => c.ret))
           .concat(res.data.chains.some((c) => c.leaps) ? [{ key: "L", dash: "", zag: true, name: "Angled", short: "Angled = leapfrog hop (skips one cabinet)", desc: "Samsung leapfrog on 1-wide / 1-high sections: a simple angled line skips one cabinet so the last cabinet ends beside the I/G card (OCM cables are only ≈ 1.5 m)." }] : []),
         notes: [res.ctrl.noIG ? `Color = one S-Box Ethernet port block (≤${(res.ctrl.portMaxPx || 0).toLocaleString("en-US")} px each, no I/G card). ETHn badge = Cat7 STP Ethernet from the S-Box port into this cabinet. Block shapes are a planner estimate. Tap a badge for details.` : `Color = one I/G card block (one S-Box port). IGn badge = I/G card fed by a ${fiber ? "fiber ONE CONNECT" : "copper HDBT (Cat6 STP)"} trunk from the S-Box. Tap a badge for card details.`] };
     }
@@ -96,9 +96,12 @@
     out.push(`<rect x="0" y="0" width="${f1(totW)}" height="${f1(totH)}" fill="${opts.bare ? "none" : bg}"/>`);
     // cabinets
     for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) {
-      const cell = res.cells[c + "," + r]; const col = colorFor(res, mode, cell);
+      const cell = res.cells[c + "," + r]; const split = SAM && cell.dChain2 != null; // Samsung IW009B: cabinet shared by two ports (left half / right half)
+      const col = split ? "#777" : colorFor(res, mode, cell);
       const sel = opts.selected === c + "," + r;
       out.push(`<g class="cab" data-cab="${c},${r}"><rect x="${f1(X(c) + sw * 0.4)}" y="${f1(Y(r) + sw * 0.4)}" width="${f1(W - sw * 0.8)}" height="${f1(H - sw * 0.8)}" rx="${f1(base * 0.03)}" fill="${col}" fill-opacity="${opts.bare ? 0.32 : 0.26}" stroke="${sel ? "#ffd400" : grid}" stroke-width="${f1(sel ? sw * 1.6 : sw * 0.35)}"/>`);
+      if (split) { const hx = X(c) + sw * 0.4, hy = Y(r) + sw * 0.4, hw2 = (W - sw * 0.8) / 2, hh2 = H - sw * 0.8;
+        out.push(`<rect x="${f1(hx)}" y="${f1(hy)}" width="${f1(hw2)}" height="${f1(hh2)}" fill="${PALETTE[cell.dChain % PALETTE.length]}" fill-opacity="${opts.bare ? 0.45 : 0.38}"/><rect x="${f1(hx + hw2)}" y="${f1(hy)}" width="${f1(hw2)}" height="${f1(hh2)}" fill="${PALETTE[cell.dChain2 % PALETTE.length]}" fill-opacity="${opts.bare ? 0.45 : 0.38}"/>`); }
       if (SAM) { // Samsung data only: grey port hub at the wiring point (under the OCM line; leapfrogs go around it)
         const hw = Math.min(W * 0.34, H * 0.62), hh = Math.min(H * 0.24, W * 0.62);
         const hubFill = theme === "dark" ? "#8c939c" : "#c5c9ce", hubStroke = theme === "dark" ? "#d0d4d8" : "#5c636a";
@@ -123,7 +126,8 @@
     const chains = chainsFor(res, mode);
     out.push(`<g pointer-events="none">`);
     chains.forEach((ch) => {
-      const pts = ch.cells.map(([c, r]) => [cx(c), cy(r)]);
+      const ofs = SAM && res.data.chains[ch.id].offs; // shared cabinets: each port's line runs down its own half
+      const pts = ch.cells.map(([c, r], i) => [cx(c) + (ofs ? ofs[i] * W * 0.2 : 0), cy(r)]);
       const hops = SAM && res.data.chains[ch.id].hops;
       if (hops && hops.some((h) => h.kind !== "adjacent") && pts.length > 1) { // Samsung: straight hops + angled leapfrog chevrons (configurator style)
         const under = theme === "dark" ? "#000" : "#fff"; const segs = [];
@@ -172,7 +176,7 @@
       if (!single) out.push(`<g class="startbadge"><rect x="${f1(sbx)}" y="${f1(sby)}" width="${f1(sbW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="#00c853" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(sbx + sbW / 2)}" y="${f1(sby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">${SAM ? "▶ OCM IN" : "▶ START"}</text></g>`);
       // END
       const ebW = single ? fs * 7.2 : (SAM ? fs * 5.6 : fs * 4), ebx = X(ec) + W / 2 - ebW / 2, eby = Y(er) + H * 0.12 + fs * 0.6;
-      out.push(`<g class="endbadge"><rect x="${f1(ebx)}" y="${f1(eby)}" width="${f1(ebW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="${single ? "#ffab00" : "#ff1744"}" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(ebx + ebW / 2)}" y="${f1(eby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="${single ? "#000" : "#fff"}" text-anchor="middle">${single ? (SAM ? "I/G ▶ ■" : "▶ START/END ■") : (SAM ? "■ END → IG" : "■ END")}</text></g>`);
+      out.push(`<g class="endbadge"><rect x="${f1(ebx)}" y="${f1(eby)}" width="${f1(ebW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="${single ? "#ffab00" : "#ff1744"}" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(ebx + ebW / 2)}" y="${f1(eby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="${single ? "#000" : "#fff"}" text-anchor="middle">${single ? (SAM ? "I/G ▶ ■" : "▶ START/END ■") : (SAM && res.data.chains[ch.id].ret ? "■ END → IG" : "■ END")}</text></g>`);
       if (!single) out.push(`<rect x="${f1(cx(ec) - base * 0.06)}" y="${f1(cy(er) - base * 0.06)}" width="${f1(base * 0.12)}" height="${f1(base * 0.12)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.5)}"/>`);
     });
     out.push(`</g>`);
@@ -190,7 +194,7 @@
       for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
       for (let r = 1; r <= rows; r++) out.push(`<text x="${f1(mL * 0.5)}" y="${f1(cy(r) + fs * 0.4)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">R${r}</text>`);
       const y0 = mT + rows * H + base * 0.58;
-      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block bottom-right) → OCM chain → return to I/G" : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block entry) → OCM chain" + (res.data.chains.some((c) => c.ret) ? " → return to I/G" : "") : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
       LL.items.forEach((it, i) => {
         const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;
         const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";

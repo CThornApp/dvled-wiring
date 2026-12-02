@@ -54,6 +54,7 @@
     const isIg = cell.ig != null;
     return `<div><b>${cr([cell.c, cell.r])}</b> · Samsung ${esc(res.cab.name)} · ${res.cab.pxW}×${res.cab.pxH} px · ${fmt(d.maxW)} W max</div>
       <button class="iconbtn x" aria-label="Close">✕</button>
+      ${cell.dChain2 != null ? `<div>Shared cabinet — two DATA connectors: <b>${res.data.chains[cell.dChain].igLabel}</b> (left half, step ${cell.dStep}) and <b>${res.data.chains[cell.dChain2].igLabel}</b> (right half, step ${cell.dStep2})</div>` : ""}
       <div>DATA: <b>${ch.igLabel}</b> (${ch.label}) · OCM step <b>${cell.dStep}</b> of ${ch.cells.length}${cell.dStep === 1 ? " · DATA IN from I/G Forward" : ""}${cell.dStep === ch.cells.length && ch.ret ? " · DATA OUT → I/G Reverse (return)" : ""}</div>
       <div>POWER: Circuit <b>${pr.circuit}</b> / Chain <b>${pr.letter}</b> / Step <b>${cell.pStep}</b> of ${pr.cells.length}${cell.pStep === 1 ? " · power feed IN" : ""}${cell.pStep === pr.cells.length ? " · last (POWER OUT unused)" : ""}</div>
       <div><button class="pill igbtn" data-ig="${ch.id}">${isIg ? "▣ I/G card here — " : ""}${ch.igLabel} card details</button></div>`;
@@ -76,10 +77,10 @@
         <tr><td>Model / SKU</td><td><b>${esc(ig.sku)}</b>${ig.addOnSku ? `<br><small>Add-on pack: ${esc(ig.addOnSku)} (${ig.addOnQty} I/G per pack)</small>` : ""}</td><td>${tag(ig.skuSrc || "manual")}</td></tr>
         <tr><td>S-Box / port</td><td>S-Box ${ch.ctrl} (Samsung ${esc(sb.name)}) · port ${ch.port} → ${ch.label}</td><td></td></tr>
         <tr><td>Trunk in</td><td>${trunkTxt(sb)}</td><td>${tag("manual")}</td></tr>
-        <tr><td>Mounted at</td><td>${cr(ch.igCell)} (block entry, bottom-right of block)</td><td>${tag("configurator")}</td></tr>
-        <tr><td>Block</td><td>C${ch.block.c0}–C${ch.block.c1} × R${ch.block.r0}–R${ch.block.r1} · ${ch.block.w}×${ch.block.h} = ${ch.cells.length} cabinets · ${fmt(ch.px)} px (${fmt(ch.pct * 100, 0)}% of ${r.data.blockMax[0]}×${r.data.blockMax[1]} max)</td><td>${tag("manual")}</td></tr>
+        <tr><td>Mounted at</td><td>${cr(ch.igCell)} (block entry, bottom-${ch.igCell[0] === ch.block.c1 ? "right" : "left"} of block)</td><td>${tag("configurator")}</td></tr>
+        <tr><td>Block</td><td>C${ch.block.c0}–C${ch.block.c1} × R${ch.block.r0}–R${ch.block.r1} · ${ch.block.w}×${ch.block.h} = ${ch.fracs ? ch.block.n + " cabinet-equivalents (" + ch.cells.length + " cabinet connections; shared cabinets feed two ports)" : ch.cells.length + " cabinets"} · ${fmt(ch.px)} px (${fmt(ch.pct * 100, 0)}% of ${r.data.blockMax[0]}×${r.data.blockMax[1]} max)</td><td>${tag("manual")}</td></tr>
         <tr><td>OCM Forward</td><td>I/G DATA OUT (Forward) → ${cr(s)} DATA IN</td><td></td></tr>
-        <tr><td>OCM Reverse</td><td>${ch.ret ? `${cr(e)} DATA OUT → I/G DATA IN (Reverse) — redundancy return (${ch.retHop ? RETTXT[ch.retHop.kind] || ch.retHop.kind : ""})` : "Single cabinet — no return cable"}</td><td>${tag("configurator")}</td></tr>
+        <tr><td>OCM Reverse</td><td>${ch.ret ? `${cr(e)} DATA OUT → I/G DATA IN (Reverse) — redundancy return (${ch.retHop ? RETTXT[ch.retHop.kind] || ch.retHop.kind : ""})` : ch.cells.length > 1 ? "No return cable (Samsung configurator draws a straight chain)" : "Single cabinet — no return cable"}</td><td>${tag("configurator")}</td></tr>
         <tr><td>OCM routing</td><td>${ch.leaps ? `LEAPFROG (1-wide section): ${ch.leaps} hop${ch.leaps > 1 ? "s" : ""} skip one cabinet so the chain ends beside the I/G — OCM ≈ 1.5 m` : "Adjacent cabinets only; chain ends on the row above / beside the I/G"} · order ${ch.cells.map(cr).join(" → ")}</td><td>${tag("configurator")}</td></tr>
         <tr><td>Card ports</td><td>${(ig.ports || []).map(esc).join(" · ")}</td><td>${tag("manual")}</td></tr>
       </table>
