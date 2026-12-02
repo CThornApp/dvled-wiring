@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.1.0
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.1.1
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 
@@ -13,7 +13,7 @@ There's no build step: GitHub Pages serves this folder as is.
 - `js/calc.js`: the pure calculation engine (port and controller allocation, power runs and circuit grouping).
 - `js/render.js`: the SVG renderer.
 - `js/export.js`: PNG (canvas) and PDF export (`vendor/jspdf.umd.min.js` 2.5.2, bundled for offline use).
-- `assets/`: the Ion TM logo (`ion-logo-tm.png`, `ion-logo-tm-sm.png`) and the email-signature animated GIF (`ion-signature.gif`) used on the splash screen and in the header and exports.
+- `assets/`: the Ion TM logo flattened onto a solid white background (`ion-logo-tm.png`, `ion-logo-tm-sm.png`) and the connectION lockup (`connection-lockup.png`, `connection-lockup-sm.png`) used on the white splash screen. The Ion TM logo also appears in the header and in exports.
 - `version.json`: the app version the startup update check compares against. **Each release:** bump `version.json`, `APP_VERSION` in `js/config.js`, and `VERSION` in `sw.js` so installed home-screen apps swap caches cleanly.
 - `js/overlay.js`: the live rear camera (`getUserMedia`, environment facing) or photo upload. It adds a 4-corner perspective fit, an opacity slider, a scale control and a snapshot PNG.
 - `data/catalog.json` (+ `catalog.schema.json`): **all** cabinet, controller and manual data. It's versioned with `version` and `updatedAt`.

@@ -115,22 +115,20 @@ html,body{overflow-x:hidden}
 
 /* ---------- v1.1: brand / splash / line legend ---------- */
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
-.logopill{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:9px;padding:3px 7px;height:42px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.logopill img{height:34px;width:auto;display:block}
+.logopill{display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border-radius:9px;padding:3px 6px;height:42px;max-height:42px;max-width:min(30vw,112px);flex:none;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.logopill img{height:34px;max-height:34px;width:auto;max-width:100%;object-fit:contain;display:block}
 .appname{font-weight:700;font-size:17px;letter-spacing:.01em;color:var(--fg);white-space:nowrap}
 .appname b{color:var(--acc);font-weight:800}
 .appsub{display:none;color:var(--mut);font-size:13px;white-space:nowrap}
 @media (min-width:1000px){.appsub{display:inline}}
 @media (max-width:359px){.appname{display:none}}
 
-.splash{position:fixed;inset:0;z-index:200;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none;transition:opacity .35s ease,visibility .35s;padding:calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l));-webkit-tap-highlight-color:transparent}
+#splash, .splash{position:fixed;inset:0;z-index:200;background:#ffffff;color:#111;color-scheme:light;display:flex;align-items:center;justify-content:center;cursor:pointer;outline:none;transition:opacity .35s ease,visibility .35s;padding:calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(12px + var(--safe-b)) calc(16px + var(--safe-l));-webkit-tap-highlight-color:transparent}
 .splash.out{opacity:0;visibility:hidden;pointer-events:none}
-.splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(4px,1.4vh,12px);max-width:560px;width:100%}
-.splash-logo{height:clamp(90px,30vh,260px);width:auto;max-width:80vw;object-fit:contain}
-.splash-gif{width:min(88vw,360px);height:auto;aspect-ratio:294/60;display:block}
-.splash-title{font-size:clamp(24px,4.4vh,36px);font-weight:700;letter-spacing:.01em;margin-top:clamp(2px,1vh,10px)}
-.splash-title b{color:#c47f00;font-weight:800}
-.splash-sub{font-size:clamp(12px,2vh,15px);color:#555;margin-top:-4px}
+.splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(6px,1.6vh,16px);width:min(92vw,560px);max-height:100%;overflow:hidden}
+.splash-logo{display:block;max-width:min(82vw,360px);width:100%;height:auto;max-height:28vh;object-fit:contain}
+.splash-lockup{display:block;max-width:min(86vw,420px);width:100%;height:auto;max-height:12vh;object-fit:contain}
+.splash-sub{font-size:clamp(12px,2vh,15px);color:#555;margin-top:0}
 .splash-ver{font-size:clamp(11px,1.9vh,13px);color:#444;font-weight:600;letter-spacing:.02em}
 .splash-status{font-size:clamp(11px,1.9vh,13px);color:#666;min-height:1.3em}
 .splash-status.ok{color:#0a7a35}.splash-status.warn{color:#b45309}
@@ -138,7 +136,10 @@ html,body{overflow-x:hidden}
 .splash-tap{margin-top:clamp(4px,1.6vh,14px);font-size:clamp(14px,2.4vh,17px);color:#222;font-weight:600;animation:tapPulse 1.8s ease-in-out infinite}
 @keyframes tapPulse{0%,100%{opacity:.6}50%{opacity:1}}
 @media (orientation:landscape) and (max-height:520px){
-  .splash-inner{gap:3px}.splash-logo{height:24vh}.splash-title{font-size:20px;margin-top:0}.splash-sub{display:none}
+  .splash-inner{gap:4px}
+  .splash-logo{max-width:min(42vw,280px);max-height:36vh}
+  .splash-lockup{max-width:min(50vw,340px);max-height:16vh}
+  .splash-sub{display:none}
 }
 @media (prefers-reduced-motion:reduce){.splash-tap{animation:none}.splash{transition:none}}
 
