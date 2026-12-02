@@ -20,6 +20,13 @@
   /* Line-style legend model — shared by the on-screen chip, Legend tab, SVG, PNG and PDF. */
   const STYLE_NAME = { A: "Solid", B: "Dashed", C: "Dotted", D: "Dash-dot" };
   function lineLegend(res, mode) {
+    if (mode === "data" && res.brand === "samsung") {
+      const fiber = res.ctrl.trunk === "fiber";
+      return { title: "LINE STYLE", dataMode: true, samsung: true,
+        items: [{ key: "A", dash: "", name: "Solid", short: "Solid = OCM data chain (I/G → cabinets)", desc: "OCM cable from the I/G card DATA OUT (Forward) into the first cabinet, then cabinet DATA OUT → next DATA IN in arrow order." },
+          { key: "R", dash: "2 2", name: "Dotted", short: "Dotted = OCM return to I/G (redundancy)", desc: "OCM cable from the last cabinet DATA OUT back to the I/G card DATA IN (Reverse) — Samsung redundancy connection." }],
+        notes: [`Color = one I/G card block (one S-Box port). IGn badge = I/G card fed by a ${fiber ? "fiber ONE CONNECT" : "copper HDBT (Cat6 STP)"} trunk from the S-Box. Tap a badge for card details.`] };
+    }
     if (mode === "data") {
       return { title: "LINE STYLE", dataMode: true,
         items: [{ key: "A", dash: "", name: "Solid", short: "Solid = data cable path", desc: "A data chain: CAT5 from a controller port (START) through each cabinet to END. Data lines are always solid." }],
@@ -49,6 +56,7 @@
     const base = Math.min(W, H);
     const fs = base * 0.105, sw = base * 0.028;
     const LL = opts.bare ? null : lineLegend(res, mode);
+    const SAM = res.brand === "samsung" && mode === "data";
     const llLines = LL ? LL.items.length + 1 : 0;
     const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * 0.25, mR = opts.bare ? 0 : base * 0.25;
     const totW = Math.max(mL + cols * W + mR, opts.bare ? 0 : mL + fs * 26), totH = mT + rows * H + mB;
@@ -91,25 +99,39 @@
       const pillW = fs * (ch.label.length * 0.62 + 1.2), pillH = fs * 1.45;
       const px = X(sc) + base * 0.05, py = Y(sr) + H - base * 0.07 - fs * 0.9 - pillH - base * 0.02;
       out.push(`<g class="start"><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pillW)}" height="${f1(pillH)}" rx="${f1(pillH / 2)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.45)}"/><text x="${f1(px + pillW / 2)}" y="${f1(py + pillH * 0.72)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(ch.label)}</text></g>`);
+      if (SAM && res.data.chains[ch.id].ret) { // OCM redundancy return: last cabinet → I/G
+        const ig = res.data.chains[ch.id].igCell; const ex = cx(ec), ey = cy(er), gx = cx(ig[0]) + W * 0.22, gy = cy(ig[1]) + H * 0.22;
+        out.push(`<path d="M${f1(ex)},${f1(ey)} Q${f1((ex + gx) / 2 + W * 0.18)},${f1((ey + gy) / 2 + H * 0.18)} ${f1(gx)},${f1(gy)}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 0.9)} ${f1(sw * 0.9)}" stroke-linecap="round"/>`);
+      }
       const sbW = fs * 4.6, sbH = fs * 1.35, sbx = X(sc) + W / 2 - sbW / 2, sby = Y(sr) + H * 0.12 + fs * 0.6;
-      if (!single) out.push(`<g class="startbadge"><rect x="${f1(sbx)}" y="${f1(sby)}" width="${f1(sbW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="#00c853" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(sbx + sbW / 2)}" y="${f1(sby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">▶ START</text></g>`);
+      if (!single) out.push(`<g class="startbadge"><rect x="${f1(sbx)}" y="${f1(sby)}" width="${f1(sbW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="#00c853" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(sbx + sbW / 2)}" y="${f1(sby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">${SAM ? "▶ OCM IN" : "▶ START"}</text></g>`);
       // END
-      const ebW = single ? fs * 7.2 : fs * 4, ebx = X(ec) + W / 2 - ebW / 2, eby = Y(er) + H * 0.12 + fs * 0.6;
-      out.push(`<g class="endbadge"><rect x="${f1(ebx)}" y="${f1(eby)}" width="${f1(ebW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="${single ? "#ffab00" : "#ff1744"}" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(ebx + ebW / 2)}" y="${f1(eby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="${single ? "#000" : "#fff"}" text-anchor="middle">${single ? "▶ START/END ■" : "■ END"}</text></g>`);
+      const ebW = single ? fs * 7.2 : (SAM ? fs * 5.6 : fs * 4), ebx = X(ec) + W / 2 - ebW / 2, eby = Y(er) + H * 0.12 + fs * 0.6;
+      out.push(`<g class="endbadge"><rect x="${f1(ebx)}" y="${f1(eby)}" width="${f1(ebW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="${single ? "#ffab00" : "#ff1744"}" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(ebx + ebW / 2)}" y="${f1(eby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="${single ? "#000" : "#fff"}" text-anchor="middle">${single ? (SAM ? "I/G ▶ ■" : "▶ START/END ■") : (SAM ? "■ END → IG" : "■ END")}</text></g>`);
       if (!single) out.push(`<rect x="${f1(cx(ec) - base * 0.06)}" y="${f1(cy(er) - base * 0.06)}" width="${f1(base * 0.12)}" height="${f1(base * 0.12)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.5)}"/>`);
     });
     out.push(`</g>`);
+    if (SAM) { // I/G card badges at each block entry (tappable)
+      const fiber = res.ctrl.trunk === "fiber"; const tcol = fiber ? "#00bcd4" : "#d9822b";
+      res.data.chains.forEach((ch) => {
+        const [gc, gr] = ch.igCell; const bw = fs * 5.4, bh = fs * 2.5, bx = X(gc) + W - bw - base * 0.04, by = Y(gr) + H - bh - base * 0.2;
+        out.push(`<g class="igbadge" data-ig="${ch.id}" style="cursor:pointer"><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" rx="${f1(fs * 0.3)}" fill="#ffb000" stroke="#000" stroke-width="${f1(sw * 0.5)}"/>` +
+          `<rect x="${f1(bx)}" y="${f1(by + bh - fs * 0.35)}" width="${f1(bw)}" height="${f1(fs * 0.35)}" fill="${tcol}"/>` +
+          `<text x="${f1(bx + bw / 2)}" y="${f1(by + fs * 1.0)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">▣ ${esc(ch.igLabel)}</text>` +
+          `<text x="${f1(bx + bw / 2)}" y="${f1(by + fs * 1.9)}" font-size="${f1(fs * 0.62)}" font-weight="700" fill="#000" text-anchor="middle">${esc(ch.label)} ${fiber ? "FIBER" : "HDBT"}</text></g>`);
+      });
+    }
     if (!opts.bare) {
       for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
       for (let r = 1; r <= rows; r++) out.push(`<text x="${f1(mL * 0.5)}" y="${f1(cy(r) + fs * 0.4)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">R${r}</text>`);
       const y0 = mT + rows * H + base * 0.58;
-      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · start bottom-left, vertical</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block bottom-right) → OCM chain → return to I/G" : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
       LL.items.forEach((it, i) => {
         const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;
         const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";
         out.push(`<line x1="${f1(mL)}" y1="${f1(yy - fs * 0.3)}" x2="${f1(ex)}" y2="${f1(yy - fs * 0.3)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/><text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
       });
-      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." : LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
     }
     out.push(`</svg>`);
     return out.join("");

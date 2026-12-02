@@ -1,15 +1,16 @@
 {
   "$schema": "./catalog.schema.json",
-  "schemaVersion": 1,
-  "version": "2026.12.02-2",
-  "updatedAt": "2026-12-02T12:00:00-06:00",
+  "schemaVersion": 2,
+  "version": "2026.12.02-3",
+  "updatedAt": "2026-12-02T12:40:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
     "datasheet": "Official manufacturer datasheet / spec sheet",
     "manual": "Official manufacturer user/installation manual",
-    "estimated": "Conservative estimate where the manufacturer publishes nothing (see note) — confirm with Absen",
+    "estimated": "Conservative estimate where the manufacturer publishes nothing (see note) — confirm with the manufacturer",
     "calc": "Arithmetic on official values (unit conversion, W/m² × panel area)",
-    "nec": "Calculated per NEC 80% continuous-load rule"
+    "nec": "Calculated per NEC 80% continuous-load rule",
+    "configurator": "Samsung LED Display Configurator output (quote PDFs, Oct–Dec 2026)"
   },
   "sources": {
     "klcobSpecs": {
@@ -99,6 +100,70 @@
     "h5": {
       "title": "NovaStar H5 Video Wall Splicer Specifications V1.17.0",
       "url": "https://en-website001.oss-us-east-1.aliyuncs.com/Specification/H5%20Video%20Wall%20Splicer%20Specifications-V1.17.0.pdf"
+    },
+    "samIeaManual2025": {
+      "title": "Samsung IEA / IEA-F User Manual BN81-21355F-01 (Jul 2025)",
+      "url": "https://org.downloadcenter.samsung.com/downloadfile/ContentsFile.aspx?CDSite=UNI_UK&OriginYN=N&ModelType=N&ModelName=IE020A&CttFileID=10743953&CDCttType=UM&VPath=UM%2F202508%2F20250804164838484%2FBN81-21355F-01_WEB_IEA_IEA-F_ASIA_MENA_AFRICA_L06_250724.0.zip"
+    },
+    "samIerIfrManual": {
+      "title": "Samsung IER / IER-F / IFR / IFR-F User Manual (LFDIEREN-06)",
+      "url": "https://org.downloadcenter.samsung.com/downloadfile/ContentsFile.aspx?CDSite=UNI_FR&OriginYN=N&ModelType=N&ModelName=IF025R&CttFileID=7879751&CDCttType=UM&VPath=UM%2F202011%2F20201120184822635%2FLFDIEREN-06_WEB_IER_IER-F_IFR_IFR-F_EU_NA_ZB_ENG_201113.0.pdf"
+    },
+    "samIeaePage": {
+      "title": "Samsung IEA-E 1.5 mm (LH015IEAELS) product page",
+      "url": "https://www.samsung.com/de/business/led-signage/indoor-led/iea-e-lh015ieaels-en/"
+    },
+    "samIf025rPage": {
+      "title": "Samsung IFR 2.5 mm (LH025IFRCLS) product page",
+      "url": "https://www.samsung.com/uk/business/led-signage/indoor-led/ifr-2400nit-flexible-installation-lh025ifrcls-en/"
+    },
+    "samIf015rPage": {
+      "title": "Samsung IFR 1.5 mm (LH015IFRCLS) product page",
+      "url": "https://www.samsung.com/uk/business/led-signage/indoor-led/ifr-1600nit-flexible-installation-lh015ifrcls-en/"
+    },
+    "samCs4fManual": {
+      "title": "Samsung SBB-CS4F / CJ4F / CJ4J User Manual BN81-28762A-02 (Nov 2026)",
+      "url": "https://org.downloadcenter.samsung.com/downloadfile/ContentsFile.aspx?CDSite=UNI_FR&OriginYN=N&ModelType=N&ModelName=CS4F&CttFileID=11895059&CDCttType=UM&VPath=UM%2F202611%2F20261125035208001%2FBN81-28762A-02_WUG_CJ4F+CS4F+CJ4J_EU+ASIA+MENA+AFRICA+CIS_ENG_261123.0.pdf"
+    },
+    "samCs4bManual": {
+      "title": "Samsung SBB-CS4B / CV4B / CX4B User Manual BN81-23287A-02",
+      "url": "https://shop.captech.fi/en-GB/Product/105375/Link/68800/BN81-23287A-02_WEB_SBB-CX4B%20SBB-CV4B%20SBB-CS4B_EU_ENG_240510.0.pdf"
+    },
+    "samCs4bPage": {
+      "title": "Samsung SBB-CS4B (SBB-CS4BPGS) product page",
+      "url": "https://www.samsung.com/ca/business/led-signage/others/sbb-cs4b-sbb-cs4bpgs-za/"
+    },
+    "samAaeManual": {
+      "title": "Samsung SNOW-AAE (SBB-SNOWAAE) User Manual BN81-21356C-03",
+      "url": "https://shop.captech.fi/en-GB/Product/54653/Link/65455/BN81-21356C-03_WEB_SNOW-AAE_EU_ENG_221031.0.pdf"
+    },
+    "samAaePage": {
+      "title": "Samsung SBB-SNOWAAE product page (\"8K Set Back Box … w/2 FHD I/G boxes\")",
+      "url": "https://www.samsung.com/ca/business/display-accessories/snow-aae-sbb-snowaae-za/"
+    },
+    "samJmuPage": {
+      "title": "Samsung SBB-SNOWJMU LED S-Box product page (HDBaseT Out 4 × 1 Interface Gender)",
+      "url": "https://www.samsung.com/ae/business/led-signage/others/led-s-box-sbb-snowjmu-ue/"
+    },
+    "samJauDatasheet": {
+      "title": "Samsung SBB-SNOWJAU (SNOW-1810U) datasheet",
+      "url": "https://www.distrelec.biz/Web/Downloads/_t/ds/SBB-SNOWJAU_eng_tds.pdf"
+    },
+    "samIwj1810": {
+      "title": "Samsung IWJ Installation Manual (SNOW-1810U supplied I/G = BN91-20525A; UHD = 4 I/G)",
+      "url": "https://www.ledwallcentral.com/manuals/led_wall_manual_series_341.pdf"
+    },
+    "samIgaofs": {
+      "title": "Samsung CY-IGAOFS — S-Box accessory: additional I/G cards (2 I/G + 2 Module RX + Module TX + 4 OCM)",
+      "url": "https://itnetworkstrade.co.uk/product/Samsung-BOX-ACCESSORY-ADDITIONAL-IG-CARDS"
+    },
+    "samConfigurator": {
+      "title": "Samsung LED Display Configurator (IVS quote outputs, Nov–Dec 2026)",
+      "url": "https://displaysolutions.samsung.com/led-configurator"
+    },
+    "samIwcManual": {
+      "title": "Samsung The Wall IWC user manual",
+      "url": "https://device.report/manual/13222034"
     }
   },
   "rules": {
@@ -789,6 +854,746 @@
         "clSpecs",
         "clPage"
       ]
+    },
+    {
+      "id": "IE015A",
+      "brand": "samsung",
+      "series": "Samsung IEA",
+      "family": "IEA",
+      "name": "IE015A",
+      "model": "LH015IEACLS",
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 11.8,
+      "lbs": 26.01,
+      "wMax": 190,
+      "wTyp": 105,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-CS4FPGS",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator (Dec 2026): max 2 cabinets per daisy chain at 110 V, 4 at 208/230 V; 190 W max per cabinet. (IEA manual lists 3 / 6 — the planner uses the stricter configurator figure.)",
+      "dataNote": "IEA manual: 1 I/G (FHD 1920×1080) = 3×3 cabinets; one 4K S-Box = 6×6.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE020A",
+      "brand": "samsung",
+      "series": "Samsung IEA",
+      "family": "IEA",
+      "name": "IE020A",
+      "model": "LH020IEACLS",
+      "pitch": 2.0,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 190,
+      "wTyp": 105,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025",
+        "samConfigurator"
+      ],
+      "runNote": "Samsung Display Configurator: max 2 cabinets per daisy chain at 110 V, 4 at 208/230 V; 190 W max. (IEA manual lists 3 / 6.)",
+      "dataNote": "IEA manual: 1 I/G = 4×4 cabinets; one 4K S-Box = 8×8.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE025A",
+      "brand": "samsung",
+      "series": "Samsung IEA",
+      "family": "IEA",
+      "name": "IE025A",
+      "model": null,
+      "pitch": 2.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 384,
+      "pxH": 216,
+      "kg": 10.8,
+      "lbs": 23.81,
+      "wMax": 180,
+      "wTyp": 60,
+      "chain110": 3,
+      "chain220": 6,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025"
+      ],
+      "runNote": "IEA manual BN81-21355F: max 3 cabinets per daisy chain at 110 V, 6 at 220 V; 180 W max (brochure). Not yet cross-checked in the configurator.",
+      "dataNote": "IEA manual: 1 I/G = 5×5 cabinets; one 4K S-Box = 10×10.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE040A",
+      "brand": "samsung",
+      "series": "Samsung IEA",
+      "family": "IEA",
+      "name": "IE040A",
+      "model": null,
+      "pitch": 4.0,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 240,
+      "pxH": 135,
+      "kg": 10.8,
+      "lbs": 23.81,
+      "wMax": 180,
+      "wTyp": 60,
+      "chain110": 3,
+      "chain220": 6,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025"
+      ],
+      "runNote": "IEA manual: max 3 cabinets per daisy chain at 110 V, 6 at 220 V; 180 W max (brochure). Not yet cross-checked in the configurator.",
+      "dataNote": "IEA manual: 1 I/G = 8×8 cabinets; one 4K S-Box = 16×16.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE015A-F",
+      "brand": "samsung",
+      "series": "Samsung IEA-F",
+      "family": "IEA-F",
+      "name": "IE015A-F",
+      "model": null,
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 160,
+      "pxH": 360,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 40,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "configurator",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025",
+        "samConfigurator"
+      ],
+      "runNote": "Configurator (24×2) and IEA manual agree: 10 cabinets per daisy chain at 110 V, 20 at 220 V; 60 W max.",
+      "dataNote": "Narrow ¼-width cabinet; same FHD pixel cap per I/G (12×3 cabinets).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE020A-F",
+      "brand": "samsung",
+      "series": "Samsung IEA-F",
+      "family": "IEA-F",
+      "name": "IE020A-F",
+      "model": "LH020IEACFS",
+      "pitch": 2.0,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 120,
+      "pxH": 270,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 40,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "configurator",
+        "power": "datasheet",
+        "chain": "configurator",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025",
+        "samConfigurator"
+      ],
+      "runNote": "Configurator (14×4) and IEA manual agree: 10 per daisy chain at 110 V, 20 at 208/230 V; 60 W max.",
+      "dataNote": "Narrow ¼-width cabinet; FHD pixel cap per I/G (16×4 cabinets).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE025A-F",
+      "brand": "samsung",
+      "series": "Samsung IEA-F",
+      "family": "IEA-F",
+      "name": "IE025A-F",
+      "model": null,
+      "pitch": 2.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 81,
+      "pxW": 96,
+      "pxH": 216,
+      "kg": 3.2,
+      "lbs": 7.05,
+      "wMax": 60,
+      "wTyp": 20,
+      "chain110": 10,
+      "chain220": 20,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS",
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4BPGS"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual",
+        "brightness": "datasheet"
+      },
+      "sources": [
+        "samIeaManual2025"
+      ],
+      "runNote": "IEA manual: 10 per daisy chain at 110 V, 20 at 220 V; 60 W max (brochure).",
+      "dataNote": "Narrow ¼-width cabinet; FHD pixel cap per I/G (20×5 cabinets).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE015A-E",
+      "brand": "samsung",
+      "series": "Samsung IEA-E",
+      "family": "IEA-E",
+      "name": "IE015A-E",
+      "model": "LH015IEAELS",
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 190,
+      "wTyp": 127,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-CS4FPGS"
+      ],
+      "defaultSbox": "SBB-CS4FPGS",
+      "brightness": null,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator",
+        "brightness": "estimated"
+      },
+      "sources": [
+        "samIeaePage",
+        "samCs4fManual",
+        "samConfigurator"
+      ],
+      "runNote": "Configurator (6×3, 4×2): 2 cabinets per daisy chain at 110 V, 4 at 208/230 V; 190 W max (typical 127 W = 2,286 W ÷ 18, calc).",
+      "dataNote": "Configurator: SBB-CS4FPGS (copper HDBT); 1 I/G = 3×3 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE015R",
+      "brand": "samsung",
+      "series": "Samsung IER",
+      "family": "IER",
+      "name": "IE015R",
+      "model": null,
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 11.8,
+      "lbs": 26.01,
+      "wMax": 260,
+      "wTyp": 87,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 500,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual"
+      },
+      "sources": [
+        "samIerIfrManual"
+      ],
+      "runNote": "IER/IFR manual: 2 cabinets per daisy chain at 110 V, 4 at 220 V; 260 W max (spec sheet).",
+      "dataNote": "IER manual: 1 I/G = 3×3 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE020R",
+      "brand": "samsung",
+      "series": "Samsung IER",
+      "family": "IER",
+      "name": "IE020R",
+      "model": null,
+      "pitch": 2.0,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 480,
+      "pxH": 270,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 180,
+      "wTyp": 60,
+      "chain110": 3,
+      "chain220": 6,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual"
+      },
+      "sources": [
+        "samIerIfrManual"
+      ],
+      "runNote": "IER/IFR manual: 3 per daisy chain at 110 V, 6 at 220 V; 180 W max.",
+      "dataNote": "1 I/G = 4×4 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IE025R",
+      "brand": "samsung",
+      "series": "Samsung IER",
+      "family": "IER",
+      "name": "IE025R",
+      "model": null,
+      "pitch": 2.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 384,
+      "pxH": 216,
+      "kg": 10.8,
+      "lbs": 23.81,
+      "wMax": 150,
+      "wTyp": 50,
+      "chain110": 3,
+      "chain220": 7,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 600,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "manual",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "chain": "manual"
+      },
+      "sources": [
+        "samIerIfrManual"
+      ],
+      "runNote": "IER/IFR manual: 3 per daisy chain at 110 V, 7 at 220 V; 150 W max.",
+      "dataNote": "1 I/G = 5×5 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF015R",
+      "brand": "samsung",
+      "series": "Samsung IFR",
+      "family": "IFR",
+      "name": "IF015R",
+      "model": "LH015IFRCLS",
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 640,
+      "pxH": 360,
+      "kg": 11.8,
+      "lbs": 26.01,
+      "wMax": 360,
+      "wTyp": null,
+      "chain110": 1,
+      "chain220": 3,
+      "chainSrc": "manual",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4FPGS",
+        "SBB-CS4BPGS",
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": 800,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "estimated",
+        "pixels": "datasheet",
+        "weight": "estimated",
+        "power": "calc",
+        "chain": "manual"
+      },
+      "sources": [
+        "samIerIfrManual",
+        "samIf015rPage"
+      ],
+      "runNote": "IER/IFR manual: 1 cabinet per power input at 110 V (no daisy chain), 3 at 220 V. 360 W max = 694 W/m² (product page) × 0.5184 m² (calc).",
+      "dataNote": "1 I/G = 3×3 cabinets.",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IF025R",
+      "brand": "samsung",
+      "series": "Samsung IFR",
+      "family": "IFR",
+      "name": "IF025R",
+      "model": "LH025IFRCLS",
+      "pitch": 2.5,
+      "wMm": 960,
+      "hMm": 540,
+      "dMm": 79.5,
+      "pxW": 384,
+      "pxH": 216,
+      "kg": 12.4,
+      "lbs": 27.34,
+      "wMax": 260,
+      "wTyp": 87,
+      "chain110": 2,
+      "chain220": 4,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        1080
+      ],
+      "sboxes": [
+        "SBB-SNOWJMU",
+        "SBB-SNOWJAU",
+        "SBB-CS4FPGS",
+        "SBB-CS4BPGS",
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWJMU",
+      "brightness": null,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "configurator",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator"
+      },
+      "sources": [
+        "samIf025rPage",
+        "samIerIfrManual",
+        "samConfigurator"
+      ],
+      "runNote": "Configurator (8×4) and IFR manual agree: 2 per daisy chain at 110 V, 4 at 208/230 V; 260 W max.",
+      "dataNote": "Configurator: 3072×864 wall = 2 I/G blocks (5×4 + 3×4).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
+    },
+    {
+      "id": "IW008C",
+      "brand": "samsung",
+      "series": "Samsung The Wall IWC",
+      "family": "The Wall IWC",
+      "name": "IW008C",
+      "model": "LH008IWCMWS",
+      "pitch": 0.84,
+      "wMm": 806.4,
+      "hMm": 453.6,
+      "dMm": 75,
+      "pxW": 960,
+      "pxH": 540,
+      "kg": 11.4,
+      "lbs": 25.13,
+      "wMax": 130,
+      "wTyp": 88,
+      "chain110": 4,
+      "chain220": 8,
+      "chainSrc": "configurator",
+      "igBlockPx": [
+        1920,
+        2160
+      ],
+      "sboxes": [
+        "SBB-SNOWAAE"
+      ],
+      "defaultSbox": "SBB-SNOWAAE",
+      "brightness": null,
+      "refreshHz": 3840,
+      "voltage": "100–240 VAC",
+      "prov": {
+        "dims": "configurator",
+        "pixels": "calc",
+        "weight": "configurator",
+        "power": "configurator",
+        "chain": "configurator"
+      },
+      "sources": [
+        "samConfigurator",
+        "samIwcManual",
+        "samAaeManual"
+      ],
+      "runNote": "Configurator (IW008C 4×4, Dec 2026): 4 cabinets per daisy chain at 110 V, 8 at 208/230 V; 130 W max.",
+      "dataNote": "The Wall optical I/G carries FHD×2 (1920×2160) = 2×4 cabinets; 4×4 = 2 I/G (configurator: CY-IGAOFS 0 extra).",
+      "wiringNotes": [
+        "Data: S-Box port → trunk → I/G card at the block's bottom-right cabinet → OCM DATA OUT (Forward) to the first cabinet → cabinet DATA OUT → next DATA IN … → last cabinet OCM back to I/G DATA IN (Reverse) for redundancy.",
+        "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
+        "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
+      ]
     }
   ],
   "controllers": [
@@ -953,6 +1758,286 @@
       "cardsPerUnit": 8,
       "cardName": "MX_4×10G card (+4× CVT10)",
       "unitName": "MX6000 Pro"
+    },
+    {
+      "id": "SBB-SNOWJMU",
+      "brand": "samsung",
+      "name": "SBB-SNOWJMU",
+      "family": "Samsung 4K copper S-Box (HDBT)",
+      "trunk": "copper",
+      "ports": 4,
+      "maxPx": 8294400,
+      "maxW": 3840,
+      "maxH": 2160,
+      "igType": "IG-1810U",
+      "igIncluded": 4,
+      "supports": [
+        "IEA",
+        "IEA-F",
+        "IER",
+        "IER-F",
+        "IFR",
+        "IFR-F"
+      ],
+      "tier": 1,
+      "notes": "SNOW-1810U with Multi-link HDR. 4× HDBT OUT → 4 I/G cards (Cat6 STP, 15–100 m). 4K UHD per S-Box.",
+      "source": "samJmuPage",
+      "prov": "datasheet",
+      "ig": "SNOW-1810U HDBT I/G card",
+      "igCardSku": "BN91-20525A",
+      "igNotes": "Simple card: HDBT IN from the S-Box, OCM DATA OUT (Forward) to the first cabinet, OCM DATA IN (Reverse) from the last cabinet. FHD (1920×1080) per card. No DIP switches are shown in the Samsung manuals. Supplied with the S-Box (4 per SNOW-1810U); BN91-20525A is the Samsung part number of the supplied I/G (IWJ installation manual table). The 1st I/G must connect to HDBT port 1."
+    },
+    {
+      "id": "SBB-SNOWJAU",
+      "brand": "samsung",
+      "name": "SBB-SNOWJAU",
+      "family": "Samsung 4K copper S-Box (HDBT)",
+      "trunk": "copper",
+      "ports": 4,
+      "maxPx": 8294400,
+      "maxW": 3840,
+      "maxH": 2160,
+      "igType": "IG-1810U",
+      "igIncluded": 4,
+      "supports": [
+        "IEA",
+        "IEA-F",
+        "IER",
+        "IER-F",
+        "IFR",
+        "IFR-F"
+      ],
+      "tier": 2,
+      "notes": "SNOW-1810U base model. 4× HDBT OUT → 4 I/G cards (Cat6 STP, 15–100 m).",
+      "source": "samJauDatasheet",
+      "prov": "datasheet",
+      "ig": "SNOW-1810U HDBT I/G card",
+      "igCardSku": "BN91-20525A",
+      "igNotes": "Simple card: HDBT IN from the S-Box, OCM DATA OUT (Forward) to the first cabinet, OCM DATA IN (Reverse) from the last cabinet. FHD (1920×1080) per card. No DIP switches are shown in the Samsung manuals. Supplied with the S-Box (4 per SNOW-1810U); BN91-20525A is the Samsung part number of the supplied I/G (IWJ installation manual table). The 1st I/G must connect to HDBT port 1."
+    },
+    {
+      "id": "SBB-CS4FPGS",
+      "brand": "samsung",
+      "name": "SBB-CS4FPGS",
+      "family": "Samsung 4K copper S-Box (HDBT)",
+      "trunk": "copper",
+      "ports": 4,
+      "maxPx": 8294400,
+      "maxW": 3840,
+      "maxH": 2160,
+      "igType": "IG-CS4F",
+      "igIncluded": 4,
+      "supports": [
+        "IEA",
+        "IEA-F",
+        "IEA-E",
+        "IFR",
+        "IFR-F"
+      ],
+      "tier": 1,
+      "notes": "CS4F. HDBT 1–4 → I/G cards via LAN cable. Configurator choice for IE015A-E and current IE015A (Dec 2026). 4 OCM supplied (I/G count = ports; calc).",
+      "source": "samCs4fManual",
+      "prov": "manual",
+      "ig": "SBB-CS4F HDBT I/G card",
+      "igCardSku": "Supplied with SBB-CS4FPGS (no separate SKU published)",
+      "igNotes": "CS4F model only. Simple card: HDBT IN (LAN Cat6 STP from S-Box HDBT 1–4), OCM Forward to the first cabinet, OCM Reverse from the last cabinet, IR and ECO SENSOR ports. External light and temp/humidity sensors each work on one I/G only; reboot the S-Box after (dis)connecting the sensor. No DIP switches are shown in manual BN81-28762A-02."
+    },
+    {
+      "id": "SBB-CS4BPGS",
+      "brand": "samsung",
+      "name": "SBB-CS4BPGS",
+      "family": "Samsung 4K fiber S-Box (ONE CONNECT)",
+      "trunk": "fiber",
+      "ports": 4,
+      "maxPx": 8294400,
+      "maxW": 3840,
+      "maxH": 2160,
+      "igType": "IG-CS4B",
+      "igIncluded": 4,
+      "supports": [
+        "IEA",
+        "IEA-F",
+        "IFR",
+        "IFR-F",
+        "IWB",
+        "IWC"
+      ],
+      "tier": 3,
+      "notes": "CS4B. 4× ONE CONNECT (QSFP+ optical, modules sold separately, up to 10 km) → optical I/G cards. 4 OCM supplied.",
+      "source": "samCs4bManual",
+      "prov": "manual",
+      "accessories": [
+        "QSFP+ optical modules (S-Box + I/G side, sold separately)",
+        "Optical fiber cable per port (not provided)"
+      ],
+      "ig": "SBB-CS4B optical I/G card",
+      "igCardSku": "Supplied with SBB-CS4BPGS (no separate SKU published)",
+      "igNotes": "Simple card: ONE CONNECT optical input (QSFP+ optical modules and fiber are sold separately, up to 10 km), OCM Forward / Reverse, IR, ECO SENSOR. FHD per I/G with IE/IF cabinets (FHD×2 1920×2160 with The Wall). I/G card 75.6×23.3×228.3 mm, 0.5 kg. No DIP switches are shown in the CS4B manual."
+    },
+    {
+      "id": "SBB-SNOWAAE",
+      "brand": "samsung",
+      "name": "SBB-SNOWAAE",
+      "family": "Samsung 8K fiber S-Box (ONE CONNECT)",
+      "trunk": "fiber",
+      "ports": 8,
+      "maxPx": 33177600,
+      "maxW": 7680,
+      "maxH": 4320,
+      "igType": "IG-AAE",
+      "igIncluded": 2,
+      "supports": [
+        "IFR",
+        "IFR-F",
+        "IER",
+        "IER-F",
+        "IWA",
+        "IWC"
+      ],
+      "tier": 3,
+      "notes": "SNOW-AAE 8K. 8× ONE CONNECT → optical I/G. Ships with 2 FHD I/G boxes; add CY-IGAOFS packs (2 I/G each) for more. Configurator S-Box for The Wall IW008C.",
+      "source": "samAaeManual",
+      "prov": "manual",
+      "accessories": [
+        "Optical fiber cable per port (not provided)"
+      ],
+      "ig": "SNOW-AAE optical I/G card",
+      "igCardSku": "Supplied with SBB-SNOWAAE (2 included); add-on pack CY-IGAOFS",
+      "igNotes": "Simple card: ONE CONNECT optical input (Module RX), OCM Forward / Reverse, Bluetooth/Wi-Fi, ECO SENSOR. SBB-SNOWAAE ships with 2 FHD I/G boxes (Samsung product title). Beyond that, add CY-IGAOFS packs (each = 2 I/G + 2 Module RX + 1 Module TX + 4 OCM; configurator lists CY-IGAOFS). No DIP switches are shown in the SNOW-AAE manual."
     }
-  ]
+  ],
+  "manufacturers": {
+    "absen": {
+      "name": "Absen",
+      "controllerBrand": "NovaStar",
+      "engine": "absen",
+      "electricalRef": "electrical"
+    },
+    "samsung": {
+      "name": "Samsung",
+      "controllerBrand": "Samsung S-Box",
+      "engine": "samsung",
+      "electrical": {
+        "volts": 120,
+        "breakerA": 20,
+        "necFactor": 0.8,
+        "circuitW": 1920,
+        "circuitWMax": 2400,
+        "maxRunsPerCircuit": 4,
+        "configuratorBasis": {
+          "110": 1760,
+          "208": 3328,
+          "230x13": 2392,
+          "230x16": 2944,
+          "note": "Samsung configurator: cabinets per circuit = floor(V × A × 0.8 ÷ max W)"
+        }
+      },
+      "igTypes": {
+        "IG-1810U": {
+          "name": "SNOW-1810U HDBT I/G card",
+          "sku": "BN91-20525A",
+          "skuSrc": "manual",
+          "trunk": "copper",
+          "ports": [
+            "HDBT IN",
+            "DATA OUT (Forward) → first cabinet",
+            "DATA IN (Reverse) ← last cabinet",
+            "ECO SENSOR"
+          ],
+          "blockPx": [
+            1920,
+            1080
+          ],
+          "dipSwitches": null,
+          "sources": [
+            "samIwj1810",
+            "samJmuPage",
+            "samJauDatasheet"
+          ],
+          "igNotes": "Simple card: HDBT IN from the S-Box, OCM DATA OUT (Forward) to the first cabinet, OCM DATA IN (Reverse) from the last cabinet. FHD (1920×1080) per card. No DIP switches are shown in the Samsung manuals. Supplied with the S-Box (4 per SNOW-1810U); BN91-20525A is the Samsung part number of the supplied I/G (IWJ installation manual table). The 1st I/G must connect to HDBT port 1."
+        },
+        "IG-CS4F": {
+          "name": "SBB-CS4F HDBT I/G card",
+          "sku": "Supplied with SBB-CS4FPGS (no separate SKU published)",
+          "skuSrc": "manual",
+          "trunk": "copper",
+          "ports": [
+            "HDBT IN",
+            "DATA (Forward) → first cabinet",
+            "DATA (Reverse) ← last cabinet",
+            "IR",
+            "ECO SENSOR (light / temp-humidity)"
+          ],
+          "blockPx": [
+            1920,
+            1080
+          ],
+          "dipSwitches": null,
+          "sources": [
+            "samCs4fManual"
+          ],
+          "igNotes": "CS4F model only. Simple card: HDBT IN (LAN Cat6 STP from S-Box HDBT 1–4), OCM Forward to the first cabinet, OCM Reverse from the last cabinet, IR and ECO SENSOR ports. External light and temp/humidity sensors each work on one I/G only; reboot the S-Box after (dis)connecting the sensor. No DIP switches are shown in manual BN81-28762A-02."
+        },
+        "IG-CS4B": {
+          "name": "SBB-CS4B optical I/G card",
+          "sku": "Supplied with SBB-CS4BPGS (no separate SKU published)",
+          "skuSrc": "manual",
+          "trunk": "fiber",
+          "ports": [
+            "ONE CONNECT (QSFP+ optical module)",
+            "DATA (Forward) → first cabinet",
+            "DATA (Reverse) ← last cabinet",
+            "IR",
+            "ECO SENSOR"
+          ],
+          "blockPx": [
+            1920,
+            1080
+          ],
+          "blockPxWall": [
+            1920,
+            2160
+          ],
+          "dipSwitches": null,
+          "sources": [
+            "samCs4bManual",
+            "samCs4bPage"
+          ],
+          "igNotes": "Simple card: ONE CONNECT optical input (QSFP+ optical modules and fiber are sold separately, up to 10 km), OCM Forward / Reverse, IR, ECO SENSOR. FHD per I/G with IE/IF cabinets (FHD×2 1920×2160 with The Wall). I/G card 75.6×23.3×228.3 mm, 0.5 kg. No DIP switches are shown in the CS4B manual."
+        },
+        "IG-AAE": {
+          "name": "SNOW-AAE optical I/G card",
+          "sku": "Supplied with SBB-SNOWAAE (2 included); add-on pack CY-IGAOFS",
+          "skuSrc": "configurator",
+          "addOnSku": "CY-IGAOFS",
+          "addOnQty": 2,
+          "trunk": "fiber",
+          "ports": [
+            "ONE CONNECT (optical RX module)",
+            "DATA (Forward) → first cabinet",
+            "DATA (Reverse) ← last cabinet",
+            "BLUETOOTH / WI-FI",
+            "ECO SENSOR"
+          ],
+          "blockPx": [
+            1920,
+            1080
+          ],
+          "blockPxWall": [
+            1920,
+            2160
+          ],
+          "dipSwitches": null,
+          "sources": [
+            "samAaeManual",
+            "samAaePage",
+            "samIgaofs"
+          ],
+          "igNotes": "Simple card: ONE CONNECT optical input (Module RX), OCM Forward / Reverse, Bluetooth/Wi-Fi, ECO SENSOR. SBB-SNOWAAE ships with 2 FHD I/G boxes (Samsung product title). Beyond that, add CY-IGAOFS packs (each = 2 I/G + 2 Module RX + 1 Module TX + 4 OCM; configurator lists CY-IGAOFS). No DIP switches are shown in the SNOW-AAE manual."
+        }
+      },
+      "jig": "CY-LJRNLS",
+      "spareCabinetRule": "Configurator adds 1 spare cabinet (2 for IEA-F 56-up and The Wall)"
+    }
+  }
 }

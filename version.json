@@ -1,6 +1,7 @@
 {
   "app": "connectION",
-  "version": "1.2.1",
+  "version": "1.3.0",
+  "catalog": "2026.12.02-3",
   "released": "2026-12-02",
-  "notes": "Product catalog now loads from https://chasthornhill.com/_connection/catalog.json so cabinet and controller data can be updated without an app release"
+  "notes": "Samsung engine: brand selector (Absen / Samsung), Samsung S-Boxes (copper HDBT & fiber), I/G cards per block with tappable details, OCM chains with redundancy return, Samsung daisy-chain power rules (no Absen PF factor), up to 64 columns. Catalog schema v2."
 }

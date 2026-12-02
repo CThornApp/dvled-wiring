@@ -158,3 +158,17 @@ html,body{overflow-x:hidden}
   .linelegend{left:calc(8px + var(--safe-l));bottom:4px;font-size:11px;padding:4px 8px;max-width:62%}
   .linelegend .ll-note{display:none}
 }
+/* v1.3.0 — Samsung engine */
+.tag.configurator{background:#0b3a4a;color:#7fe3ff}
+.igmodal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.igcard{background:#0d1117;border:1px solid var(--acc);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px;font-size:13px;color:#e8edf2}
+.igcard h2{margin:0 0 6px;font-size:17px;color:var(--acc)}.igcard h3{margin:12px 0 4px;font-size:14px}
+.igcard table{width:100%;border-collapse:collapse}.igcard td,.igcard th{border-bottom:1px solid #2a323c;padding:4px 6px;text-align:left;vertical-align:top}
+.igcard .close{float:right}
+.igchain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}
+.igchain span{padding:3px 7px;border-radius:7px;background:#1b2430;border:1px solid #33404f;font-size:12px}
+.igchain span.ig{background:#ffb000;color:#000;font-weight:700}.igchain span.cu{background:#7a4b00}.igchain span.fi{background:#0a5a7a}
+.dip{display:flex;gap:6px;margin:6px 0}.dip .sw{width:22px;height:46px;border:1px solid #888;border-radius:4px;position:relative;background:#222}
+.dip .sw i{position:absolute;left:2px;right:2px;height:20px;background:#eee;border-radius:2px}.dip .sw.on i{top:2px}.dip .sw.off i{bottom:2px}
+.nodip{padding:8px 10px;border:1px dashed #556;border-radius:8px;color:#c7d0da}
+.igbtn{margin-top:4px}

@@ -2,33 +2,398 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "IVS dvLED Wiring Planner catalog",
   "type": "object",
-  "required": ["schemaVersion", "version", "updatedAt", "sources", "rules", "electrical", "cabinets", "controllers"],
+  "required": [
+    "schemaVersion",
+    "version",
+    "updatedAt",
+    "sources",
+    "rules",
+    "electrical",
+    "cabinets",
+    "controllers"
+  ],
   "properties": {
-    "schemaVersion": { "type": "integer", "const": 1 },
-    "version": { "type": "string" },
-    "updatedAt": { "type": "string", "format": "date-time" },
-    "sources": { "type": "object", "additionalProperties": { "type": "object", "required": ["title", "url"], "properties": { "title": { "type": "string" }, "url": { "type": "string", "format": "uri" } } } },
-    "rules": { "type": "object", "required": ["absenPortMaxPx", "derivedRunBudgetW"], "properties": { "absenPortMaxPx": { "type": "integer" }, "derivedRunBudgetW": { "type": "number" } } },
-    "electrical": { "type": "object", "required": ["volts", "breakerA", "necFactor", "circuitW", "absenPF", "absenCoef", "maxRunsPerCircuit"] },
-    "cabinets": { "type": "array", "items": { "type": "object",
-      "required": ["id", "series", "name", "pitch", "wMm", "hMm", "dMm", "pxW", "pxH", "kg", "lbs", "wM2Max", "wM2Avg", "run110Src", "sources"],
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1,
+        2
+      ],
+      "description": "2 = adds brand-isolated manufacturers (Samsung). v1.2.x apps only accept 1."
+    },
+    "version": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "required": [
+        "absenPortMaxPx",
+        "derivedRunBudgetW"
+      ],
       "properties": {
-        "id": { "type": "string" }, "series": { "type": "string" }, "name": { "type": "string" },
-        "pitch": { "type": "number" }, "wMm": { "type": "number" }, "hMm": { "type": "number" }, "dMm": { "type": "number" },
-        "pxW": { "type": "integer" }, "pxH": { "type": "integer" }, "kg": { "type": "number" }, "lbs": { "type": "number" },
-        "wM2Max": { "type": "number", "description": "Max power W/m² (datasheet)" }, "wM2Avg": { "type": "number" },
-        "btuM2Max": { "type": "number" }, "btuM2Avg": { "type": "number" },
-        "run110": { "type": ["integer", "null"], "description": "Cabinets per main power cable at 110 V from manual; null = not published" },
-        "run110Src": { "enum": ["manual", "estimated", "derived"], "description": "estimated (alias: derived) = not published; cap computed from rules.derivedRunBudgetW" },
-        "refreshHz": { "type": "number" }, "brightness": { "type": "number" },
-        "prov": { "type": "object", "additionalProperties": { "enum": ["datasheet", "manual", "estimated", "calc", "nec"] } },
-        "sources": { "type": "array", "items": { "type": "string", "description": "key into sources" } }
-      } } },
-    "controllers": { "type": "array", "items": { "type": "object",
-      "required": ["id", "name", "ports", "maxPx", "port8", "source"],
-      "properties": { "ports": { "type": "integer" }, "maxPx": { "type": "integer" }, "port8": { "type": "integer" }, "port10": { "type": ["integer", "null"] }, "maxW": { "type": "integer" }, "maxH": { "type": "integer" },
-        "tier": { "type": "integer", "description": "1 all-in-one, 2 COEX box, 3 modular chassis (auto-recommend tie-break)" },
-        "modular": { "type": "boolean", "description": "true = ports/maxPx/maxW are PER OUTPUT CARD; cardsPerUnit cards fit in one chassis" },
-        "cardsPerUnit": { "type": "integer" }, "cardName": { "type": "string" }, "unitName": { "type": "string" } } } }
+        "absenPortMaxPx": {
+          "type": "integer"
+        },
+        "derivedRunBudgetW": {
+          "type": "number"
+        }
+      }
+    },
+    "electrical": {
+      "type": "object",
+      "required": [
+        "volts",
+        "breakerA",
+        "necFactor",
+        "circuitW",
+        "absenPF",
+        "absenCoef",
+        "maxRunsPerCircuit"
+      ]
+    },
+    "cabinets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "wMm": {
+            "type": "number"
+          },
+          "hMm": {
+            "type": "number"
+          },
+          "dMm": {
+            "type": "number"
+          },
+          "pxW": {
+            "type": "integer"
+          },
+          "pxH": {
+            "type": "integer"
+          },
+          "kg": {
+            "type": "number"
+          },
+          "lbs": {
+            "type": "number"
+          },
+          "wM2Max": {
+            "type": "number",
+            "description": "Max power W/m² (datasheet)"
+          },
+          "wM2Avg": {
+            "type": "number"
+          },
+          "btuM2Max": {
+            "type": "number"
+          },
+          "btuM2Avg": {
+            "type": "number"
+          },
+          "run110": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Cabinets per main power cable at 110 V from manual; null = not published"
+          },
+          "run110Src": {
+            "enum": [
+              "manual",
+              "estimated",
+              "derived"
+            ],
+            "description": "estimated (alias: derived) = not published; cap computed from rules.derivedRunBudgetW"
+          },
+          "refreshHz": {
+            "type": "number"
+          },
+          "brightness": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "prov": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "datasheet",
+                "manual",
+                "estimated",
+                "calc",
+                "nec",
+                "configurator"
+              ]
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "key into sources"
+            }
+          },
+          "brand": {
+            "enum": [
+              "absen",
+              "samsung"
+            ],
+            "description": "Missing = absen. Selects the cabling engine; controllers are filtered to the same brand."
+          },
+          "wMax": {
+            "type": "number",
+            "description": "Samsung: max W per cabinet"
+          },
+          "wTyp": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "chain110": {
+            "type": "integer",
+            "description": "Samsung: max cabinets per power daisy chain at 110/120 V"
+          },
+          "chain220": {
+            "type": "integer"
+          },
+          "chainSrc": {
+            "enum": [
+              "configurator",
+              "manual",
+              "estimated"
+            ]
+          },
+          "igBlockPx": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Max px per I/G card block [w,h]"
+          },
+          "sboxes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultSbox": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "brand": {
+                  "const": "samsung"
+                }
+              },
+              "required": [
+                "brand"
+              ]
+            },
+            "then": {
+              "required": [
+                "id",
+                "series",
+                "name",
+                "pitch",
+                "wMm",
+                "hMm",
+                "pxW",
+                "pxH",
+                "kg",
+                "lbs",
+                "wMax",
+                "chain110",
+                "chain220",
+                "igBlockPx",
+                "sboxes",
+                "sources"
+              ]
+            },
+            "else": {
+              "required": [
+                "id",
+                "series",
+                "name",
+                "pitch",
+                "wMm",
+                "hMm",
+                "dMm",
+                "pxW",
+                "pxH",
+                "kg",
+                "lbs",
+                "wM2Max",
+                "wM2Avg",
+                "run110Src",
+                "sources"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "controllers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ports": {
+            "type": "integer"
+          },
+          "maxPx": {
+            "type": "integer"
+          },
+          "port8": {
+            "type": "integer"
+          },
+          "port10": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "maxW": {
+            "type": "integer"
+          },
+          "maxH": {
+            "type": "integer"
+          },
+          "tier": {
+            "type": "integer",
+            "description": "1 all-in-one, 2 COEX box, 3 modular chassis (auto-recommend tie-break)"
+          },
+          "modular": {
+            "type": "boolean",
+            "description": "true = ports/maxPx/maxW are PER OUTPUT CARD; cardsPerUnit cards fit in one chassis"
+          },
+          "cardsPerUnit": {
+            "type": "integer"
+          },
+          "cardName": {
+            "type": "string"
+          },
+          "unitName": {
+            "type": "string"
+          },
+          "brand": {
+            "enum": [
+              "absen",
+              "samsung"
+            ]
+          },
+          "trunk": {
+            "enum": [
+              "copper",
+              "fiber"
+            ]
+          },
+          "igType": {
+            "type": "string",
+            "description": "key into manufacturers.samsung.igTypes"
+          },
+          "igCardSku": {
+            "type": "string",
+            "description": "I/G card model/SKU shown in BOM — edit here, no app rebuild"
+          },
+          "igIncluded": {
+            "type": "integer"
+          },
+          "igNotes": {
+            "type": "string"
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "brand": {
+                  "const": "samsung"
+                }
+              },
+              "required": [
+                "brand"
+              ]
+            },
+            "then": {
+              "required": [
+                "id",
+                "name",
+                "ports",
+                "maxPx",
+                "trunk",
+                "igType",
+                "source"
+              ]
+            },
+            "else": {
+              "required": [
+                "id",
+                "name",
+                "ports",
+                "maxPx",
+                "port8",
+                "source"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "manufacturers": {
+      "type": "object",
+      "description": "Per-brand engine settings. samsung.igTypes[*].dipSwitches: null or {switches:[{n,label,on,off,default}],source}"
+    }
   }
 }

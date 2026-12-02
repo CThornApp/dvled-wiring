@@ -8,7 +8,7 @@
 
   const App = window.IVSApp = {
     cat: null, catMeta: null, res: null, mode: "data", selected: null,
-    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", proj: "", cust: "", by: "" },
+    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", samBasis: "nec120", proj: "", cust: "", by: "" },
     vb: null, contentKey: ""
   };
 
@@ -49,7 +49,7 @@
     }
   }
   function validateCatalog(c) {
-    if (!c || c.schemaVersion !== 1 || !Array.isArray(c.cabinets) || !Array.isArray(c.controllers) || !c.electrical || !c.rules) throw new Error("Catalog schema mismatch");
+    if (!c || (c.schemaVersion !== 1 && c.schemaVersion !== 2) || !Array.isArray(c.cabinets) || !Array.isArray(c.controllers) || !c.electrical || !c.rules) throw new Error("Catalog schema mismatch");
   }
 
   /* ---------- state ---------- */
@@ -58,44 +58,46 @@
     const s = App.state;
     if (h.get("cab")) s.cabId = h.get("cab");
     if (h.get("ctrl")) s.ctrlId = h.get("ctrl");
-    if (h.get("c")) s.cols = clamp(+h.get("c"), 1, 40);
-    if (h.get("r")) s.rows = clamp(+h.get("r"), 1, 20);
+    if (h.get("c")) s.cols = clamp(+h.get("c"), 1, MAX_COLS);
+    if (h.get("r")) s.rows = clamp(+h.get("r"), 1, MAX_ROWS);
     if (h.get("bits")) s.bitDepth = +h.get("bits") === 10 ? 10 : 8;
     if (h.get("fill")) s.fillMode = h.get("fill") === "serpentine" ? "serpentine" : "column";
     if (h.get("m")) App.mode = h.get("m") === "power" ? "power" : "data";
+    if (h.get("vb") && window.IVSSamsung && window.IVSSamsung.BASES[h.get("vb")]) s.samBasis = h.get("vb");
   }
   function writeHash() {
     const s = App.state;
-    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}`;
+    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}${isSam() ? "&vb=" + s.samBasis : ""}`;
     history.replaceState(null, "", location.pathname + location.search + "#" + h);
     try { localStorage.setItem("ivs.state", JSON.stringify(Object.assign({}, s, { mode: App.mode }))); } catch (e) { }
   }
+  const MAX_COLS = 64, MAX_ROWS = 40;
+  const brandOf = (x) => (x && x.brand) || "absen";
+  const curBrand = () => brandOf(App.cat && App.cat.cabinets.find((c) => c.id === App.state.cabId));
+  const isSam = () => curBrand() === "samsung";
+  App.isSam = isSam;
   function clamp(v, a, b) { v = Math.round(+v || a); return Math.max(a, Math.min(b, v)); }
 
   /* ---------- controls ---------- */
   function buildControls() {
     const cat = App.cat;
-    const groups = {};
-    cat.cabinets.forEach((c) => (groups[c.series] = groups[c.series] || []).push(c));
-    $("selCab").innerHTML = Object.keys(groups).map((g) => `<optgroup label="${esc(g)}">${groups[g].map((c) => `<option value="${esc(c.id)}">${esc(c.name)} — ${c.pitch} mm · ${c.wMm}×${c.hMm} mm</option>`).join("")}</optgroup>`).join("");
-    const cg = {};
-    cat.controllers.forEach((c) => (cg[c.family] = cg[c.family] || []).push(c));
-    const cOpt = (c) => c.modular
-      ? `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px per card (≤${c.cardsPerUnit} cards)</option>`
-      : `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px</option>`;
-    $("selCtrl").innerHTML = Object.keys(cg).map((g) => `<optgroup label="${esc(g)}">${cg[g].map(cOpt).join("")}</optgroup>`).join("");
-    $("presets").innerHTML = PRESETS.map(([c, r]) => `<button data-c="${c}" data-r="${r}">${c}×${r}</button>`).join("");
     const s = App.state;
     if (!cat.cabinets.some((c) => c.id === s.cabId)) s.cabId = cat.cabinets[0].id;
-    if (!cat.controllers.some((c) => c.id === s.ctrlId)) s.ctrlId = cat.controllers[0].id;
-    $("selCab").value = s.cabId; $("selCtrl").value = s.ctrlId;
+    const brands = []; cat.cabinets.forEach((c) => { const b = brandOf(c); if (!brands.includes(b)) brands.push(b); });
+    const bName = (b) => (cat.manufacturers && cat.manufacturers[b] && cat.manufacturers[b].name) || (b === "absen" ? "Absen" : b);
+    $("selBrand").innerHTML = brands.map((b) => `<option value="${esc(b)}">${esc(bName(b))}</option>`).join("");
+    $("brandRow").classList.toggle("hidden", brands.length < 2);
+    $("presets").innerHTML = PRESETS.map(([c, r]) => `<button data-c="${c}" data-r="${r}">${c}×${r}</button>`).join("");
+    fillCabs(); fillCtrls();
     $("inCols").value = s.cols; $("inRows").value = s.rows; $("selBits").value = s.bitDepth; $("selFill").value = s.fillMode;
     $("chkAbsen").checked = s.absenFactor; $("chkMaxBreaker").checked = s.circuitBasis === "max";
     $("inProj").value = s.proj; $("inCust").value = s.cust; $("inBy").value = s.by;
 
-    $("selCab").onchange = (e) => { s.cabId = e.target.value; update(true); };
+    $("selBrand").onchange = (e) => { const first = App.cat.cabinets.find((c) => brandOf(c) === e.target.value); if (!first) return; s.cabId = first.id; fillCabs(); fillCtrls(); update(true); };
+    $("selCab").onchange = (e) => { s.cabId = e.target.value; fillCtrls(); update(true); };
+    $("selBasis").onchange = (e) => { s.samBasis = e.target.value; update(false); };
     $("selCtrl").onchange = (e) => { s.ctrlId = e.target.value; update(false); };
-    const dim = () => { s.cols = clamp($("inCols").value, 1, 40); s.rows = clamp($("inRows").value, 1, 20); update(true); };
+    const dim = () => { s.cols = clamp($("inCols").value, 1, MAX_COLS); s.rows = clamp($("inRows").value, 1, MAX_ROWS); $("inCols").value = s.cols; $("inRows").value = s.rows; update(true); };
     $("inCols").onchange = dim; $("inRows").onchange = dim;
     $("presets").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; s.cols = +b.dataset.c; s.rows = +b.dataset.r; $("inCols").value = s.cols; $("inRows").value = s.rows; update(true); };
     $("selBits").onchange = (e) => { s.bitDepth = +e.target.value; update(false); };
@@ -118,13 +120,42 @@
     $("btnPdf").onclick = () => window.IVSExport.pdf(App).catch((e) => toast("PDF export failed: " + e.message, 5000));
     $("btnOverlay").onclick = () => window.IVSOverlay.open(App);
   }
+  /* Brand-filtered selectors: Absen shows only Absen cabinets + NovaStar; Samsung only Samsung cabinets + compatible S-Boxes. */
+  function fillCabs() {
+    const cat = App.cat, s = App.state, brand = curBrand();
+    const groups = {};
+    cat.cabinets.filter((c) => brandOf(c) === brand).forEach((c) => (groups[c.series] = groups[c.series] || []).push(c));
+    $("selCab").innerHTML = Object.keys(groups).map((g) => `<optgroup label="${esc(g)}">${groups[g].map((c) => `<option value="${esc(c.id)}">${esc(c.name)} — ${c.pitch} mm · ${c.wMm}×${c.hMm} mm</option>`).join("")}</optgroup>`).join("");
+    $("selBrand").value = brand; $("selCab").value = s.cabId;
+  }
+  function fillCtrls() {
+    const cat = App.cat, s = App.state, brand = curBrand(); const cab = cat.cabinets.find((c) => c.id === s.cabId);
+    let list = cat.controllers.filter((c) => brandOf(c) === brand);
+    if (brand === "samsung" && cab.sboxes) list = cab.sboxes.map((id) => list.find((c) => c.id === id)).filter(Boolean);
+    const cg = {};
+    list.forEach((c) => (cg[c.family] = cg[c.family] || []).push(c));
+    const cOpt = (c) => brand === "samsung"
+      ? `<option value="${esc(c.id)}">Samsung ${esc(c.name)} — ${c.ports}× ${c.trunk === "fiber" ? "fiber ONE CONNECT" : "copper HDBT"} → I/G · ${c.maxW}×${c.maxH}</option>`
+      : c.modular
+      ? `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px per card (≤${c.cardsPerUnit} cards)</option>`
+      : `<option value="${esc(c.id)}">NovaStar ${esc(c.name)} — ${c.ports} ports · ${fmt(c.maxPx / 1e6, 1)}M px</option>`;
+    $("selCtrl").innerHTML = Object.keys(cg).map((g) => `<optgroup label="${esc(g)}">${cg[g].map(cOpt).join("")}</optgroup>`).join("");
+    if (!list.some((c) => c.id === s.ctrlId)) s.ctrlId = (brand === "samsung" && cab.defaultSbox && list.some((c) => c.id === cab.defaultSbox)) ? cab.defaultSbox : list[0].id;
+    $("selCtrl").value = s.ctrlId;
+    const sam = brand === "samsung";
+    $("ctrlLabel").textContent = sam ? "S-Box (Samsung)" : "Controller";
+    ["rowAbsen", "rowBits"].forEach((id) => $(id).classList.toggle("hidden", sam));
+    $("rowBasis").classList.toggle("hidden", !sam);
+    if (sam) { $("selBasis").value = s.samBasis || "nec120"; }
+    $("lblMaxBreaker").textContent = sam ? "Load to 100% of the 20 A breaker instead of NEC 80%" : "Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)";
+  }
   function toggleDrawer(on) { document.body.classList.toggle("drawer-open", on); $("scrim").classList.toggle("hidden", !on); }
 
   function setMode(m) {
     App.mode = m;
     $("modeData").classList.toggle("active", m === "data"); $("modePower").classList.toggle("active", m === "power");
     $("modeData").setAttribute("aria-selected", m === "data"); $("modePower").setAttribute("aria-selected", m === "power");
-    $("modeLabel").textContent = m === "data" ? "DATA WIRING" : "POWER WIRING (120 VAC 20 A)";
+    $("modeLabel").textContent = m === "data" ? (isSam() ? "DATA WIRING · S-BOX → I/G → OCM" : "DATA WIRING") : `POWER WIRING (${App.res && App.res.power.volts ? App.res.power.volts : 120} VAC 20 A)`;
     $("modeLabel").classList.toggle("pow", m === "power");
     if (!App.res) return;
     renderSvg(); renderLegend(); writeHash();
@@ -134,12 +165,17 @@
   function update(refit) {
     const s = App.state;
     const ctrl = App.cat.controllers.find((c) => c.id === s.ctrlId);
-    if (s.bitDepth === 10 && ctrl.port10 == null) { s.bitDepth = 8; $("selBits").value = 8; toast(`${ctrl.name}: 10-bit per-port load not published by NovaStar — using 8-bit.`, 4500); }
-    App.res = window.IVSCalc.computeWall(App.cat, s);
-    const rec = window.IVSCalc.recommendController(App.cat, s);
+    const sam = isSam();
+    if (!sam && s.bitDepth === 10 && ctrl.port10 == null) { s.bitDepth = 8; $("selBits").value = 8; toast(`${ctrl.name}: 10-bit per-port load not published by NovaStar — using 8-bit.`, 4500); }
+    App.res = window.IVSEngine.computeWall(App.cat, s);
+    const rec = window.IVSEngine.recommendController(App.cat, s);
     const best = rec[0]; const mine = rec.find((x) => x.ctrl.id === s.ctrlId);
     const hint = $("recHint");
-    if (best) {
+    if (best && sam) {
+      const need = mine ? mine.count : null;
+      if (need > 1) { hint.className = "hint warn"; hint.textContent = `needs ${need}× S-Box · ${App.res.data.ig.count} I/G`; }
+      else { hint.className = "hint"; hint.textContent = `✓ 1 S-Box · ${App.res.data.ig.count} I/G card${App.res.data.ig.count > 1 ? "s" : ""}`; }
+    } else if (best) {
       const need = mine ? mine.count : null;
       const bestTxt = window.IVSCalc.qtyLabel(best.ctrl, best.cards).replace("NovaStar ", "");
       if (need > 1) { hint.className = "hint warn"; hint.textContent = `needs ${need}× · Auto-rec: ${bestTxt}`; }
@@ -150,10 +186,10 @@
     if (refit) App.vb = null;
     App.selected = null; $("inspector").classList.add("hidden");
     document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("on", +b.dataset.c === s.cols && +b.dataset.r === s.rows));
-    renderSvg(); renderSummary(); renderLegend(); renderManuals(); writeHash();
+    renderSvg(); renderSummary(); renderLegend(); renderManuals(); writeHash(); setMode(App.mode);
     const S = App.res.summary;
     $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.modular ? App.res.ctrl.unitName : App.res.ctrl.name}${S.units > 1 ? " ×" + S.units : ""} · ${S.cols}×${S.rows}`;
-    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "")} · ${S.circuits} ckts`;
+    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "").replace("Samsung ", "")}${sam ? ` · ${S.igs} I/G` : ""} · ${S.circuits} ckts`;
   }
 
   function renderSvg() {
@@ -209,7 +245,9 @@
       if (!pts.has(e.pointerId)) return;
       const single = pts.size === 1; pts.delete(e.pointerId); last = snapshot();
       if (single && moved < 10 && Date.now() - downT < 600) {
-        const el = document.elementFromPoint(e.clientX, e.clientY); const g = el && el.closest && el.closest(".cab");
+        const el = document.elementFromPoint(e.clientX, e.clientY); const igEl = el && el.closest && el.closest(".igbadge");
+        if (igEl && isSam()) { window.IVSSamUI.openIg(App, +igEl.dataset.ig); return; }
+        const g = el && el.closest && el.closest(".cab");
         if (g) inspect(g.dataset.cab);
       }
     };
@@ -234,6 +272,10 @@
   }
 
   function inspect(key) {
+    if (isSam()) { App.selected = key; $("inspector").innerHTML = window.IVSSamUI.inspector(App, key); $("inspector").classList.remove("hidden");
+      $("inspector").querySelector(".x").onclick = () => { App.selected = null; $("inspector").classList.add("hidden"); renderSvg(); };
+      const igb = $("inspector").querySelector("[data-ig]"); if (igb) igb.onclick = () => window.IVSSamUI.openIg(App, +igb.dataset.ig);
+      renderSvg(); return; }
     App.selected = key; const res = App.res; const cell = res.cells[key]; const d = res.derived;
     const dch = res.data.chains ? res.data.chains[cell.dChain] : null; const pr = res.power.runs[cell.pRun];
     $("inspector").innerHTML = `<div><b>C${cell.c}-R${cell.r}</b> · ${esc(res.cab.name)} · ${res.cab.pxW}×${res.cab.pxH} px · ${fmt(d.maxW)} W max / ${fmt(d.avgW)} W typ</div>
@@ -246,6 +288,7 @@
   }
 
   function renderSummary() {
+    if (isSam()) { $("panel-summary").innerHTML = window.IVSSamUI.summary(App); return; }
     const r = App.res, S = r.summary, E = App.cat.electrical;
     const items = [
       ["Cabinets", `${S.cabinets} (${S.cols}×${S.rows})`], ["Wall size", `${fmt(S.wFt, 2)} × ${fmt(S.hFt, 2)} ft`], ["Wall size (mm)", `${fmt(S.wMm, 1)} × ${fmt(S.hMm, 1)}`],
@@ -276,6 +319,7 @@
   function renderLegend() {
     const r = App.res, P = window.IVSRender.PALETTE;
     renderLineLegend();
+    if (isSam()) { $("panel-legend").innerHTML = lineLegendHtml(r, App.mode, true) + window.IVSSamUI.legend(App); window.IVSSamUI.bindLegend(App); return; }
     if (App.mode === "data") {
       if (r.data.error) { $("panel-legend").innerHTML = `<p class="warn">${esc(r.data.error)}</p>`; return; }
       const LLH = lineLegendHtml(r, "data", true);
@@ -294,8 +338,10 @@
     }
   }
 
-  function tag(src) { if (src === "derived") src = "estimated"; return `<span class="tag ${src}">${{ manual: "MANUAL", datasheet: "DATASHEET", estimated: "ESTIMATED", calc: "CALC", nec: "NEC CALC" }[src] || src}</span>`; }
+  function tag(src) { if (src === "derived") src = "estimated"; return `<span class="tag ${src}">${{ manual: "MANUAL", datasheet: "DATASHEET", estimated: "ESTIMATED", calc: "CALC", nec: "NEC CALC", configurator: "CONFIGURATOR" }[src] || src}</span>`; }
+  App.tag = tag; App.esc = esc; App.fmt = fmt;
   function renderManuals() {
+    if (isSam()) { $("panel-manuals").innerHTML = window.IVSSamUI.manuals(App); return; }
     const r = App.res, cab = r.cab, ctrl = r.ctrl, d = r.derived, src = App.cat.sources;
     const pv = (k) => (cab.prov && cab.prov[k]) || "datasheet";
     const link = (k) => src[k] ? `<li><a href="${esc(src[k].url)}" target="_blank" rel="noopener">${esc(src[k].title)}</a></li>` : "";

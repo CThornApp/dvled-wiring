@@ -44,28 +44,31 @@
 <main class="layout">
   <aside id="controls" class="controls" aria-label="Setup">
     <div class="drawer-head"><b>Setup</b><button id="drawerClose" class="iconbtn" aria-label="Close setup">✕</button></div>
+    <label id="brandRow">Manufacturer<select id="selBrand"></select></label>
     <label>dvLED Product<select id="selCab"></select></label>
-    <label>Controller <span id="recHint" class="hint"></span><select id="selCtrl"></select></label>
+    <label><span id="ctrlLabel">Controller</span> <span id="recHint" class="hint"></span><select id="selCtrl"></select></label>
     <div class="row2">
-      <label>Columns<input id="inCols" type="number" inputmode="numeric" min="1" max="40" value="8"></label>
+      <label>Columns<input id="inCols" type="number" inputmode="numeric" min="1" max="64" value="8"></label>
       <span class="times">×</span>
-      <label>Rows<input id="inRows" type="number" inputmode="numeric" min="1" max="20" value="8"></label>
+      <label>Rows<input id="inRows" type="number" inputmode="numeric" min="1" max="40" value="8"></label>
     </div>
     <div class="presets" id="presets"></div>
-    <div class="row2 toggles">
+    <div class="row2 toggles" id="rowBits">
       <label class="chk">Bit depth
         <select id="selBits"><option value="8">8-bit (default)</option><option value="10">10-bit</option></select></label>
       <label class="chk">Chain fill
         <select id="selFill"><option value="column">Whole columns (manual style)</option><option value="serpentine">Max fill (serpentine)</option></select></label>
     </div>
-    <label class="chk inline"><input id="chkAbsen" type="checkbox" checked> Absen design factor (W ÷ PF 0.9 × 1.15) for circuits</label>
-    <label class="chk inline"><input id="chkMaxBreaker" type="checkbox"> Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)</label>
+    <label class="chk inline" id="rowAbsen"><input id="chkAbsen" type="checkbox" checked> Absen design factor (W ÷ PF 0.9 × 1.15) for circuits</label>
+    <label class="chk hidden" id="rowBasis">Power basis (Samsung)
+      <select id="selBasis"><option value="nec120">120 V / 20 A — NEC (default)</option><option value="cfg110">110 V / 20 A — Samsung configurator basis</option><option value="cfg208">208 V / 20 A — Samsung configurator basis</option></select></label>
+    <label class="chk inline"><input id="chkMaxBreaker" type="checkbox"> <span id="lblMaxBreaker">Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)</span></label>
     <details class="proj"><summary>Project info (export header)</summary>
       <label>Project name / Quote #<input id="inProj" type="text" placeholder="e.g. 26626 Navy RMN"></label>
       <label>Customer<input id="inCust" type="text" placeholder="Customer company"></label>
       <label>Prepared by<input id="inBy" type="text" placeholder="Ion Visual Solutions"></label>
     </details>
-    <p class="tiny">120 VAC / 20 A basis · Front view · Vertical routing from bottom-left.</p>
+    <p class="tiny" id="basisNote">20 A branch circuits · Front view.</p>
   </aside>
   <div id="scrim" class="scrim hidden"></div>
 
@@ -123,14 +126,20 @@
   </div>
 </div>
 
+<!-- Samsung I/G card detail -->
+<div id="igModal" class="igmodal hidden" role="dialog" aria-label="I/G card details"><div class="igcard" id="igCard"></div></div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script src="js/config.js"></script>
 <script src="js/calc.js"></script>
+<script src="js/samsung.js"></script>
+<script src="js/engine.js"></script>
 <script src="js/render.js"></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
 <script src="js/export.js"></script>
 <script src="js/overlay.js"></script>
+<script src="js/app-samsung.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -50,8 +50,26 @@
     download(blob, name); app.toast && app.toast("Saved " + name);
   }
 
+  function summaryLinesSam(app) {
+    const r = app.res, S = r.summary, P = r.power, D = r.data, C = P.configurator;
+    return [
+      ["Cabinets", `${S.cabinets} (${S.cols} x ${S.rows}) Samsung ${r.cab.name}${r.cab.model ? " " + r.cab.model : ""}`],
+      ["Wall size", `${fmt(S.wFt, 2)} x ${fmt(S.hFt, 2)} ft (${fmt(S.wMm, 0)} x ${fmt(S.hMm, 0)} mm)`],
+      ["Diagonal", `${fmt(S.diagIn, 1)} in`], ["Resolution", `${S.resW} x ${S.resH} (${fmt(S.px)} px)`],
+      ["Weight", `${fmt(S.lbs)} lb / ${fmt(S.kg, 1)} kg (cabinets only)`],
+      ["Power max / typ", `${fmt(S.maxW)} W / ${S.avgW != null ? fmt(S.avgW) + " W" : "-"}`], [`Amps @${P.volts}V max`, `${fmt(S.maxA, 1)} A (Samsung max W, no PF adder)`],
+      ["Heat max", `${fmt(S.btuMax)} BTU/h`],
+      ["S-Box", `${S.ctrlLabel} - ${r.ctrl.trunk === "fiber" ? "fiber ONE CONNECT" : "copper HDBT Cat6 STP"} trunk`],
+      ["I/G cards", `${D.ig.count} x ${D.ig.type.name} (${/\s/.test(D.ig.type.sku) ? "supplied with S-Box" : D.ig.type.sku})${D.ig.addOn ? `; ${D.ig.addOn.qty} x ${D.ig.addOn.sku}` : ""}`],
+      ["I/G blocks", `${S.dataRuns} (max ${D.blockMax[0]} x ${D.blockMax[1]} cabinets / ${fmt(D.portPx)} px per I/G)`],
+      [`20 A circuits @${P.volts}V`, `${S.circuits} (${S.powerRuns} daisy chains, max ${P.runCap} cabinets/chain)`],
+      ["Circuit limit", `${fmt(P.circuitLimit)} W per 20 A circuit (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`],
+      ["Configurator min circuits", `110V ${C.v110.circuits} / 208V ${C.v208.circuits} / 230V-13A ${C.v230x13.circuits} / 230V-16A ${C.v230x16.circuits}`]
+    ].map(([k, v]) => [k, pdfSafe(v)]);
+  }
   function summaryLines(app) {
     const r = app.res, S = r.summary;
+    if (r.brand === "samsung") return summaryLinesSam(app);
     return [
       ["Cabinets", `${S.cabinets} (${S.cols} x ${S.rows}) ${r.cab.name}`],
       ["Wall size", `${fmt(S.wFt, 2)} x ${fmt(S.hFt, 2)} ft (${fmt(S.wMm, 0)} x ${fmt(S.hMm, 0)} mm)`],
@@ -68,6 +86,9 @@
   }
   function legendRows(app, mode) {
     const r = app.res;
+    if (mode === "data" && r.brand === "samsung") return { head: ["I/G", "S-Box port", "Block", "Cabinets", "I/G -> OCM chain -> return", "Pixels", "% FHD"],
+      rows: r.data.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
+        return { color: P()[ch.id % P().length], cells: [ch.igLabel, ch.label, `${ch.block.w}x${ch.block.h}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}${ch.ret ? " -> IG" : ""}`, fmt(ch.px), fmt(ch.pct * 100) + "%"] }; }) };
     if (mode === "data") return { head: ["Chain", "Controller", "Port", "Cabinets", "Start -> End", "Pixels", "% port"],
       rows: (r.data.chains || []).map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return { color: P()[ch.id % P().length], cells: [ch.label, `CTRL ${ch.ctrl}`, `P${ch.port}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ch.px), fmt(ch.pct * 100, 1) + "%"] }; }) };
@@ -78,9 +99,11 @@
   function headerInfo(app, mode) {
     const s = app.state, r = app.res;
     return {
-      title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : "POWER (120 VAC 20 A)"}`,
+      title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : `POWER (${(r.power && r.power.volts) || 120} VAC 20 A)`}`,
       l2: `Ion Visual Solutions    Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "-"}    Date: ${new Date().toLocaleDateString("en-US")}`,
-      l3: `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
+      l3: r.brand === "samsung"
+        ? `Samsung ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  S-Box ${r.ctrl.name} (${r.ctrl.trunk})  |  ${r.data.ig.count} I/G cards  |  FRONT VIEW - looking at display face`
+        : `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
     };
   }
 
@@ -120,7 +143,7 @@
     legShown.forEach((row) => { y += 34; g.fillStyle = row.color; g.fillRect(colX[0], y - 20, 24, 24); g.fillStyle = "#111"; row.cells.forEach((v, i) => g.fillText(String(v), colX[i] + (i === 0 ? 34 : 0), y)); });
     if (leg.rows.length > maxLeg) { y += 40; g.fillStyle = "#b45309"; g.fillText(`+ ${leg.rows.length - maxLeg} more rows - see PDF export for the full legend.`, pad, y); }
     g.fillStyle = "#666"; g.font = "18px Helvetica, Arial, sans-serif";
-    g.fillText(`Catalog v${app.cat.version}. Specs from official Absen/NovaStar documents; ESTIMATED values flagged in app. Planning aid - verify with manufacturer & electrician of record.`, pad, H - 30);
+    g.fillText(`Catalog v${app.cat.version}. Specs from official ${r.brand === "samsung" ? "Samsung manuals, spec sheets & Display Configurator" : "Absen/NovaStar documents"}; ESTIMATED values flagged in app. Planning aid - verify with manufacturer & electrician of record.`, pad, H - 30);
     const blob = await new Promise((res) => c.toBlob(res, "image/png"));
     await deliver(blob, `${fileBase(app)}_${mode.toUpperCase()}.png`, app);
     return blob;
@@ -162,7 +185,16 @@
     summaryLines(app).forEach(([k, v]) => { y += 16; doc.setFont("helvetica", "bold"); doc.text(k, M, y); doc.setFont("helvetica", "normal"); doc.text(v, M + 150, y); });
     y += 26; doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text("Cabinet & rule provenance", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
     const d = r.derived;
-    const lines = [
+    const lines = r.brand === "samsung" ? [
+      `Cabinet: Samsung ${r.cab.name} ${r.cab.model || ""} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wMax} W max per cabinet.`,
+      `Daisy chain: ${r.cab.chain110} cabinets @110 V / ${r.cab.chain220} @220 V - ${(r.cab.chainSrc || "manual").toUpperCase()}. Planner run cap ${r.power.runCap} (${r.power.limitedBy}).`,
+      `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer)} W each (${r.power.basisLabel}) - NEC CALCULATION. No power-factor adder.`,
+      `Data: S-Box ${r.ctrl.name} ${r.ctrl.ports} ports -> ${r.ctrl.trunk === "fiber" ? "fiber" : "HDBT copper"} trunk -> I/G card (${r.data.ig.type.sku}) -> OCM chain -> OCM return to I/G. 1 I/G <= ${fmt(r.data.portPx)} px = ${r.data.blockMax[0]}x${r.data.blockMax[1]} cabinets.`,
+      `I/G card: ${r.data.ig.type.igNotes}`,
+      ...doc.splitTextToSize("Power rule: " + pdfSafe(r.cab.runNote), PW - 2 * M),
+      ...doc.splitTextToSize("Data rule: " + pdfSafe(r.cab.dataNote), PW - 2 * M),
+      ...r.warnings.map((w) => "NOTE: " + w)
+    ].flatMap((l) => doc.splitTextToSize(pdfSafe(l), PW - 2 * M)).map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "")) : [
       `Cabinet: ${r.cab.name} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wM2Max}/${r.cab.wM2Avg} W/m2 (${fmt(d.maxW, 1)}/${fmt(d.avgW, 1)} W per panel) - DATASHEET.`,
       `Power run cap @110/120 V: ${d.run110} cabinets per main cable - ${d.run110Src === "manual" ? "OFFICIAL MANUAL" : "ESTIMATED (no published figure; conservative, confirm with Absen)"}.`,
       `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each - NEC CALCULATION.`,
@@ -173,16 +205,27 @@
     ].map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, ""));
     lines.forEach((l) => { y += 12; if (y > PH - 30) y = newPage(app.mode, "WALL SPECS (cont.)") + 10; doc.text(l, M, y); });
     y += 18; doc.setFont("helvetica", "bold"); doc.text("Official documents", M, y); doc.setFont("helvetica", "normal");
+    if (r.brand === "samsung") {
+      y += 22; if (y > PH - 120) y = newPage(app.mode, "BILL OF MATERIALS") + 10;
+      doc.setFont("helvetica", "bold"); doc.text("Samsung cabling bill of materials", M, y); doc.setFont("helvetica", "normal");
+      r.bom.forEach((b) => { y += 11; if (y > PH - 30) y = newPage(app.mode, "BILL OF MATERIALS (cont.)") + 10; doc.text(pdfSafe(`${b.qty} x ${b.item}${b.note ? "  -  " + b.note : ""}`).replace(/[^\x20-\x7E]/g, "").slice(0, 170), M, y); });
+      y += 8;
+    }
     [...r.cab.sources, r.ctrl.source].forEach((k) => { const s = app.cat.sources[k]; if (!s) return; y += 11; if (y > PH - 30) y = newPage(app.mode, "DOCUMENTS (cont.)") + 10; doc.setTextColor(30, 90, 200); doc.textWithLink(s.title.replace(/[^\x20-\x7E]/g, "-"), M, y, { url: s.url }); doc.setTextColor(0); });
     // Diagrams + legends
     for (const mode of ["data", "power"]) {
-      y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : "POWER WIRING DIAGRAM (120 VAC 20 A)");
+      y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : `POWER WIRING DIAGRAM (${(r.power && r.power.volts) || 120} VAC 20 A)`);
       const svg = window.IVSRender.buildSvg(r, mode, { theme: "light" });
       const cv = await svgToCanvas(svg, 3000);
       const availW = PW - 2 * M, availH = PH - y - 30; const s = Math.min(availW / cv.width, availH / cv.height);
       doc.addImage(cv.toDataURL("image/png"), "PNG", M + (availW - cv.width * s) / 2, y, cv.width * s, cv.height * s, undefined, "FAST");
       y = newPage(mode, mode === "data" ? "DATA LEGEND" : "POWER LEGEND");
-      if (mode === "data" && r.data.controllers) {
+      if (mode === "data" && r.brand === "samsung") {
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("S-Boxes and I/G cards", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+        r.data.controllers.forEach((k) => { y += 12; doc.text(pdfSafe(`S-Box ${k.index}: Samsung ${r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports -> I/G ${k.ports.map((id) => r.data.chains[id].igLabel).join(", ")} - region ${k.regionW}x${k.regionH}`), M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
+        y += 12; doc.text(pdfSafe(`I/G card: ${r.data.ig.type.name} - SKU ${r.data.ig.type.sku}. DIP switches: ${r.data.ig.type.dipSwitches ? "see app" : "none shown in Samsung manual"}.`).replace(/[^\x20-\x7E]/g, ""), M, y);
+        y += 22;
+      } else if (mode === "data" && r.data.controllers) {
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Controllers", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
         r.data.controllers.forEach((k) => { y += 12; doc.text(`${r.ctrl.modular ? "CARD" : "CTRL"} ${k.index}: NovaStar ${r.ctrl.modular ? `${r.ctrl.unitName} ${Math.ceil(k.index / r.ctrl.cardsPerUnit)} / ${r.ctrl.cardName}` : r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
         y += 22;

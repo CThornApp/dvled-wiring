@@ -1,4 +1,4 @@
-# Verified spec sheet — connectION v1.2.0 (catalog 2026.12.02-2)
+# Verified spec sheet — connectION v1.3.0 (catalog 2026.12.02-3)
 
 Verified 2026-12-02 against official Absen and NovaStar PDFs. Every link below returned HTTP 200 that day.
 Provenance tags: **DATASHEET** / **MANUAL** = official document · **CALC** = arithmetic on official values · **ESTIMATED** = conservative estimate where the manufacturer publishes nothing (confirm with Absen) · **NEC** = code calculation.
@@ -84,3 +84,15 @@ The effective per-port cap in the app is min(NovaStar per-port value, Absen 655,
 - [NovaStar MX6000 Pro Specifications V1.5.1](https://en-website001.oss-us-east-1.aliyuncs.com/Specification/MX6000%20Pro%20LED%20Display%20Controller%20Specifications-V1.5.1.pdf)
 - [NovaStar H2 Video Wall Splicer Specifications V1.17.0](https://en-website001.oss-us-east-1.aliyuncs.com/Specification/H2%20Video%20Wall%20Splicer%20Specifications-V1.17.0.pdf)
 - [NovaStar H5 Video Wall Splicer Specifications V1.17.0](https://en-website001.oss-us-east-1.aliyuncs.com/Specification/H5%20Video%20Wall%20Splicer%20Specifications-V1.17.0.pdf)
+
+## Samsung (catalog 2026.12.02-3)
+Samsung cabinets, S-Boxes and I/G cards live in `data/catalog.json` with per-field provenance (`prov`: manual / datasheet / configurator / estimated / calc). Sources: IEA / IER-IFR / IWC manuals, Samsung product pages, SBB-CS4F/CS4B/SNOWAAE manuals, IWJ installation manual (SNOW-1810U), and Samsung Display Configurator quotes 207082/207083/207084 and earlier.
+
+| S-Box | Trunk | Ports | I/G card | I/G SKU | I/G included | DIP switches |
+|---|---|---|---|---|---|---|
+| SBB-SNOWJMU / SNOWJAU | Copper HDBT | 4 | SNOW-1810U HDBT I/G | BN91-20525A (IWJ install manual) | 4 | none shown in manual |
+| SBB-CS4FPGS | Copper HDBT | 4 | CS4F HDBT I/G | supplied, no separate SKU published | 4 | none shown in manual |
+| SBB-CS4BPGS | Fiber (QSFP+) | 4 | CS4B optical I/G | supplied, no separate SKU published | 4 | none shown in manual |
+| SBB-SNOWAAE (8K) | Fiber | 8 | AAE optical I/G | supplied (2); add-on CY-IGAOFS (2 I/G per pack) | 2 | none shown in manual |
+
+Daisy chain (110 V / 220 V): IEA, IEA-E, IF025R 2/4 (configurator; IEA manual 3/6); IEA-F 10/20; IW008C 4/8; IER/IF015R per manual. Circuits: floor(V × A × 0.8 / max W) cabinets per circuit (matches every configurator PDF).

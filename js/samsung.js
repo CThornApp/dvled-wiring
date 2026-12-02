@@ -1,0 +1,212 @@
+/* connectION — Samsung cabling engine (fully isolated from the Absen/NovaStar engine in calc.js).
+ * Signal chain: S-Box port → copper HDBT (Cat6 STP) or fiber ONE CONNECT trunk → I/G card at the block's
+ * entry cabinet → OCM Forward through the cabinets → OCM return from the last cabinet to I/G Reverse.
+ * One I/G = one S-Box port = one rectangular block ≤ 1920×1080 px (1920×2160 for The Wall).
+ * Power: Samsung max W per cabinet (no power-factor adder), Samsung chain limits per daisy chain,
+ * 20 A circuits at NEC 80% (or 100%); configurator min-circuit formula reported alongside.
+ * Coordinates match calc.js: c = 1..cols (left→right, FRONT VIEW), r = 1..rows (bottom→top). */
+(function (root) {
+  "use strict";
+  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const BASES = { // planning bases offered in the UI
+    nec120: { volts: 120, chainKey: "chain110", label: "120 V / 20 A (NEC)" },
+    cfg110: { volts: 110, chainKey: "chain110", label: "110 V / 20 A (Samsung configurator basis)" },
+    cfg208: { volts: 208, chainKey: "chain220", label: "208 V / 20 A (Samsung configurator basis)" }
+  };
+
+  function samsungMeta(cat) { return (cat.manufacturers && cat.manufacturers.samsung) || {}; }
+  function igTypeOf(cat, sbox) { const t = samsungMeta(cat).igTypes || {}; return t[sbox.igType] || { name: sbox.ig || "I/G card", sku: sbox.igCardSku || "—", igNotes: sbox.igNotes || "", dipSwitches: null, trunk: sbox.trunk }; }
+  function isWall(cab) { return (cab.igBlockPx || [1920, 1080])[1] > 1080; }
+  function isStrip(cab) { return cab.pxW < cab.pxH; } // -F narrow cabinets
+
+  function derived(cab) {
+    const area = (cab.wMm / 1000) * (cab.hMm / 1000);
+    const maxW = cab.wMax, avgW = cab.wTyp != null ? cab.wTyp : null;
+    return { area, maxW, avgW, btuMax: maxW * 3.412, btuAvg: avgW != null ? avgW * 3.412 : null, px: cab.pxW * cab.pxH,
+      chain110: cab.chain110, chain220: cab.chain220, chainSrc: cab.chainSrc || "manual",
+      blockPxW: (cab.igBlockPx || [1920, 1080])[0], blockPxH: (cab.igBlockPx || [1920, 1080])[1] };
+  }
+
+  /* Tile the wall into I/G blocks from the TOP-LEFT (configurator convention). */
+  function tileBlocks(cols, rows, cab) {
+    const d = derived(cab);
+    const bw = Math.max(1, Math.floor(d.blockPxW / cab.pxW)), bh = Math.max(1, Math.floor(d.blockPxH / cab.pxH));
+    const blocks = [];
+    for (let top = rows; top >= 1; top -= bh) {
+      const r0 = Math.max(1, top - bh + 1), r1 = top;
+      for (let c0 = 1; c0 <= cols; c0 += bw) blocks.push({ c0, c1: Math.min(cols, c0 + bw - 1), r0, r1 });
+    }
+    blocks.forEach((b) => { b.w = b.c1 - b.c0 + 1; b.h = b.r1 - b.r0 + 1; b.n = b.w * b.h; });
+    return { blocks, maxCols: bw, maxRows: bh };
+  }
+
+  /* Path inside a block. Starts at the I/G cabinet (bottom-right) and returns next to it. */
+  function blockPath(b, strip) {
+    const out = [];
+    if (strip) { // -F: bottom row right→left, then column serpentine over the rows above (configurator 14×4 drawing)
+      for (let c = b.c1; c >= b.c0; c--) out.push([c, b.r0]);
+      if (b.h > 1) for (let c = b.c0, k = 0; c <= b.c1; c++, k++) {
+        if (k % 2 === 0) for (let r = b.r0 + 1; r <= b.r1; r++) out.push([c, r]);
+        else for (let r = b.r1; r >= b.r0 + 1; r--) out.push([c, r]);
+      }
+      return out;
+    }
+    // standard: clockwise inward spiral from bottom-right heading west (configurator 3×3 / 5×5 / 6×6 drawings)
+    let left = b.c0, right = b.c1, bot = b.r0, top = b.r1;
+    while (left <= right && bot <= top) {
+      for (let c = right; c >= left; c--) out.push([c, bot]);
+      for (let r = bot + 1; r <= top; r++) out.push([left, r]);
+      if (left < right && bot < top) for (let c = left + 1; c <= right; c++) out.push([c, top]);
+      if (bot < top && left < right) for (let r = top - 1; r >= bot + 1; r--) out.push([right, r]);
+      left++; right--; bot++; top--;
+    }
+    return out;
+  }
+
+  function allocateData(cat, cab, sbox, cols, rows) {
+    const d = derived(cab); const ig = igTypeOf(cat, sbox);
+    const T = tileBlocks(cols, rows, cab);
+    const strip = isStrip(cab);
+    const chains = [], sboxes = [];
+    T.blocks.forEach((b, i) => {
+      const unit = Math.floor(i / sbox.ports) + 1, port = (i % sbox.ports) + 1;
+      if (!sboxes[unit - 1]) sboxes[unit - 1] = { index: unit, ports: [], px: 0 };
+      const cells = blockPath(b, strip);
+      const px = cells.length * d.px;
+      const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: `IG${i + 1}`, cells, px,
+        pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, igCell: [b.c1, b.r0] };
+      sboxes[unit - 1].ports.push(ch.id); sboxes[unit - 1].px += px; chains.push(ch);
+    });
+    const warnings = [];
+    sboxes.forEach((k) => {
+      let c0 = 1e9, c1 = 0, r0 = 1e9, r1 = 0;
+      k.ports.forEach((id) => { const b = chains[id].block; c0 = Math.min(c0, b.c0); c1 = Math.max(c1, b.c1); r0 = Math.min(r0, b.r0); r1 = Math.max(r1, b.r1); });
+      k.regionW = (c1 - c0 + 1) * cab.pxW; k.regionH = (r1 - r0 + 1) * cab.pxH; k.pct = k.px / sbox.maxPx;
+    });
+    if (cab.sboxes && !cab.sboxes.includes(sbox.id)) warnings.push(`${sbox.name} is not listed as compatible with ${cab.name} (${cab.family}). Use: ${cab.sboxes.join(", ")}.`);
+    const igCount = chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
+    const igExtra = Math.max(0, igCount - igIncluded);
+    const addOn = ig.addOnSku ? { sku: ig.addOnSku, qty: Math.ceil(igExtra / (ig.addOnQty || 1)) } : null;
+    if (igExtra && !addOn) warnings.push(`${igCount} I/G cards needed but ${sbox.name} ×${sboxes.length} supplies ${igIncluded}. Order ${igExtra} extra I/G card(s) — confirm SKU with Samsung.`);
+    return { brand: "samsung", portPx: d.blockPxW * d.blockPxH, perPort: T.maxCols * T.maxRows, blockMax: [T.maxCols, T.maxRows], chains, controllers: sboxes, warnings,
+      ig: { type: ig, count: igCount, included: igIncluded, extra: igExtra, addOn }, trunk: sbox.trunk };
+  }
+
+  /* Power runs: vertical daisy chains per column. Short columns join into U-runs; tall columns split into
+   * balanced segments with the longer segments at the TOP and the input at each run's lowest cabinet. */
+  function runOrder(cols, rows, cap) {
+    const chains = [];
+    if (cap >= rows) {
+      const k = Math.max(1, Math.floor(cap / rows));
+      for (let c0 = 1; c0 <= cols; c0 += k) {
+        const ch = [];
+        for (let c = c0; c < Math.min(c0 + k, cols + 1); c++) { const up = ((c - c0) % 2) === 0; for (let i = 0; i < rows; i++) ch.push([c, up ? i + 1 : rows - i]); }
+        chains.push(ch);
+      }
+    } else {
+      const n = Math.ceil(rows / cap), base = Math.floor(rows / n), extra = rows % n;
+      for (let c = 1; c <= cols; c++) {
+        const lens = []; for (let s = 0; s < n; s++) lens.push(base + (s >= n - extra ? 1 : 0)); // longer segments on top
+        let r = 1; lens.forEach((len) => { const ch = []; for (let i = 0; i < len; i++) ch.push([c, r + i]); r += len; chains.push(ch); });
+      }
+    }
+    return chains;
+  }
+
+  function configuratorCircuits(n, wMax) { // Samsung configurator min circuits per basis (cabinet-count formula)
+    const f = (v, a) => { const per = Math.floor(v * a * 0.8 / wMax); return { perCircuit: per, circuits: per ? Math.ceil(n / per) : null }; };
+    return { v110: f(110, 20), v208: f(208, 20), v230x13: f(230, 13), v230x16: f(230, 16) };
+  }
+
+  function allocatePower(cat, cab, cols, rows, opts) {
+    const E = samsungMeta(cat).electrical || { breakerA: 20, necFactor: 0.8, maxRunsPerCircuit: 4 };
+    const B = BASES[opts.samBasis] || BASES.nec120;
+    const d = derived(cab);
+    const volts = B.volts, breakerA = E.breakerA || 20;
+    const circuitLimit = volts * breakerA * (opts.circuitBasis === "max" ? 1 : (E.necFactor || 0.8));
+    const loadPer = d.maxW;
+    const chainLimit = cab[B.chainKey];
+    const capCircuit = Math.floor(circuitLimit / loadPer);
+    const runCap = Math.max(1, Math.min(chainLimit, capCircuit));
+    const limitedBy = chainLimit <= capCircuit ? `Samsung ${B.chainKey === "chain110" ? "110 V" : "220 V"} daisy-chain limit (${(cab.chainSrc || "manual").toUpperCase()})` : "20 A circuit capacity";
+    const raw = runOrder(cols, rows, runCap);
+    const maxRuns = E.maxRunsPerCircuit || 4;
+    const runs = [], circuits = [];
+    let cur = null;
+    raw.forEach((cells) => {
+      const load = cells.length * loadPer;
+      if (!cur || cur.runs.length >= maxRuns || cur.load + load > circuitLimit + 1e-9) { cur = { index: circuits.length + 1, runs: [], load: 0, maxW: 0, avgW: 0, cabs: 0 }; circuits.push(cur); }
+      const letter = LETTERS[cur.runs.length];
+      const run = { id: runs.length, circuit: cur.index, letter, label: `CKT ${cur.index}${letter}`, cells, maxW: load, avgW: d.avgW != null ? cells.length * d.avgW : null, load };
+      cur.runs.push(run.id); cur.load += load; cur.maxW += load; cur.avgW += run.avgW || 0; cur.cabs += cells.length; runs.push(run);
+    });
+    circuits.forEach((k) => { k.amps = k.load / volts; k.pctBreaker = k.amps / breakerA; k.receptacle = k.runs.length <= 1 ? "Single" : k.runs.length === 2 ? "Duplex" : "Quad"; });
+    return { loadPer, circuitLimit, capCircuit, runCap, chainLimit, limitedBy, runs, circuits, volts, breakerA, basis: opts.samBasis || "nec120", basisLabel: B.label,
+      configurator: configuratorCircuits(cols * rows, d.maxW) };
+  }
+
+  function bomFor(cat, cab, sbox, data, power, n) {
+    const ig = data.ig; const units = data.controllers.length; const blocks = data.chains.length;
+    const items = [
+      { item: `${cab.name} cabinet${cab.model ? " (" + cab.model + ")" : ""}`, qty: n, note: "+ spare per Samsung configurator (typically 1)" },
+      { item: `S-Box ${sbox.name}`, qty: units, note: "+1 spare (configurator lists one)" },
+      { item: `I/G card — ${ig.type.name}`, qty: ig.count, note: `${ig.type.sku}. ${ig.included} supplied with ${units}× ${sbox.name}${ig.extra ? `; ${ig.extra} extra needed` : ""}` }
+    ];
+    if (ig.addOn) items.push({ item: `Additional I/G pack ${ig.addOn.sku}`, qty: ig.addOn.qty, note: "2 I/G + 2 Module RX + Module TX + 4 OCM per pack (configurator line item)" });
+    items.push(sbox.trunk === "fiber"
+      ? { item: "Fiber trunk S-Box ONE CONNECT → I/G", qty: blocks, note: sbox.id === "SBB-CS4BPGS" ? "Optical cable + QSFP+ modules (2 per link, sold separately; up to 10 km)" : "Optical cable per port (not provided)" }
+      : { item: "Copper HDBT trunk S-Box → I/G (Cat6 STP or better)", qty: blocks, note: "15–100 m each (Samsung manual)" });
+    items.push({ item: "OCM cable I/G Forward → first cabinet", qty: blocks, note: "" });
+    items.push({ item: "OCM cable cabinet → cabinet", qty: n - blocks, note: "" });
+    items.push({ item: "OCM cable last cabinet → I/G Reverse (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung manual \"connecting cable for redundancy\"" });
+    items.push({ item: "Power extension cable cabinet → cabinet", qty: n - power.runs.length, note: "Never use POWER OUT of the last cabinet" });
+    items.push({ item: "Power feeds (one per daisy chain)", qty: power.runs.length, note: `${power.circuits.length} × 20 A circuits @ ${power.volts} V` });
+    const meta = samsungMeta(cat); if (meta.jig) items.push({ item: `Jig ${meta.jig}`, qty: 1, note: "Configurator line item (IE/IF)" });
+    return items;
+  }
+
+  function compute(cat, cfg) {
+    const cab = cat.cabinets.find((x) => x.id === cfg.cabId);
+    const sbox = cat.controllers.find((x) => x.id === cfg.ctrlId);
+    if (!cab) throw new Error("Unknown cabinet " + cfg.cabId);
+    if (!sbox) throw new Error("Unknown S-Box " + cfg.ctrlId);
+    const cols = Math.max(1, cfg.cols | 0), rows = Math.max(1, cfg.rows | 0);
+    const opts = { samBasis: BASES[cfg.samBasis] ? cfg.samBasis : "nec120", circuitBasis: cfg.circuitBasis === "max" ? "max" : "nec" };
+    const d = derived(cab); const n = cols * rows;
+    const data = allocateData(cat, cab, sbox, cols, rows);
+    const power = allocatePower(cat, cab, cols, rows, opts);
+    const wMm = cols * cab.wMm, hMm = rows * cab.hMm;
+    const units = data.controllers.length;
+    const summary = {
+      cabinets: n, cols, rows, wMm, hMm, wFt: wMm / 304.8, hFt: hMm / 304.8, diagIn: Math.sqrt(wMm * wMm + hMm * hMm) / 25.4, areaM2: n * d.area,
+      resW: cols * cab.pxW, resH: rows * cab.pxH, px: n * d.px, kg: n * cab.kg, lbs: n * cab.lbs,
+      maxW: n * d.maxW, avgW: d.avgW != null ? n * d.avgW : null, maxA: n * d.maxW / power.volts, avgA: d.avgW != null ? n * d.avgW / power.volts : null,
+      designVA: n * d.maxW, designA: n * d.maxW / power.volts, btuMax: n * d.btuMax, btuAvg: d.btuAvg != null ? n * d.btuAvg : null,
+      controllers: units, units, ctrlLabel: `${units}× Samsung ${sbox.name}`, dataRuns: data.chains.length, igs: data.ig.count,
+      circuits: power.circuits.length, powerRuns: power.runs.length
+    };
+    const warnings = [].concat(data.warnings);
+    if (d.chainSrc !== "configurator") warnings.push(`${cab.name}: daisy-chain limit (${cab.chain110} @110 V / ${cab.chain220} @220 V) is from the Samsung ${d.chainSrc === "manual" ? "user manual" : "spec"}; not yet cross-checked in the Samsung Display Configurator.`);
+    if (cab.id.startsWith("IE0") && cab.family === "IEA" && d.chainSrc === "configurator") warnings.push(`${cab.name}: Samsung configurator allows ${cab.chain110} per daisy chain at 110 V (${cab.chain220} at 220 V); the IEA manual lists 3 / 6. Planner follows the stricter configurator value.`);
+    const cells = {};
+    for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) cells[c + "," + r] = { c, r };
+    data.chains.forEach((ch) => ch.cells.forEach(([c, r], i) => Object.assign(cells[c + "," + r], { dChain: ch.id, dStep: i + 1 })));
+    data.chains.forEach((ch) => { cells[ch.igCell[0] + "," + ch.igCell[1]].ig = ch.id; });
+    power.runs.forEach((ru) => ru.cells.forEach(([c, r], i) => Object.assign(cells[c + "," + r], { pRun: ru.id, pStep: i + 1 })));
+    const res = { brand: "samsung", cab, ctrl: sbox, cfg: Object.assign({ cols, rows }, opts), derived: Object.assign({ run110: power.runCap, run110Src: d.chainSrc }, d), data, power, summary, warnings, cells };
+    res.bom = bomFor(cat, cab, sbox, data, power, n);
+    return res;
+  }
+
+  function recommend(cat, cfg) {
+    const cab = cat.cabinets.find((x) => x.id === cfg.cabId);
+    const list = cat.controllers.filter((s) => s.brand === "samsung" && (!cab || !cab.sboxes || cab.sboxes.includes(s.id)));
+    const out = list.map((ctrl) => { const r = compute(cat, Object.assign({}, cfg, { ctrlId: ctrl.id })); const n = r.data.controllers.length;
+      return { ctrl, cards: n, count: n, ports: r.data.chains.length, warn: r.data.warnings.length, def: cab && cab.defaultSbox === ctrl.id ? 0 : 1 }; });
+    out.sort((a, b) => (a.count - b.count) || (a.warn - b.warn) || (a.def - b.def) || ((a.ctrl.tier || 1) - (b.ctrl.tier || 1)));
+    return out;
+  }
+
+  const api = { compute, recommend, tileBlocks, blockPath, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSSamsung = api;
+})(typeof self !== "undefined" ? self : this);
