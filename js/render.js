@@ -98,6 +98,11 @@
       const cell = res.cells[c + "," + r]; const col = colorFor(res, mode, cell);
       const sel = opts.selected === c + "," + r;
       out.push(`<g class="cab" data-cab="${c},${r}"><rect x="${f1(X(c) + sw * 0.4)}" y="${f1(Y(r) + sw * 0.4)}" width="${f1(W - sw * 0.8)}" height="${f1(H - sw * 0.8)}" rx="${f1(base * 0.03)}" fill="${col}" fill-opacity="${opts.bare ? 0.32 : 0.26}" stroke="${sel ? "#ffd400" : grid}" stroke-width="${f1(sel ? sw * 1.6 : sw * 0.35)}"/>`);
+      if (SAM) { // Samsung data only: grey port hub at the wiring point (under the OCM line; leapfrogs go around it)
+        const hw = Math.min(W * 0.34, H * 0.62), hh = Math.min(H * 0.24, W * 0.62);
+        const hubFill = theme === "dark" ? "#8c939c" : "#c5c9ce", hubStroke = theme === "dark" ? "#d0d4d8" : "#5c636a";
+        out.push(`<rect class="port" x="${f1(cx(c) - hw / 2)}" y="${f1(cy(r) - hh / 2)}" width="${f1(hw)}" height="${f1(hh)}" rx="${f1(Math.min(hw, hh) * 0.14)}" fill="${hubFill}" stroke="${hubStroke}" stroke-width="${f1(sw * 0.4)}"/>`);
+      }
       out.push(`<text x="${f1(X(c) + W - base * 0.06)}" y="${f1(Y(r) + H - base * 0.07)}" font-size="${f1(fs * 0.78)}" fill="${fg}" fill-opacity="0.75" text-anchor="end">C${c}-R${r}</text>`);
       const step = mode === "data" ? cell.dStep : cell.pStep;
       if (step) out.push(`<text x="${f1(X(c) + base * 0.06)}" y="${f1(Y(r) + fs * 1.05)}" font-size="${f1(fs * 0.8)}" fill="${fg}" fill-opacity="0.8">#${step}</text>`);
