@@ -308,8 +308,8 @@
   function lineLegendHtml(res, mode, full) {
     const LL = window.IVSRender.lineLegend(res, mode); const sw = window.IVSRender.legendSwatchSvg;
     const col = full ? "#222" : "#e8edf2";
-    if (full) return `<div class="ll-tab"><h3>Line style legend — solid vs. dashed</h3>${LL.items.map((it) => `<div class="ll-item" style="color:#e8edf2">${sw(it.dash, "#e8edf2", 64, 10)}<span><b>${it.name}</b> — ${esc(it.desc)}</span></div>`).join("")}${LL.notes.map((n) => `<p class="tiny">${esc(n)}</p>`).join("")}<p class="tiny">START ▶ marks the outlet / port the cable comes from; ■ END is the last cabinet in the chain; arrows show cable direction.</p></div>`;
-    return `<div class="ll-row"><b>${mode === "data" ? "DATA" : "POWER"} LINES</b>${LL.items.map((it) => `<span class="ll-item">${sw(it.dash, col, 38, 8)}<span>${esc(it.short)}</span></span>`).join("")}</div><div class="ll-note">${esc(LL.notes[0])}${LL.items.length > 1 ? " Dashed ≠ different cable." : ""}</div>`;
+    if (full) return `<div class="ll-tab"><h3>Line style legend — solid vs. dashed</h3>${LL.items.map((it) => `<div class="ll-item" style="color:#e8edf2">${sw(it.dash, "#e8edf2", 64, 10, it.zag)}<span><b>${it.name}</b> — ${esc(it.desc)}</span></div>`).join("")}${LL.notes.map((n) => `<p class="tiny">${esc(n)}</p>`).join("")}<p class="tiny">START ▶ marks the outlet / port the cable comes from; ■ END is the last cabinet in the chain; arrows show cable direction.</p></div>`;
+    return `<div class="ll-row"><b>${mode === "data" ? "DATA" : "POWER"} LINES</b>${LL.items.map((it) => `<span class="ll-item">${sw(it.dash, col, 38, 8, it.zag)}<span>${esc(it.short)}</span></span>`).join("")}</div><div class="ll-note">${esc(LL.notes[0])}${LL.items.length > 1 ? " Dashed ≠ different cable." : ""}</div>`;
   }
   function renderLineLegend() {
     const el = $("lineLegend"); el.innerHTML = lineLegendHtml(App.res, App.mode, false);

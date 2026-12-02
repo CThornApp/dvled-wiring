@@ -25,7 +25,7 @@
       return { title: "LINE STYLE", dataMode: true, samsung: true,
         items: [{ key: "A", dash: "", name: "Solid", short: "Solid = OCM data chain (I/G → cabinets)", desc: "OCM cable from the I/G card DATA OUT (Forward) into the first cabinet, then cabinet DATA OUT → next DATA IN in arrow order." },
           { key: "R", dash: "2 2", name: "Dotted", short: "Dotted = OCM return to I/G (redundancy)", desc: "OCM cable from the last cabinet DATA OUT back to the I/G card DATA IN (Reverse) — Samsung redundancy connection. Always a short hop (OCM ≈ 1.5 m)." }]
-          .concat(res.data.chains.some((c) => c.leaps) ? [{ key: "L", dash: "", name: "Arc (LEAP)", short: "Curved arc \"LEAP\" = leapfrog hop (skips one cabinet)", desc: "Samsung leapfrog on 1-wide / 1-high sections: the OCM jumps over the next cabinet so the last cabinet ends beside the I/G card (OCM cables are only ≈ 1.5 m)." }] : []),
+          .concat(res.data.chains.some((c) => c.leaps) ? [{ key: "L", dash: "", zag: true, name: "Angled", short: "Angled = leapfrog hop (skips one cabinet)", desc: "Samsung leapfrog on 1-wide / 1-high sections: a simple angled line skips one cabinet so the last cabinet ends beside the I/G card (OCM cables are only ≈ 1.5 m)." }] : []),
         notes: [`Color = one I/G card block (one S-Box port). IGn badge = I/G card fed by a ${fiber ? "fiber ONE CONNECT" : "copper HDBT (Cat6 STP)"} trunk from the S-Box. Tap a badge for card details.`] };
     }
     if (mode === "data") {
@@ -42,9 +42,22 @@
         : "Every circuit has a single run here, so all lines are solid."];
     return { title: "LINE STYLE", dataMode: false, items, notes };
   }
-  function legendSwatchSvg(dash, color, w, h) {
+  function legendSwatchSvg(dash, color, w, h, zag) {
+    if (zag) {
+      const y = h * 0.78, peak = h * 0.18;
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="1,${y} ${w * 0.32},${y} ${w * 0.5},${peak} ${w * 0.68},${y} ${w - 1},${y}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="miter" stroke-linecap="round"/></svg>`;
+    }
     const da = dash ? ` stroke-dasharray="${dash.split(" ").map((v) => v * 3).join(" ")}"` : "";
     return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><line x1="1" y1="${h / 2}" x2="${w - 1}" y2="${h / 2}" stroke="${color}" stroke-width="3" stroke-linecap="round"${da}/></svg>`;
+  }
+  /* Samsung configurator leapfrog: a sharp two-segment chevron around the skipped cabinet.
+   * Horizontal: leftward peaks above, rightward peaks below. Vertical: upward peaks left, downward peaks right.
+   * Keeps outbound and return on opposite sides, inside the strip (offset 0.42 of the cross dimension). */
+  function leapVertex(x1, y1, x2, y2, W, H) {
+    const dx = x2 - x1, dy = y2 - y1, horiz = Math.abs(dx) >= Math.abs(dy);
+    const off = (horiz ? H : W) * 0.42;
+    return [horiz ? (x1 + x2) / 2 : (x1 + x2) / 2 + (dy > 0 ? off : -off),
+            horiz ? (y1 + y2) / 2 + (dx > 0 ? off : -off) : (y1 + y2) / 2];
   }
 
   /* opts: { bare:boolean, theme:"dark"|"light", selected:"c,r" } */
@@ -82,23 +95,21 @@
     chains.forEach((ch) => {
       const pts = ch.cells.map(([c, r]) => [cx(c), cy(r)]);
       const hops = SAM && res.data.chains[ch.id].hops;
-      if (hops && hops.some((h) => h.kind !== "adjacent") && pts.length > 1) { // Samsung: straight OCM hops + curved leapfrog arcs
-        const under = theme === "dark" ? "#000" : "#fff"; let side = 1; const segs = [];
+      if (hops && hops.some((h) => h.kind !== "adjacent") && pts.length > 1) { // Samsung: straight hops + angled leapfrog chevrons (configurator style)
+        const under = theme === "dark" ? "#000" : "#fff"; const segs = [];
         hops.forEach((h, i) => {
           const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
           if (h.kind === "leap") {
-            const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), off = (dy === 0 ? H : W) * 0.42 * side; side = -side;
-            const qx = (x1 + x2) / 2 - (dy / L) * off, qy = (y1 + y2) / 2 + (dx / L) * off;
-            segs.push({ d: `M${f1(x1)},${f1(y1)} Q${f1(qx)},${f1(qy)} ${f1(x2)},${f1(y2)}`, leap: true, m: [0.25 * x1 + 0.5 * qx + 0.25 * x2, 0.25 * y1 + 0.5 * qy + 0.25 * y2], a: Math.atan2(dy, dx) });
-          } else segs.push({ d: `M${f1(x1)},${f1(y1)} L${f1(x2)},${f1(y2)}`, m: [(x1 + x2) / 2, (y1 + y2) / 2], a: Math.atan2(y2 - y1, x2 - x1) });
+            const [qx, qy] = leapVertex(x1, y1, x2, y2, W, H);
+            segs.push({ d: `M${f1(x1)},${f1(y1)} L${f1(qx)},${f1(qy)} L${f1(x2)},${f1(y2)}`, leap: true, m: [(qx + x2) / 2, (qy + y2) / 2], a: Math.atan2(y2 - qy, x2 - qx) });
+          } else segs.push({ d: `M${f1(x1)},${f1(y1)} L${f1(x2)},${f1(y2)}`, leap: false, m: [(x1 + x2) / 2, (y1 + y2) / 2], a: Math.atan2(y2 - y1, x2 - x1) });
         });
-        segs.forEach((g) => out.push(`<path d="${g.d}" fill="none" stroke="${under}" stroke-width="${f1(sw * 2.1)}" stroke-linecap="round" opacity="0.55"/>`));
-        segs.forEach((g) => out.push(`<path class="${g.leap ? "leap" : "hop"}" d="${g.d}" fill="none" stroke="${ch.color}" stroke-width="${f1(g.leap ? sw * 1.15 : sw)}" stroke-linecap="round"/>`));
+        segs.forEach((g) => out.push(`<path d="${g.d}" fill="none" stroke="${under}" stroke-width="${f1(sw * 2.1)}" stroke-linecap="round" stroke-linejoin="miter" opacity="0.55"/>`));
+        segs.forEach((g) => out.push(`<path class="${g.leap ? "leap" : "hop"}" d="${g.d}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw)}" stroke-linecap="round" stroke-linejoin="miter"/>`));
         segs.forEach((g) => {
           const [mx, my] = g.m, a = g.a, L = base * 0.11;
           const P = [[mx + Math.cos(a) * L * 0.6, my + Math.sin(a) * L * 0.6], [mx + Math.cos(a + 2.5) * L, my + Math.sin(a + 2.5) * L], [mx + Math.cos(a - 2.5) * L, my + Math.sin(a - 2.5) * L]];
           out.push(`<polygon points="${P.map((p) => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="${ch.color}" stroke="${under}" stroke-width="${f1(sw * 0.3)}"/>`);
-          if (g.leap) out.push(`<text x="${f1(mx)}" y="${f1(my - fs * 0.5)}" font-size="${f1(fs * 0.72)}" font-weight="800" fill="${fg}" text-anchor="middle">LEAP</text>`);
         });
       } else if (pts.length > 1) {
         out.push(`<polyline points="${pts.map((p) => f1(p[0]) + "," + f1(p[1])).join(" ")}" fill="none" stroke="${theme === "dark" ? "#000" : "#fff"}" stroke-width="${f1(sw * 2.1)}" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"/>`);
@@ -119,11 +130,11 @@
       const pillW = fs * (ch.label.length * 0.62 + 1.2), pillH = fs * 1.45;
       const px = X(sc) + base * 0.05, py = Y(sr) + H - base * 0.07 - fs * 0.9 - pillH - base * 0.02;
       out.push(`<g class="start"><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pillW)}" height="${f1(pillH)}" rx="${f1(pillH / 2)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.45)}"/><text x="${f1(px + pillW / 2)}" y="${f1(py + pillH * 0.72)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(ch.label)}</text></g>`);
-      if (SAM && res.data.chains[ch.id].ret) { // OCM redundancy return: last cabinet → I/G (always a short hop: adjacent, diagonal or one leap)
+      if (SAM && res.data.chains[ch.id].ret) { // OCM redundancy return: last cabinet → I/G (short hop: adjacent, diagonal or one leap)
         const ig = res.data.chains[ch.id].igCell; const ex = cx(ec), ey = cy(er), gx = cx(ig[0]) + W * 0.2, gy = cy(ig[1]) + H * 0.2;
         const leapRet = (res.data.chains[ch.id].retHop || {}).kind === "leap";
-        const qx = (ex + gx) / 2 + (leapRet ? (ec === ig[0] ? W * 0.42 : 0) : W * 0.12), qy = (ey + gy) / 2 + (leapRet ? (er === ig[1] ? H * 0.42 : 0) : H * 0.12);
-        out.push(`<path class="ocmret" d="M${f1(ex)},${f1(ey)} Q${f1(qx)},${f1(qy)} ${f1(gx)},${f1(gy)}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 0.9)} ${f1(sw * 0.9)}" stroke-linecap="round"/>`);
+        const d = leapRet ? (([qx, qy]) => `M${f1(ex)},${f1(ey)} L${f1(qx)},${f1(qy)} L${f1(gx)},${f1(gy)}`)(leapVertex(ex, ey, gx, gy, W, H)) : `M${f1(ex)},${f1(ey)} L${f1(gx)},${f1(gy)}`;
+        out.push(`<path class="ocmret" d="${d}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 0.9)} ${f1(sw * 0.9)}" stroke-linecap="round" stroke-linejoin="miter"/>`);
       }
       const sbW = fs * 4.6, sbH = fs * 1.35, sbx = X(sc) + W / 2 - sbW / 2, sby = Y(sr) + H * 0.12 + fs * 0.6;
       if (!single) out.push(`<g class="startbadge"><rect x="${f1(sbx)}" y="${f1(sby)}" width="${f1(sbW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="#00c853" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(sbx + sbW / 2)}" y="${f1(sby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">${SAM ? "▶ OCM IN" : "▶ START"}</text></g>`);
@@ -151,7 +162,11 @@
       LL.items.forEach((it, i) => {
         const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;
         const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";
-        out.push(`<line x1="${f1(mL)}" y1="${f1(yy - fs * 0.3)}" x2="${f1(ex)}" y2="${f1(yy - fs * 0.3)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/><text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
+        const midy = yy - fs * 0.3;
+        const swatch = it.zag
+          ? `<polyline points="${f1(mL)},${f1(midy)} ${f1(mL + (ex - mL) * 0.32)},${f1(midy)} ${f1(mL + (ex - mL) * 0.5)},${f1(midy - fs * 0.55)} ${f1(mL + (ex - mL) * 0.68)},${f1(midy)} ${f1(ex)},${f1(midy)}" fill="none" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linejoin="miter" stroke-linecap="round"/>`
+          : `<line x1="${f1(mL)}" y1="${f1(midy)}" x2="${f1(ex)}" y2="${f1(midy)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/>`;
+        out.push(`${swatch}<text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
       });
       out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." : LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
     }

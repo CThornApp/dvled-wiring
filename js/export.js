@@ -132,7 +132,10 @@
     y += 40 + Math.ceil(sum.length / 2) * 38 + 10;
     g.fillStyle = "#111"; g.font = "bold 32px Helvetica, Arial, sans-serif"; g.fillText("LINE STYLE LEGEND - SOLID vs. DASHED", pad, y); y += 14;
     g.font = "24px Helvetica, Arial, sans-serif";
-    LL.items.forEach((it) => { y += 36; g.save(); g.strokeStyle = "#111"; g.lineWidth = 6; g.lineCap = "round"; g.setLineDash(dashArr(it.dash, 6)); g.beginPath(); g.moveTo(pad, y - 8); g.lineTo(pad + 150, y - 8); g.stroke(); g.restore(); g.fillStyle = "#111"; g.fillText(`${it.name}: ${it.desc}`, pad + 175, y); });
+    LL.items.forEach((it) => { y += 36; g.save(); g.strokeStyle = "#111"; g.lineWidth = 6; g.lineCap = "round"; g.lineJoin = "miter";
+      if (it.zag) { g.beginPath(); g.moveTo(pad, y - 8); g.lineTo(pad + 48, y - 8); g.lineTo(pad + 75, y - 28); g.lineTo(pad + 102, y - 8); g.lineTo(pad + 150, y - 8); g.stroke(); }
+      else { g.setLineDash(dashArr(it.dash, 6)); g.beginPath(); g.moveTo(pad, y - 8); g.lineTo(pad + 150, y - 8); g.stroke(); }
+      g.restore(); g.fillStyle = "#111"; g.fillText(`${it.name}: ${it.desc}`, pad + 175, y); });
     g.fillStyle = "#555"; g.font = "22px Helvetica, Arial, sans-serif";
     LL.notes.forEach((n) => { y += 36; g.fillText(n, pad, y); });
     y += 40;
@@ -235,7 +238,9 @@
       }
       { const LL = legendLines(app, mode);
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(0); doc.text("Line style legend - solid vs. dashed", M, y); y += 4; doc.setFontSize(8.5);
-        LL.items.forEach((it) => { y += 15; doc.setDrawColor(20); doc.setLineWidth(2); doc.setLineDashPattern(dashArr(it.dash, 2.2), 0); doc.line(M + 2, y - 3, M + 52, y - 3); doc.setLineDashPattern([], 0); doc.setFont("helvetica", "bold"); doc.text(it.name + ":", M + 62, y); doc.setFont("helvetica", "normal"); doc.text(it.desc.replace(/[^\x20-\x7E]/g, "-"), M + 62 + doc.getTextWidth(it.name + ": ") + 2, y); });
+        LL.items.forEach((it) => { y += 15; doc.setDrawColor(20); doc.setLineWidth(2); doc.setLineDashPattern([], 0);
+          if (it.zag) { doc.lines([[16, 0], [9, -6], [9, 6], [16, 0]], M + 2, y - 3); }
+          else { doc.setLineDashPattern(dashArr(it.dash, 2.2), 0); doc.line(M + 2, y - 3, M + 52, y - 3); doc.setLineDashPattern([], 0); } doc.setFont("helvetica", "bold"); doc.text(it.name + ":", M + 62, y); doc.setFont("helvetica", "normal"); doc.text(it.desc.replace(/[^\x20-\x7E]/g, "-"), M + 62 + doc.getTextWidth(it.name + ": ") + 2, y); });
         doc.setTextColor(90); LL.notes.forEach((n) => { y += 12; doc.text(n.replace(/[^\x20-\x7E]/g, "-"), M, y); }); doc.setTextColor(0); y += 20; }
       table(mode, y, legendRows(app, mode), mode === "data" ? [80, 80, 50, 60, 160, 90, 60] : [80, 70, 80, 60, 160, 70, 110]);
     }
