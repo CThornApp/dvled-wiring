@@ -35,7 +35,7 @@
     if (App.mode === "data") {
       const sb = D.controllers.map((k) => `<tr><td>S-Box ${k.index}</td><td>Samsung ${esc(r.ctrl.name)}</td><td>${k.ports.length} / ${r.ctrl.ports}</td><td>${fmt(k.px)}</td><td>${k.regionW}×${k.regionH}</td></tr>`).join("");
       const rows = D.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
-        return `<tr data-igrow="${ch.id}" style="cursor:pointer"><td><span class="sw" style="background:${P[ch.id % P.length]}"></span><b>${ch.igLabel}</b></td><td>${ch.label}</td><td>${ch.block.w}×${ch.block.h}</td><td>${ch.cells.length}</td><td>${cr(s)} → ${cr(e)}${ch.ret ? " → IG" : ""}</td><td>${fmt(ch.px)}</td><td>${fmt(ch.pct * 100, 0)}%</td></tr>`; }).join("");
+        return `<tr data-igrow="${ch.id}" style="cursor:pointer"><td><span class="sw" style="background:${P[ch.id % P.length]}"></span><b>${ch.igLabel}</b></td><td>${ch.label}</td><td>${ch.block.w}×${ch.block.h}</td><td>${ch.cells.length}</td><td>${cr(s)} → ${cr(e)}${ch.ret ? " → IG" : ""}${ch.leaps ? ` · leapfrog ×${ch.leaps}` : ""}</td><td>${fmt(ch.px)}</td><td>${fmt(ch.pct * 100, 0)}%</td></tr>`; }).join("");
       return `<h3>Signal chain</h3><div class="igchain"><span>S-Box</span>→<span class="${r.ctrl.trunk === "fiber" ? "fi" : "cu"}">${r.ctrl.trunk === "fiber" ? "fiber trunk" : "HDBT Cat6"}</span>→<span class="ig">I/G card</span>→<span>OCM → cabinets</span>→<span>OCM return → I/G</span></div>
         <h3>S-Boxes</h3><table><tr><th>Unit</th><th>Model</th><th>Ports used</th><th>Pixels</th><th>Region px</th></tr>${sb}</table>
         <h3>I/G cards &amp; OCM chains (tap a row for card details)</h3><table><tr><th>I/G</th><th>S-Box port</th><th>Block</th><th>Cabinets</th><th>I/G → chain → return</th><th>Pixels</th><th>% of FHD</th></tr>${rows}</table>`;
@@ -66,6 +66,7 @@
       <table><tr><th>Switch</th><th>Function</th><th>ON</th><th>OFF</th><th>Set</th></tr>${D.switches.map((s) => `<tr><td>${esc(s.n)}</td><td>${esc(s.label)}</td><td>${esc(s.on || "")}</td><td>${esc(s.off || "")}</td><td><b>${esc((s.default || "").toUpperCase())}</b></td></tr>`).join("")}</table>${D.source ? `<p class="tiny">${esc(D.source)}</p>` : ""}`;
   }
 
+  const RETTXT = { adjacent: "adjacent cabinet", diagonal: "diagonal neighbour", leap: "one-cabinet leap" };
   function igCardHtml(App, id) {
     const r = App.res, ch = r.data.chains[id], sb = r.ctrl, ig = r.data.ig.type, cat = App.cat;
     const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
@@ -78,7 +79,8 @@
         <tr><td>Mounted at</td><td>${cr(ch.igCell)} (block entry, bottom-right of block)</td><td>${tag("configurator")}</td></tr>
         <tr><td>Block</td><td>C${ch.block.c0}–C${ch.block.c1} × R${ch.block.r0}–R${ch.block.r1} · ${ch.block.w}×${ch.block.h} = ${ch.cells.length} cabinets · ${fmt(ch.px)} px (${fmt(ch.pct * 100, 0)}% of ${r.data.blockMax[0]}×${r.data.blockMax[1]} max)</td><td>${tag("manual")}</td></tr>
         <tr><td>OCM Forward</td><td>I/G DATA OUT (Forward) → ${cr(s)} DATA IN</td><td></td></tr>
-        <tr><td>OCM Reverse</td><td>${ch.ret ? `${cr(e)} DATA OUT → I/G DATA IN (Reverse) — redundancy return` : "Single cabinet — no return cable"}</td><td></td></tr>
+        <tr><td>OCM Reverse</td><td>${ch.ret ? `${cr(e)} DATA OUT → I/G DATA IN (Reverse) — redundancy return (${ch.retHop ? RETTXT[ch.retHop.kind] || ch.retHop.kind : ""})` : "Single cabinet — no return cable"}</td><td>${tag("configurator")}</td></tr>
+        <tr><td>OCM routing</td><td>${ch.leaps ? `LEAPFROG (1-wide section): ${ch.leaps} hop${ch.leaps > 1 ? "s" : ""} skip one cabinet so the chain ends beside the I/G — OCM ≈ 1.5 m` : "Adjacent cabinets only; chain ends on the row above / beside the I/G"} · order ${ch.cells.map(cr).join(" → ")}</td><td>${tag("configurator")}</td></tr>
         <tr><td>Card ports</td><td>${(ig.ports || []).map(esc).join(" · ")}</td><td>${tag("manual")}</td></tr>
       </table>
       <div class="igchain"><span>S-Box ${ch.ctrl} P${ch.port}</span>→<span class="${sb.trunk === "fiber" ? "fi" : "cu"}">${sb.trunk === "fiber" ? "fiber" : "HDBT"}</span>→<span class="ig">${ch.igLabel}</span>→<span>${cr(s)}</span>→…→<span>${cr(e)}</span>${ch.ret ? "→<span class=\"ig\">" + ch.igLabel + " Reverse</span>" : ""}</div>

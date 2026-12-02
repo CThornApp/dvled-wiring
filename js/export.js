@@ -88,7 +88,7 @@
     const r = app.res;
     if (mode === "data" && r.brand === "samsung") return { head: ["I/G", "S-Box port", "Block", "Cabinets", "I/G -> OCM chain -> return", "Pixels", "% FHD"],
       rows: r.data.chains.map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
-        return { color: P()[ch.id % P().length], cells: [ch.igLabel, ch.label, `${ch.block.w}x${ch.block.h}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}${ch.ret ? " -> IG" : ""}`, fmt(ch.px), fmt(ch.pct * 100) + "%"] }; }) };
+        return { color: P()[ch.id % P().length], cells: [ch.igLabel, ch.label, `${ch.block.w}x${ch.block.h}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}${ch.ret ? " -> IG" : ""}${ch.leaps ? ` (leapfrog x${ch.leaps})` : ""}`, fmt(ch.px), fmt(ch.pct * 100) + "%"] }; }) };
     if (mode === "data") return { head: ["Chain", "Controller", "Port", "Cabinets", "Start -> End", "Pixels", "% port"],
       rows: (r.data.chains || []).map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return { color: P()[ch.id % P().length], cells: [ch.label, `CTRL ${ch.ctrl}`, `P${ch.port}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ch.px), fmt(ch.pct * 100, 1) + "%"] }; }) };

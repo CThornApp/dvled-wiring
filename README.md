@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen + Samsung)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.0
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.1
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 
@@ -38,3 +38,9 @@ Values tagged DERIVED (the 110 V run caps for NX1.8, NX2.5 and CL V3) are conser
 ## Samsung (v1.3.0)
 Catalog schema v2 adds `brand`, `manufacturers.samsung` (electrical basis, I/G card types with `sku`, `igNotes`, `dipSwitches`) and Samsung cabinets / S-Boxes. Edit an I/G SKU or DIP switch table in `manufacturers.samsung.igTypes` (and the S-Box `igCardSku`/`igNotes`) without a rebuild. A `dipSwitches` object of the form `{"switches":[{"n":1,"label":"…","on":"…","off":"…","default":"off"}]}` renders a switch diagram + table in the I/G modal; `null` shows "No DIP switches".
 Samsung chain rule caveat: the IEA manual lists 3/6 cabinets per daisy chain, the configurator 2/4 — the planner uses the configurator value and shows a warning. App circuit counts can exceed the configurator minimum because of the 4-runs-per-circuit cap; both are shown.
+
+### OCM routing (v1.3.1)
+OCM cables are ≈ 1.5 m, so `js/samsung.js` routes each I/G block exactly like the Samsung Display Configurator data-flow pages (rules and transcriptions: `samsung-wiring-research/routing-study/LEAPFROG-RULES.md`):
+- 1-wide or 1-high sections use **leapfrog**: number the cabinets 1…n from the I/G; odd n → 1,3,5…n then …4,2; even n → 1,2,4…n then …5,3. Each hop is adjacent or skips one cabinet, and the last cabinet sits beside (or one cabinet from) the I/G.
+- W×H blocks: I/G bottom-right → bottom row right→left → up column 1 → column serpentine downward over the rest; with an even number of remaining columns the last two run as a row serpentine from the top, so the chain ends on row 2 above or diagonal to the I/G.
+- Diagram: leapfrog hops are curved arcs labelled LEAP; the dotted line is the short OCM return to the I/G.

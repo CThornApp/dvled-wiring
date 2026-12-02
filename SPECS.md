@@ -1,4 +1,4 @@
-# Verified spec sheet — connectION v1.3.0 (catalog 2026.12.02-3)
+# Verified spec sheet — connectION v1.3.1 (catalog 2026.12.02-3)
 
 Verified 2026-12-02 against official Absen and NovaStar PDFs. Every link below returned HTTP 200 that day.
 Provenance tags: **DATASHEET** / **MANUAL** = official document · **CALC** = arithmetic on official values · **ESTIMATED** = conservative estimate where the manufacturer publishes nothing (confirm with Absen) · **NEC** = code calculation.
@@ -96,3 +96,6 @@ Samsung cabinets, S-Boxes and I/G cards live in `data/catalog.json` with per-fie
 | SBB-SNOWAAE (8K) | Fiber | 8 | AAE optical I/G | supplied (2); add-on CY-IGAOFS (2 I/G per pack) | 2 | none shown in manual |
 
 Daisy chain (110 V / 220 V): IEA, IEA-E, IF025R 2/4 (configurator; IEA manual 3/6); IEA-F 10/20; IW008C 4/8; IER/IF015R per manual. Circuits: floor(V × A × 0.8 / max W) cabinets per circuit (matches every configurator PDF).
+
+### OCM data routing (v1.3.1, CONFIGURATOR)
+Transcribed from configurator data-flow pages (IF025R 6×6, 5×1, 1×5, IE015A 5×4 plus quote configs). Leapfrog order for 1-wide/1-high sections: n=2 1,2 · 3 1,3,2 · 4 1,2,4,3 · 5 1,3,5,4,2 (position 1 = I/G cabinet). Larger blocks: bottom row → column 1 → column serpentine (last two columns as a row serpentine when an even number of columns remain). Every hop adjacent or one-cabinet leap; return to I/G adjacent, diagonal or one leap.

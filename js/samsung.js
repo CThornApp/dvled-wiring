@@ -40,27 +40,47 @@
     return { blocks, maxCols: bw, maxRows: bh };
   }
 
-  /* Path inside a block. Starts at the I/G cabinet (bottom-right) and returns next to it. */
-  function blockPath(b, strip) {
-    const out = [];
-    if (strip) { // -F: bottom row right→left, then column serpentine over the rows above (configurator 14×4 drawing)
-      for (let c = b.c1; c >= b.c0; c--) out.push([c, b.r0]);
-      if (b.h > 1) for (let c = b.c0, k = 0; c <= b.c1; c++, k++) {
-        if (k % 2 === 0) for (let r = b.r0 + 1; r <= b.r1; r++) out.push([c, r]);
-        else for (let r = b.r1; r >= b.r0 + 1; r--) out.push([c, r]);
-      }
-      return out;
+  /* Path inside one I/G block — Samsung Display Configurator data-flow rules (see LEAPFROG-RULES.md).
+   * OCM cables are ~1.5 m, so every hop (and the return to the I/G) stays short:
+   *  - 1×N / N×1 strips: LEAPFROG. Number cabinets 1..n from the I/G (bottom of a column strip, right end of a row strip).
+   *      odd n : 1,3,5,…,n, then n-1,…,4,2   (ends next to the I/G)          e.g. 5 → 1,3,5,4,2 ; 3 → 1,3,2
+   *      even n: 1,2,4,…,n, then n-1,…,5,3   (ends one cabinet from the I/G)  e.g. 4 → 1,2,4,3 ; 2 → 1,2
+   *  - W×H (W,H ≥ 2): I/G bottom-right → bottom row right→left → up column 1 → the rest (cols 2..W, rows 2..H)
+   *      as a column serpentine starting downward. If that leaves an even number of columns, the last two
+   *      columns are run as a row serpentine from the top down instead, so the chain always ends on row 2
+   *      beside (above or diagonal to) the I/G.  */
+  function leapOrder(n) {
+    if (n <= 2) return Array.from({ length: n }, (_, i) => i + 1);
+    const o = [];
+    if (n % 2) { for (let p = 1; p <= n; p += 2) o.push(p); for (let p = n - 1; p >= 2; p -= 2) o.push(p); }
+    else { o.push(1); for (let p = 2; p <= n; p += 2) o.push(p); for (let p = n - 1; p >= 3; p -= 2) o.push(p); }
+    return o;
+  }
+  function blockPath(b) {
+    const W = b.c1 - b.c0 + 1, H = b.r1 - b.r0 + 1, out = [];
+    if (H === 1) return leapOrder(W).map((p) => [b.c1 - p + 1, b.r0]);
+    if (W === 1) return leapOrder(H).map((p) => [b.c0, b.r0 + p - 1]);
+    for (let c = b.c1; c >= b.c0; c--) out.push([c, b.r0]);
+    for (let r = b.r0 + 1; r <= b.r1; r++) out.push([b.c0, r]);
+    const k = W - 1, serp = k % 2 ? k : k - 2; // columns run as a column serpentine
+    for (let i = 0; i < serp; i++) {
+      const c = b.c0 + 1 + i;
+      if (i % 2 === 0) for (let r = b.r1; r >= b.r0 + 1; r--) out.push([c, r]);
+      else for (let r = b.r0 + 1; r <= b.r1; r++) out.push([c, r]);
     }
-    // standard: clockwise inward spiral from bottom-right heading west (configurator 3×3 / 5×5 / 6×6 drawings)
-    let left = b.c0, right = b.c1, bot = b.r0, top = b.r1;
-    while (left <= right && bot <= top) {
-      for (let c = right; c >= left; c--) out.push([c, bot]);
-      for (let r = bot + 1; r <= top; r++) out.push([left, r]);
-      if (left < right && bot < top) for (let c = left + 1; c <= right; c++) out.push([c, top]);
-      if (bot < top && left < right) for (let r = top - 1; r >= bot + 1; r--) out.push([right, r]);
-      left++; right--; bot++; top--;
+    if (!(k % 2)) for (let r = b.r1, j = 0; r >= b.r0 + 1; r--, j++) { // last two columns: row serpentine downward
+      if (j % 2 === 0) out.push([b.c1 - 1, r], [b.c1, r]); else out.push([b.c1, r], [b.c1 - 1, r]);
     }
     return out;
+  }
+  /* OCM hop class: adjacent (shares an edge), diagonal (return only, as drawn by the configurator),
+   * leap (skips exactly one cabinet in a straight line). Anything else is out of OCM reach. */
+  function hopKind(a, b) {
+    const dc = Math.abs(a[0] - b[0]), dr = Math.abs(a[1] - b[1]);
+    if (dc + dr === 1) return "adjacent";
+    if (dc === 1 && dr === 1) return "diagonal";
+    if ((dc === 2 && dr === 0) || (dc === 0 && dr === 2)) return "leap";
+    return "far";
   }
 
   function allocateData(cat, cab, sbox, cols, rows) {
@@ -71,10 +91,12 @@
     T.blocks.forEach((b, i) => {
       const unit = Math.floor(i / sbox.ports) + 1, port = (i % sbox.ports) + 1;
       if (!sboxes[unit - 1]) sboxes[unit - 1] = { index: unit, ports: [], px: 0 };
-      const cells = blockPath(b, strip);
+      const cells = blockPath(b);
+      const hops = cells.slice(1).map((c, j) => ({ from: cells[j], to: c, kind: hopKind(cells[j], c) }));
+      const retHop = cells.length > 1 ? { from: cells[cells.length - 1], to: cells[0], kind: hopKind(cells[cells.length - 1], cells[0]) } : null;
       const px = cells.length * d.px;
       const ch = { id: i, ctrl: unit, port, ig: i + 1, label: `S${unit}-P${port}`, igLabel: `IG${i + 1}`, cells, px,
-        pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, igCell: [b.c1, b.r0] };
+        pct: px / (d.blockPxW * d.blockPxH), block: b, ret: cells.length > 1, retHop, hops, leaps: hops.filter((h) => h.kind === "leap").length, igCell: [b.c1, b.r0] };
       sboxes[unit - 1].ports.push(ch.id); sboxes[unit - 1].px += px; chains.push(ch);
     });
     const warnings = [];
@@ -207,6 +229,6 @@
     return out;
   }
 
-  const api = { compute, recommend, tileBlocks, blockPath, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
+  const api = { compute, recommend, tileBlocks, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSSamsung = api;
 })(typeof self !== "undefined" ? self : this);
