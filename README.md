@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen + Samsung)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.7
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.8
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 
@@ -9,7 +9,7 @@ Add `#nosplash` to the link to skip the start screen (for testing). The splash s
 There's no build step: GitHub Pages serves this folder as is.
 
 ## Files
-- `index.html`, `css/app.css`: the UI. On phones, the controls slide in as a drawer. In landscape on a phone, the diagram fills the screen.
+- `index.html`, `css/app.css`: the UI. On phones, the controls slide in as a drawer, the diagram is height-capped so the Summary / Legend / Manuals tabs stay on screen, and a single-finger swipe at 1× zoom scrolls the page (pinch-zoom still works). In landscape on a phone, the diagram fills the screen.
 - `js/calc.js`: the Absen/NovaStar calculation engine (port and controller allocation, power runs and circuit grouping). Unchanged in v1.3.0.
 - `js/samsung.js`: the isolated Samsung engine (S-Box → copper/fiber trunk → I/G card → OCM chain → OCM return; Samsung daisy-chain and 20 A circuit rules from the Samsung Display Configurator and manuals). No Absen PF factor and no NovaStar rules.
 - `js/engine.js`: brand dispatcher. Gives each engine a brand-only view of the catalog and refuses cross-brand controller/cabinet pairs.

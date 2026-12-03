@@ -220,12 +220,23 @@
     App.vb = { w: w * s, h: h * s, x: C.w / 2 - (w * s) / 2, y: C.h / 2 - (h * s) / 2 };
     applyVb();
   }
+  function currentScale() {
+    if (!App.vb || !App.content) return 1;
+    const { w, h } = hostSize(); const C = App.content;
+    const fitW = w * Math.max((C.w * 1.04) / w, (C.h * 1.04) / h);
+    return fitW / App.vb.w;
+  }
+  function syncTouchAction() {
+    const wrap = $("canvasWrap"); if (!wrap) return;
+    wrap.classList.toggle("is-zoomed", currentScale() > 1.02);
+  }
   function applyVb() {
     const svg = $("svgHost").querySelector("svg"); if (!svg) return;
     const { w, h } = hostSize(); // keep viewBox aspect == host aspect
     const v = App.vb; const cx = v.x + v.w / 2, cy = v.y + v.h / 2;
     const s = Math.max(v.w / w, v.h / h); v.w = w * s; v.h = h * s; v.x = cx - v.w / 2; v.y = cy - v.h / 2;
     svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+    syncTouchAction();
   }
   function zoomAt(f, px, py) { // f>1 zoom in; px,py host pixel coords
     const { w, h } = hostSize(); const v = App.vb;
@@ -240,16 +251,23 @@
     const wrap = $("canvasWrap");
     const pts = new Map(); let last = null, moved = 0, downT = 0;
     const local = (e) => { const r = wrap.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const pageScrollableTouch = (e) => e.pointerType === "touch" && pts.size < 2 && currentScale() <= 1.02;
     wrap.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button,.inspector")) return;
-      wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId, local(e)); moved = 0; downT = Date.now(); last = snapshot();
+      pts.set(e.pointerId, local(e)); moved = 0; downT = Date.now(); last = snapshot();
+      if (pts.size >= 2) wrap.classList.add("is-zoomed");
+      // At 1×, do not capture a single finger — iOS needs that to scroll the page (tabs live below the diagram).
+      if (!pageScrollableTouch(e)) {
+        try { wrap.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+      }
     });
     function snapshot() { const a = [...pts.values()]; if (a.length >= 2) return { mid: { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; if (a.length === 1) return { mid: a[0], d: 0 }; return null; }
     wrap.addEventListener("pointermove", (e) => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, local(e)); const now = snapshot(); if (!now || !last) { last = now; return; }
-      const { w, h } = hostSize(); const v = App.vb;
       const dx = now.mid.x - last.mid.x, dy = now.mid.y - last.mid.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (pageScrollableTouch(e)) { last = now; return; }
+      const { w, h } = hostSize(); const v = App.vb;
       v.x -= dx * v.w / w; v.y -= dy * v.h / h;
       if (now.d && last.d) zoomAt(now.d / last.d, now.mid.x, now.mid.y); else applyVb();
       last = now;
@@ -326,7 +344,6 @@
   }
   function renderLineLegend() {
     const el = $("lineLegend"); el.innerHTML = lineLegendHtml(App.res, App.mode, false);
-    requestAnimationFrame(() => { document.getElementById("canvasWrap").style.setProperty("--ll-h", (el.offsetHeight + 8) + "px"); });
   }
 
   function renderLegend() {
