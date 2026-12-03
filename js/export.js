@@ -62,9 +62,9 @@
       ["S-Box", `${S.ctrlLabel} - ${r.ctrl.trunk === "fiber" ? "fiber ONE CONNECT" : "copper HDBT Cat6 STP"} trunk`],
       ["I/G cards", `${D.ig.count} x ${D.ig.type.name} (${/\s/.test(D.ig.type.sku) ? "supplied with S-Box" : D.ig.type.sku})${D.ig.addOn ? `; ${D.ig.addOn.qty} x ${D.ig.addOn.sku}` : ""}`],
       ["I/G blocks", `${S.dataRuns} (max ${D.blockMax[0]} x ${D.blockMax[1]} cabinets / ${fmt(D.portPx)} px per I/G)`],
-      [`20 A circuits @${P.volts}V`, `${S.circuits} (${S.powerRuns} daisy chains, max ${P.runCap} cabinets/chain)`],
-      ["Circuit limit", `${fmt(P.circuitLimit)} W per 20 A circuit (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`],
-      ["Configurator min circuits", `110V ${C.v110.circuits} / 208V ${C.v208.circuits} / 230V-13A ${C.v230x13.circuits} / 230V-16A ${C.v230x16.circuits}`]
+      [`${P.breakerA} A circuits @${P.volts}V`, `${S.circuits} (${S.powerRuns} daisy chains, max ${P.runCap} cabinets/chain)`],
+      ["Circuit limit", `${fmt(P.circuitLimit)} W per ${P.breakerA} A circuit @${P.volts}V (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`],
+      ["Configurator min circuits (ref.)", `110V ${C.v110.circuits} / 208V ${C.v208.circuits} / 230V-13A ${C.v230x13.circuits} / 230V-16A ${C.v230x16.circuits}`]
     ].map(([k, v]) => [k, pdfSafe(v)]);
   }
   function summaryLines(app) {
@@ -75,13 +75,13 @@
       ["Wall size", `${fmt(S.wFt, 2)} x ${fmt(S.hFt, 2)} ft (${fmt(S.wMm, 0)} x ${fmt(S.hMm, 0)} mm)`],
       ["Diagonal", `${fmt(S.diagIn, 1)} in`], ["Resolution", `${S.resW} x ${S.resH} (${fmt(S.px)} px)`],
       ["Weight", `${fmt(S.lbs)} lb / ${fmt(S.kg, 1)} kg (cabinets only)`],
-      ["Power max / typ", `${fmt(S.maxW)} W / ${fmt(S.avgW)} W`], ["Amps @120V max / typ", `${fmt(S.maxA, 1)} A / ${fmt(S.avgA, 1)} A`],
+      ["Power max / typ", `${fmt(S.maxW)} W / ${fmt(S.avgW)} W`], [`Amps @${r.power.volts}V max / typ`, `${fmt(S.maxA, 1)} A / ${fmt(S.avgA, 1)} A`],
       ["Design load", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA (Absen /0.9 PF x 1.15)" : "W"} = ${fmt(S.designA, 1)} A`],
       ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`],
       ["Controllers", S.controllers ? `${S.ctrlLabel.replace(/×/g, "x")} (${r.cfg.bitDepth}-bit)` : "-"],
       ["Data home runs", `${S.dataRuns} (max ${r.data.perPort} cabinets / ${fmt(r.data.portPx)} px per port)`],
-      ["20 A circuits @120V", `${S.circuits} (${S.powerRuns} power home runs, max ${r.power.runCap} cabinets/run - ${r.power.limitedBy})`],
-      ["Circuit limit", `${fmt(r.power.circuitLimit)} W per 20 A circuit (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`]
+      [`${r.power.breakerA} A circuits @${r.power.volts}V`, `${S.circuits} (${S.powerRuns} power home runs, max ${r.power.runCap} cabinets/run - ${r.power.limitedBy})`],
+      ["Circuit limit", `${fmt(r.power.circuitLimit)} W per ${r.power.breakerA} A circuit @${r.power.volts}V (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80% continuous"})`]
     ];
   }
   function legendRows(app, mode) {
@@ -92,14 +92,14 @@
     if (mode === "data") return { head: ["Chain", "Controller", "Port", "Cabinets", "Start -> End", "Pixels", "% port"],
       rows: (r.data.chains || []).map((ch) => { const s = ch.cells[0], e = ch.cells[ch.cells.length - 1];
         return { color: P()[ch.id % P().length], cells: [ch.label, `CTRL ${ch.ctrl}`, `P${ch.port}`, ch.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ch.px), fmt(ch.pct * 100, 1) + "%"] }; }) };
-    return { head: ["Run", "Circuit", "Receptacle", "Cabinets", "Start -> End", "Max W", "Circuit A / %20A"],
+    return { head: ["Run", "Circuit", "Receptacle", "Cabinets", "Start -> End", "Max W", `Circuit A / % of ${r.power.breakerA} A @${r.power.volts}V`],
       rows: r.power.runs.map((ru) => { const k = r.power.circuits[ru.circuit - 1]; const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
         return { color: P()[(ru.circuit - 1) % P().length], cells: [ru.label, `CKT ${ru.circuit}`, k.receptacle, ru.cells.length, `C${s[0]}-R${s[1]} -> C${e[0]}-R${e[1]}`, fmt(ru.maxW), `${fmt(k.amps, 1)} A / ${fmt(k.pctBreaker * 100)}%`] }; }) };
   }
   function headerInfo(app, mode) {
     const s = app.state, r = app.res;
     return {
-      title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : `POWER (${(r.power && r.power.volts) || 120} VAC 20 A)`}`,
+      title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : `POWER (${(r.power && r.power.volts) || 120} VAC ${(r.power && r.power.breakerA) || 20} A)`}`,
       l2: `Ion Visual Solutions    Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "-"}    Date: ${new Date().toLocaleDateString("en-US")}`,
       l3: r.brand === "samsung"
         ? `Samsung ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  ${r.summary.ctrlLabel} (${r.ctrl.trunk})  |  ${r.data.ig.count} I/G cards  |  FRONT VIEW - looking at display face`
@@ -190,8 +190,8 @@
     const d = r.derived;
     const lines = r.brand === "samsung" ? [
       `Cabinet: Samsung ${r.cab.name} ${r.cab.model || ""} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wMax} W max per cabinet.`,
-      `Daisy chain: ${r.cab.chain110} cabinets @110 V / ${r.cab.chain220} @220 V - ${(r.cab.chainSrc || "manual").toUpperCase()}. Planner run cap ${r.power.runCap} (${r.power.limitedBy}).`,
-      `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer)} W each (${r.power.basisLabel}) - NEC CALCULATION. No power-factor adder.`,
+      `Daisy chain: ${r.cab.chain110} cabinets @110 V / ${r.cab.chain220} @220 V - ${(r.cab.chainSrc || "manual").toUpperCase()}. Planner run cap ${r.power.runCap} at ${r.power.volts} V (${r.power.limitedBy}).`,
+      `Circuit capacity: ${r.power.capCircuit} cabinets per ${r.power.breakerA} A circuit at ${fmt(r.power.loadPer)} W each (${r.power.basisLabel}) - NEC CALCULATION. No power-factor adder.`,
       `Data: S-Box ${r.ctrl.name} ${r.ctrl.ports} ports -> ${r.ctrl.trunk === "fiber" ? "fiber" : "HDBT copper"} trunk -> I/G card (${r.data.ig.type.sku}) -> OCM chain -> OCM return to I/G. 1 I/G <= ${fmt(r.data.portPx)} px = ${r.data.blockMax[0]}x${r.data.blockMax[1]} cabinets.`,
       `I/G card: ${r.data.ig.type.igNotes}`,
       ...doc.splitTextToSize("Power rule: " + pdfSafe(r.cab.runNote), PW - 2 * M),
@@ -199,8 +199,8 @@
       ...r.warnings.map((w) => "NOTE: " + w)
     ].flatMap((l) => doc.splitTextToSize(pdfSafe(l), PW - 2 * M)).map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "")) : [
       `Cabinet: ${r.cab.name} ${r.cab.wMm}x${r.cab.hMm}x${r.cab.dMm} mm, ${r.cab.pxW}x${r.cab.pxH} px, ${r.cab.kg} kg, ${r.cab.wM2Max}/${r.cab.wM2Avg} W/m2 (${fmt(d.maxW, 1)}/${fmt(d.avgW, 1)} W per panel) - DATASHEET.`,
-      `Power run cap @110/120 V: ${d.run110} cabinets per main cable - ${d.run110Src === "manual" ? "OFFICIAL MANUAL" : "ESTIMATED (no published figure; conservative, confirm with Absen)"}.`,
-      `Circuit capacity: ${r.power.capCircuit} cabinets per 20 A circuit at ${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each - NEC CALCULATION.`,
+      `Power run cap @${r.power.volts} V (${d.runLabel} column): ${d.runCap} cabinets per main cable - ${d.runSrc === "manual" ? (r.power.volts === 208 ? "OFFICIAL MANUAL " + d.run220 + " at 220 V, scaled x 208/220 (floored) so cable amperage stays within Absen's rating" : "OFFICIAL MANUAL") : "ESTIMATED (no published figure; conservative, confirm with Absen)"}.`,
+      `Circuit capacity: ${r.power.capCircuit} cabinets per ${r.power.breakerA} A circuit at ${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each - NEC CALCULATION.`,
       `Data: max ${fmt(r.data.portPx)} px per port (NovaStar ${r.ctrl.name} spec & Absen manual 655,360 px ceiling) = ${r.data.perPort} cabinets per port.`,
       ...doc.splitTextToSize("Power rule: " + pdfSafe(r.cab.runNote), PW - 2 * M),
       ...doc.splitTextToSize("Data rule: " + pdfSafe(r.cab.dataNote), PW - 2 * M),
@@ -217,7 +217,7 @@
     [...r.cab.sources, r.ctrl.source].forEach((k) => { const s = app.cat.sources[k]; if (!s) return; y += 11; if (y > PH - 30) y = newPage(app.mode, "DOCUMENTS (cont.)") + 10; doc.setTextColor(30, 90, 200); doc.textWithLink(s.title.replace(/[^\x20-\x7E]/g, "-"), M, y, { url: s.url }); doc.setTextColor(0); });
     // Diagrams + legends
     for (const mode of ["data", "power"]) {
-      y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : `POWER WIRING DIAGRAM (${(r.power && r.power.volts) || 120} VAC 20 A)`);
+      y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : `POWER WIRING DIAGRAM (${(r.power && r.power.volts) || 120} VAC ${(r.power && r.power.breakerA) || 20} A)`);
       const svg = window.IVSRender.buildSvg(r, mode, { theme: "light" });
       const cv = await svgToCanvas(svg, 3000);
       const availW = PW - 2 * M, availH = PH - y - 30; const s = Math.min(availW / cv.width, availH / cv.height);
@@ -234,7 +234,7 @@
         y += 22;
       }
       if (mode === "power") {
-        doc.setFontSize(8.5); doc.text("Runs on the same circuit share one 20 A breaker via duplex (2 runs) or quad (3-4 runs) receptacle. Dash style on diagram: A solid, B dashed, C dotted, D dash-dot.", M, y); y += 18;
+        doc.setFontSize(8.5); doc.text("Runs on the same circuit share one " + r.power.breakerA + " A (" + r.power.volts + " V) breaker via duplex (2 runs) or quad (3-4 runs) receptacle. Dash style on diagram: A solid, B dashed, C dotted, D dash-dot.", M, y); y += 18;
       }
       { const LL = legendLines(app, mode);
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(0); doc.text("Line style legend - solid vs. dashed", M, y); y += 4; doc.setFontSize(8.5);

@@ -8,13 +8,35 @@
 
   function cabinetArea(cab) { return (cab.wMm / 1000) * (cab.hMm / 1000); }
 
-  function cabinetDerived(cab, cat) {
+  /* Electrical basis for a { volts, breakerAmps } request (Absen engine; own copy, not shared with the other brand engine). */
+  function electricalFor(cat, cfg) {
+    const E = cat.electrical;
+    const v = Number(cfg && cfg.volts), a = Number(cfg && cfg.breakerAmps);
+    const volts = (v >= 100 && v <= 300) ? v : E.volts;
+    const breakerA = (a > 0 && a <= 100) ? a : E.breakerA;
+    const necFactor = E.necFactor || 0.8;
+    return Object.assign({}, E, { volts, breakerA, circuitW: Math.round(volts * breakerA * necFactor), circuitWMax: volts * breakerA, high: volts >= 200 });
+  }
+
+  function cabinetDerived(cab, cat, volts) {
     const area = cabinetArea(cab);
     const maxW = cab.wM2Max * area, avgW = cab.wM2Avg * area;
     const btuMax = (cab.btuM2Max != null ? cab.btuM2Max : cab.wM2Max * 3.412) * area;
     const btuAvg = (cab.btuM2Avg != null ? cab.btuM2Avg : cab.wM2Avg * 3.412) * area;
     const run110 = cab.run110 != null ? cab.run110 : Math.floor(cat.rules.derivedRunBudgetW / maxW);
-    return { area, maxW, avgW, btuMax, btuAvg, px: cab.pxW * cab.pxH, run110, run110Src: cab.run110 != null ? "manual" : "estimated" };
+    const budget208 = cat.rules.derivedRunBudgetW208 != null ? cat.rules.derivedRunBudgetW208 : cat.rules.derivedRunBudgetW * 2 * 208 / 220;
+    const run220Src = cab.run220 != null ? "manual" : "estimated";
+    /* run220 stays the catalog figure: published 220 V cap, or the 208 V estimate when Absen publishes nothing. */
+    const run220 = cab.run220 != null ? cab.run220 : Math.floor(budget208 / maxW);
+    /* At 208 V (or any planned voltage below Absen's 220 V rating), scale a published 220 V cap by volts/220
+     * (floored, at least 1) so cable amperage stays within Absen's rating. Estimated models already use the 208 V budget. */
+    const run208 = cab.run220 != null ? Math.max(1, Math.floor(cab.run220 * 208 / 220)) : run220;
+    const high = volts != null && volts >= 200;
+    const runCap = high
+      ? (cab.run220 != null ? Math.max(1, Math.floor(cab.run220 * (volts / 220))) : run220)
+      : run110;
+    return { area, maxW, avgW, btuMax, btuAvg, px: cab.pxW * cab.pxH, run110, run110Src: cab.run110 != null ? "manual" : "estimated",
+      run220, run220Src, run208, runCap, runSrc: high ? run220Src : (cab.run110 != null ? "manual" : "estimated"), runLabel: high ? "208/220 V" : "110/120 V" };
   }
 
   /* Split a cols×rows wall into ordered chains of ≤ cap cabinets.
@@ -97,13 +119,16 @@
   }
 
   function allocatePower(cab, cols, rows, opts, cat) {
-    const d = cabinetDerived(cab, cat);
-    const E = cat.electrical;
+    const E = electricalFor(cat, opts);
+    const d = cabinetDerived(cab, cat, E.volts);
     const loadPer = opts.absenFactor ? d.maxW * E.absenCoef / E.absenPF : d.maxW; // design VA per cabinet
     const circuitLimit = opts.circuitBasis === "max" ? E.circuitWMax : E.circuitW;
     const capCircuit = Math.floor(circuitLimit / loadPer);
-    const runCap = Math.min(d.run110, capCircuit);
-    const limitedBy = d.run110 <= capCircuit ? (d.run110Src === "manual" ? "manual run limit" : "estimated run limit") : "20 A circuit capacity";
+    const runCap = Math.min(d.runCap, capCircuit);
+    const limitedBy = d.runCap <= capCircuit
+      ? (d.runSrc !== "manual" ? "estimated run limit"
+        : (E.high && E.volts !== 220 ? `manual run limit (Absen ${d.run220} @220 V × ${E.volts}/220)` : "manual run limit"))
+      : `${E.breakerA} A circuit capacity`;
     const raw = chainOrder(cols, rows, runCap, opts.fillMode);
     const runs = []; const circuits = [];
     let cur = null;
@@ -123,7 +148,7 @@
       k.amps = k.load / E.volts; k.pctBreaker = k.amps / E.breakerA;
       k.receptacle = k.runs.length <= 1 ? "Single" : k.runs.length === 2 ? "Duplex" : "Quad";
     });
-    return { loadPer, circuitLimit, capCircuit, runCap, limitedBy, runs, circuits };
+    return { loadPer, circuitLimit, capCircuit, runCap, limitedBy, runs, circuits, volts: E.volts, breakerA: E.breakerA, runLabel: d.runLabel, runSrc: d.runSrc };
   }
 
   function computeWall(cat, cfg) {
@@ -134,11 +159,12 @@
     const cols = Math.max(1, cfg.cols | 0), rows = Math.max(1, cfg.rows | 0);
     const opts = { bitDepth: cfg.bitDepth === 10 ? 10 : 8, fillMode: cfg.fillMode === "serpentine" ? "serpentine" : "column",
       absenFactor: cfg.absenFactor !== false, circuitBasis: cfg.circuitBasis === "max" ? "max" : "nec" };
-    const d = cabinetDerived(cab, cat);
+    const E = electricalFor(cat, cfg);
+    opts.volts = E.volts; opts.breakerAmps = E.breakerA;
+    const d = cabinetDerived(cab, cat, E.volts);
     const n = cols * rows;
     const data = allocateData(cab, ctrl, cols, rows, opts, cat);
     const power = allocatePower(cab, cols, rows, opts, cat);
-    const E = cat.electrical;
     const wMm = cols * cab.wMm, hMm = rows * cab.hMm;
     const summary = {
       cabinets: n, cols, rows, wMm, hMm, wFt: wMm / 304.8, hFt: hMm / 304.8,
@@ -156,7 +182,9 @@
     };
     const warnings = [].concat(data.warnings || []);
     if (data.error) warnings.push(data.error);
-    if (d.run110Src !== "manual") warnings.push(`${cab.name}: Absen does not publish a 110 V cabinets-per-cable figure — power run cap of ${d.run110} is ESTIMATED. Confirm with Absen.`);
+    if (d.runSrc !== "manual") warnings.push(E.high
+      ? `${cab.name}: Absen does not publish a 208/220 V cabinets-per-cable figure — power run cap of ${d.runCap} at ${E.volts} V is ESTIMATED (1,340.18 W per cable ÷ panel max W). Confirm with Absen.`
+      : `${cab.name}: Absen does not publish a 110 V cabinets-per-cable figure — power run cap of ${d.runCap} is ESTIMATED. Confirm with Absen.`);
     // cell lookup
     const cells = {};
     for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) cells[c + "," + r] = { c, r };
@@ -186,6 +214,6 @@
     return out;
   }
 
-  const api = { computeWall, chainOrder, recommendController, cabinetDerived, portCapacity, unitsFor, unitPorts, qtyLabel, LETTERS };
+  const api = { electricalFor, computeWall, chainOrder, recommendController, cabinetDerived, portCapacity, unitsFor, unitPorts, qtyLabel, LETTERS };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSCalc = api;
 })(typeof self !== "undefined" ? self : this);

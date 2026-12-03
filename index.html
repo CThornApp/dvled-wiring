@@ -60,8 +60,8 @@
         <select id="selFill"><option value="column">Whole columns (manual style)</option><option value="serpentine">Max fill (serpentine)</option></select></label>
     </div>
     <label class="chk inline" id="rowAbsen"><input id="chkAbsen" type="checkbox" checked> Absen design factor (W ÷ PF 0.9 × 1.15) for circuits</label>
-    <label class="chk hidden" id="rowBasis">Power basis (Samsung)
-      <select id="selBasis"><option value="nec120">120 V / 20 A — NEC (default)</option><option value="cfg110">110 V / 20 A — Samsung configurator basis</option><option value="cfg208">208 V / 20 A — Samsung configurator basis</option></select></label>
+    <div class="chk" id="rowVolts" role="group" aria-label="Power voltage">Power
+      <div class="seg" id="segVolts"><button type="button" id="btnV120" data-v="120" aria-pressed="true" class="on">120V</button><button type="button" id="btnV208" data-v="208" aria-pressed="false">208V</button></div></div>
     <label class="chk inline"><input id="chkMaxBreaker" type="checkbox"> <span id="lblMaxBreaker">Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)</span></label>
     <details class="proj"><summary>Project info (export header)</summary>
       <label>Project name / Quote #<input id="inProj" type="text" placeholder="e.g. 26626 Navy RMN"></label>

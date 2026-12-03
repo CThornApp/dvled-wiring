@@ -9,8 +9,11 @@
  *   Bump it together with version.json and the VERSION constant in sw.js on every release. */
 window.IVS_CONFIG = {
   APP_NAME: "connectION",
-  APP_VERSION: "1.3.6",
+  APP_VERSION: "1.3.7",
   CATALOG_URL: "https://chasthornhill.com/_connection/catalog.json",
   VERSION_URL: "version.json",
-  CACHE_KEY: "ivs.catalog.v1"
+  CACHE_KEY: "ivs.catalog.v1",
+  /* Power basis defaults. UI offers 120 V / 208 V only; breakerAmps is plumbed through every engine and export
+   * so a future 30 A selector is just another control writing state.breakerAmps. */
+  POWER: { DEFAULT_VOLTS: 120, VOLTS: [120, 208], DEFAULT_BREAKER_A: 20, BREAKER_A: [20], NEC_FACTOR: 0.8 }
 };

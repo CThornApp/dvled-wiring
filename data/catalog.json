@@ -1,8 +1,8 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 2,
-  "version": "2026.12.02-6",
-  "updatedAt": "2026-12-02T18:00:00-06:00",
+  "version": "2026.12.03-1",
+  "updatedAt": "2026-12-03T11:17:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
     "datasheet": "Official manufacturer datasheet / spec sheet",
@@ -190,7 +190,11 @@
     "absenPortMaxPx": 655360,
     "absenPortMaxPxSrc": "manual",
     "derivedRunBudgetW": 708.75,
-    "derivedRunBudgetNote": "Lowest wattage per 110 V main cable implied by Absen's published figures (current datasheet W/m² × panel area × manual cap): KLCOB1.2 V2 10×70.88 W = 708.8 W; KLCOB0.9 V2 9×79.99 W = 719.9 W; KLCOB1.5 V2 11×66.02 W = 726.2 W; KLCOB0.7 V2 8×91.13 W = 729.0 W; NX1.5 3×248.8 W = 746.5 W."
+    "derivedRunBudgetNote": "Lowest wattage per 110 V main cable implied by Absen's published figures (current datasheet W/m² × panel area × manual cap): KLCOB1.2 V2 10×70.88 W = 708.8 W; KLCOB0.9 V2 9×79.99 W = 719.9 W; KLCOB1.5 V2 11×66.02 W = 726.2 W; KLCOB0.7 V2 8×91.13 W = 729.0 W; NX1.5 3×248.8 W = 746.5 W.",
+    "derivedRunBudgetW220": 1417.5,
+    "derivedRunBudgetW208": 1340.18,
+    "derivedRunBudgetW220Note": "Lowest wattage per 220 V main cable implied by Absen's published 220 V figures (current datasheet W/m² × panel area × manual cap): KLCOB1.2 V2 20×70.88 W = 1,417.5 W (exactly 2× the 110 V budget); KLCOB0.9 V2 18×79.99 = 1,439.8 W; KLCOB1.5 V2 22×66.02 = 1,452.4 W; KLCOB0.7 V2 16×91.13 = 1,458.0 W; NX1.5 7×248.8 = 1,741.6 W.",
+    "derivedRunBudgetW208Note": "208 V basis for cabinets WITHOUT a published 220 V cap: derivedRunBudgetW220 × (208 ÷ 220) = 1,417.5 × 0.9455 = 1,340.18 W. Scaled down so the same cable current limit holds at the lower voltage (conservative). Cabinets WITH a published run220 keep that raw 220 V figure in the catalog; at 208 V the engine uses floor(run220 × 208/220) so cable amperage stays within Absen's rating."
   },
   "electrical": {
     "volts": 120,
@@ -200,7 +204,12 @@
     "circuitWMax": 2400,
     "absenPF": 0.9,
     "absenCoef": 1.15,
-    "maxRunsPerCircuit": 4
+    "maxRunsPerCircuit": 4,
+    "run220Note": "Absen 208 V basis: published cab.run220 is the official 220 V cap (kept raw in the catalog); the engine applies floor(run220 × volts/220) at 208 V so cable amperage stays within Absen's rating. Models without a published cap use rules.derivedRunBudgetW208. 120 V uses cab.run110 / rules.derivedRunBudgetW. Voltage and breaker amps are parameters of computeWall: { volts: 120|208, breakerAmps: 20 (30 A-ready) }; circuitW = round(volts × breakerAmps × necFactor).",
+    "voltsOptions": [
+      120,
+      208
+    ]
   },
   "cabinets": [
     {
@@ -255,7 +264,10 @@
         "klcobPage",
         "klcobManual2023"
       ],
-      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 8 KLCOB0.7 V2 panels at 110 V (16 at 220 V)."
+      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 8 KLCOB0.7 V2 panels at 110 V (16 at 220 V).",
+      "run220": 16,
+      "run220Src": "manual",
+      "run220Note": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 16 KLCOB0.7 V2 panels at 220 V (published). At 208 V the planner uses floor(16 × 208/220) = 15 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "KLCOB0.9V2",
@@ -308,7 +320,10 @@
         "klcobPage",
         "klcobManual2023"
       ],
-      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 9 KLCOB0.9 V2 panels at 110 V (18 at 220 V)."
+      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 9 KLCOB0.9 V2 panels at 110 V (18 at 220 V).",
+      "run220": 18,
+      "run220Src": "manual",
+      "run220Note": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 18 KLCOB0.9 V2 panels at 220 V (published). At 208 V the planner uses floor(18 × 208/220) = 17 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "KLCOB1.2V2",
@@ -361,7 +376,10 @@
         "klcobPage",
         "klcobManual2023"
       ],
-      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 10 KLCOB1.2 V2 panels at 110 V (20 at 220 V)."
+      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 10 KLCOB1.2 V2 panels at 110 V (20 at 220 V).",
+      "run220": 20,
+      "run220Src": "manual",
+      "run220Note": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 20 KLCOB1.2 V2 panels at 220 V (published). At 208 V the planner uses floor(20 × 208/220) = 18 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "KLCOB1.5V2",
@@ -414,7 +432,10 @@
         "klcobPage",
         "klcobManual2023"
       ],
-      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 11 KLCOB1.5 V2 panels at 110 V (22 at 220 V)."
+      "runNote": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 11 KLCOB1.5 V2 panels at 110 V (22 at 220 V).",
+      "run220": 22,
+      "run220Src": "manual",
+      "run220Note": "KLCOB V2 User Manual (2025) §4.1 table: one 3×1.5 mm² / 14 AWG main power cable carries up to 22 KLCOB1.5 V2 panels at 220 V (published). At 208 V the planner uses floor(22 × 208/220) = 20 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "KLCOB0.9PROV2",
@@ -466,7 +487,10 @@
         "klcobManual",
         "klcobPage"
       ],
-      "runNote": "Not published for KLCOB0.9 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen."
+      "runNote": "Not published for KLCOB0.9 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for KLCOB0.9 Pro V2 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "KLCOB1.2PROV2",
@@ -518,7 +542,10 @@
         "klcobManual",
         "klcobPage"
       ],
-      "runNote": "Not published for KLCOB1.2 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen."
+      "runNote": "Not published for KLCOB1.2 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for KLCOB1.2 Pro V2 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "KLCOB1.5PROV2",
@@ -570,7 +597,10 @@
         "klcobManual",
         "klcobPage"
       ],
-      "runNote": "Not published for KLCOB1.5 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen."
+      "runNote": "Not published for KLCOB1.5 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for KLCOB1.5 Pro V2 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "KLCOB1.8PROV2",
@@ -622,7 +652,10 @@
         "klcobManual",
         "klcobPage"
       ],
-      "runNote": "Not published for KLCOB1.8 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen."
+      "runNote": "Not published for KLCOB1.8 Pro V2: the KLCOB V2 User Manual (2025) §4.1 table covers only the non-Pro KLCOB0.7/0.9/1.2/1.5 V2, and no KLCOB Pro V2 manual is public as of 2026-12-02. ESTIMATED cap = floor(708.75 W ÷ panel max W), the lowest per-cable wattage implied by Absen's own 110 V figures. Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for KLCOB1.8 Pro V2 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "NX1.5",
@@ -673,7 +706,10 @@
         "nxManual",
         "nxPage"
       ],
-      "runNote": "NX User Manual §4.2: each 3×1.5 mm² main power cable of NX1.5 carries up to 3 cabinets at 110 V (7 at 220 V)."
+      "runNote": "NX User Manual §4.2: each 3×1.5 mm² main power cable of NX1.5 carries up to 3 cabinets at 110 V (7 at 220 V).",
+      "run220": 7,
+      "run220Src": "manual",
+      "run220Note": "NX User Manual §4.2: one 3×1.5 mm² / 14 AWG main power cable carries up to 7 NX1.5 panels at 220 V (published). At 208 V the planner uses floor(7 × 208/220) = 6 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "NX1.8",
@@ -725,7 +761,10 @@
         "nxManual",
         "nxPage"
       ],
-      "runNote": "Not published for NX1.8. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen."
+      "runNote": "Not published for NX1.8. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for NX1.8 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "NX2.5",
@@ -777,7 +816,10 @@
         "nxManual",
         "nxPage"
       ],
-      "runNote": "Not published for NX2.5. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen."
+      "runNote": "Not published for NX2.5. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen.",
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for NX2.5 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "CL0.9V3",
@@ -825,7 +867,10 @@
       "sources": [
         "clSpecs",
         "clPage"
-      ]
+      ],
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for CL0.9 V3 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "CL1.2V3",
@@ -873,7 +918,10 @@
       "sources": [
         "clSpecs",
         "clPage"
-      ]
+      ],
+      "run220": null,
+      "run220Src": "estimated",
+      "run220Note": "Not published for CL1.2 V3 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
     },
     {
       "id": "IE015A",

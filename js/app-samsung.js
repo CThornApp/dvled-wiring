@@ -19,9 +19,9 @@
       [`Max amps @${P.volts}V`, `${fmt(S.maxA, 1)} A`], ["Heat max", `${fmt(S.btuMax)} BTU/h`],
       ["S-Box", S.ctrlLabel + ` (${r.ctrl.trunk === "fiber" ? "fiber" : "copper"})`], ["I/G cards", `${D.ig.count} (${D.ig.included} supplied${D.ig.addOn ? ` · ${D.ig.addOn.qty}× ${D.ig.addOn.sku}` : ""})`],
       ["I/G block max", `${D.blockMax[0]}×${D.blockMax[1]} cabinets (${fmt(D.portPx)} px)`], ["Data trunks", `${S.dataRuns} × ${r.ctrl.trunk === "fiber" ? "fiber" : "HDBT Cat6 STP"}`],
-      ["20 A circuits", fmt(S.circuits)], ["Power daisy chains", fmt(S.powerRuns)],
+      [`${P.breakerA} A circuits @${P.volts}V`, fmt(S.circuits)], ["Power daisy chains", fmt(S.powerRuns)],
       ["Cabinets / daisy chain", `${P.runCap} — ${P.limitedBy}`], ["Circuit limit", `${fmt(P.circuitLimit)} W (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80%"} of ${P.volts} V × ${P.breakerA} A)`],
-      ["Configurator min circuits", `110 V: ${C.v110.circuits} · 208 V: ${C.v208.circuits} · 230 V 13 A: ${C.v230x13.circuits} · 16 A: ${C.v230x16.circuits}`]
+      ["Configurator min circuits (ref.)", `110 V: ${C.v110.circuits} · 208 V: ${C.v208.circuits} · 230 V 13 A: ${C.v230x13.circuits} · 16 A: ${C.v230x16.circuits}`]
     ];
     return `<div class="kv">${items.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
       ${r.warnings.length ? `<h3>Notes &amp; warnings</h3><ul>${r.warnings.map((w) => `<li class="warn">${esc(w)}</li>`).join("")}</ul>` : ""}
@@ -42,7 +42,7 @@
     }
     const rows = r.power.circuits.map((k) => { const runs = k.runs.map((id) => r.power.runs[id]);
       return runs.map((ru, i) => { const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
-        return `<tr>${i === 0 ? `<td rowspan="${runs.length}"><span class="sw" style="background:${P[(k.index - 1) % P.length]}"></span><b>CKT ${k.index}</b><br><small>${k.receptacle} · ${fmt(k.maxW)} W · ${fmt(k.amps, 1)} A · ${fmt(k.pctBreaker * 100, 0)}% of 20 A</small></td>` : ""}<td><b>${ru.label}</b></td><td>${ru.cells.length}</td><td>${cr(s)} → ${cr(e)}</td><td>${fmt(ru.maxW)} W</td><td>${fmt(ru.load / r.power.volts, 2)} A</td></tr>`; }).join(""); }).join("");
+        return `<tr>${i === 0 ? `<td rowspan="${runs.length}"><span class="sw" style="background:${P[(k.index - 1) % P.length]}"></span><b>CKT ${k.index}</b><br><small>${k.receptacle} · ${fmt(k.maxW)} W · ${fmt(k.amps, 1)} A · ${fmt(k.pctBreaker * 100, 0)}% of ${r.power.breakerA} A @${r.power.volts}V</small></td>` : ""}<td><b>${ru.label}</b></td><td>${ru.cells.length}</td><td>${cr(s)} → ${cr(e)}</td><td>${fmt(ru.maxW)} W</td><td>${fmt(ru.load / r.power.volts, 2)} A</td></tr>`; }).join(""); }).join("");
     return `<p class="tiny">Samsung daisy chain: power input at the LOWEST cabinet of each chain, POWER OUT → POWER IN upward; never use POWER OUT of the last cabinet. Amps use Samsung max W per cabinet at ${r.power.volts} V (no power-factor adder).</p>
       <table><tr><th>Circuit</th><th>Chain</th><th>Cabinets</th><th>Start → End</th><th>Max W</th><th>A</th></tr>${rows}</table>`;
   }
@@ -113,7 +113,8 @@
       <tr><td>Weight</td><td>${cab.kg} kg / ${cab.lbs} lb</td><td>${tag(pv("weight"))}</td></tr>
       <tr><td>Power max / typ</td><td>${fmt(cab.wMax)} W / ${cab.wTyp != null ? fmt(cab.wTyp) + " W" : "—"}</td><td>${tag(pv("power"))}</td></tr>
       <tr><td>Daisy chain @110 V / 220 V</td><td>${cab.chain110} / ${cab.chain220} cabinets</td><td>${tag(pv("chain"))}</td></tr>
-      <tr><td>Cabinets per 20 A circuit</td><td>${r.power.capCircuit} (${fmt(r.power.loadPer)} W each vs ${fmt(r.power.circuitLimit)} W)</td><td>${tag("nec")}</td></tr>
+      <tr><td>Daisy chain used @${r.power.volts} V</td><td>${r.power.chainLimit} cabinets (${r.power.volts >= 200 ? "220 V" : "110 V"} column)</td><td>${tag(pv("chain"))}</td></tr>
+      <tr><td>Cabinets per ${r.power.breakerA} A circuit @${r.power.volts}V</td><td>${r.power.capCircuit} (${fmt(r.power.loadPer)} W each vs ${fmt(r.power.circuitLimit)} W)</td><td>${tag("nec")}</td></tr>
       <tr><td>Configurator cabinets / circuit</td><td>110 V ${C.v110.perCircuit} · 208 V ${C.v208.perCircuit} · 230 V/13 A ${C.v230x13.perCircuit} · 230 V/16 A ${C.v230x16.perCircuit}</td><td>${tag("configurator")}</td></tr>
       <tr><td>I/G block</td><td>≤ ${d.blockPxW}×${d.blockPxH} px = ${r.data.blockMax[0]}×${r.data.blockMax[1]} cabinets per I/G</td><td>${tag("manual")}</td></tr>
       </table>
@@ -121,7 +122,7 @@
       <h3>Data rule</h3><p>${esc(cab.dataNote)}</p>
       <h3>Field wiring notes</h3><ul>${cab.wiringNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
       <h3>Electrical basis (Samsung)</h3><ul>
-        <li>${esc(r.power.basisLabel)} branch circuits; load ≤ ${r.cfg.circuitBasis === "max" ? "100%" : "80% (NEC continuous)"} of breaker = <b>${fmt(r.power.circuitLimit)} W</b>.</li>
+        <li>${esc(r.power.basisLabel)} branch circuits (${r.power.volts} V uses the Samsung ${r.power.volts >= 200 ? "220 V" : "110 V"} daisy-chain column); load ≤ ${r.cfg.circuitBasis === "max" ? "100%" : "80% (NEC continuous)"} of breaker = <b>${fmt(r.power.circuitLimit)} W</b>.</li>
         <li>Load per cabinet = Samsung published max W (no power-factor adder). Samsung configurator min circuits = floor(V × A × 0.8 ÷ max W) cabinets per circuit.</li>
         <li>Final circuit design must be confirmed by the electrician of record.</li></ul>
       <p class="tiny">Tags: ${tag("datasheet")} spec sheet · ${tag("manual")} Samsung manual · ${tag("configurator")} Samsung Display Configurator output · ${tag("estimated")} not published · ${tag("calc")} arithmetic · ${tag("nec")} code calculation.</p>`;

@@ -8,11 +8,26 @@
 (function (root) {
   "use strict";
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const BASES = { // planning bases offered in the UI
-    nec120: { volts: 120, chainKey: "chain110", label: "120 V / 20 A (NEC)" },
-    cfg110: { volts: 110, chainKey: "chain110", label: "110 V / 20 A (Samsung configurator basis)" },
-    cfg208: { volts: 208, chainKey: "chain220", label: "208 V / 20 A (Samsung configurator basis)" }
+  /* Legacy named bases (kept so older tests / saved links still resolve; the UI now sends { volts, breakerAmps }). */
+  const BASES = {
+    nec120: { volts: 120 },
+    cfg110: { volts: 110 },
+    cfg208: { volts: 208 }
   };
+  /* Electrical basis for a { volts, breakerAmps } request: 120 V uses chain110, 208/220 V uses chain220.
+   * NEC 80% = round(volts × breakerAmps × 0.8); 100% = volts × breakerAmps. Isolated from calc.js on purpose. */
+  function electricalFor(cat, cfg) {
+    const E = samsungMeta(cat).electrical || { breakerA: 20, necFactor: 0.8, maxRunsPerCircuit: 4 };
+    const legacy = cfg && BASES[cfg.samBasis] ? BASES[cfg.samBasis].volts : null;
+    const v = Number(cfg && cfg.volts != null ? cfg.volts : legacy), a = Number(cfg && cfg.breakerAmps);
+    const volts = (v >= 100 && v <= 300) ? v : 120;
+    const breakerA = (a > 0 && a <= 100) ? a : (E.breakerA || 20);
+    const necFactor = E.necFactor || 0.8;
+    const high = volts >= 200;
+    return { volts, breakerA, necFactor, high, chainKey: high ? "chain220" : "chain110", maxRuns: E.maxRunsPerCircuit || 4,
+      circuitW: Math.round(volts * breakerA * necFactor), circuitWMax: volts * breakerA,
+      label: `${volts} V / ${breakerA} A` };
+  }
 
   function samsungMeta(cat) { return (cat.manufacturers && cat.manufacturers.samsung) || {}; }
   function igTypeOf(cat, sbox) { const t = samsungMeta(cat).igTypes || {}; return t[sbox.igType] || { name: sbox.ig || "I/G card", sku: sbox.igCardSku || "—", igNotes: sbox.igNotes || "", dipSwitches: null, trunk: sbox.trunk }; }
@@ -270,7 +285,6 @@
     });
     if (cab.sboxes && !cab.sboxes.includes(sbox.id)) warnings.push(`${sbox.name} is not listed as compatible with ${cab.name} (${cab.family}). Use: ${cab.sboxes.join(", ")}.`);
     if (cab.sboxes && cab.sboxes.includes(sbox.id) && cab.sboxesMulti && sboxes.length > 1 && !cab.sboxesMulti.includes(sbox.id)) warnings.push(`${cab.name}: the Samsung configurator does not offer ${sbox.name} when a wall needs more than one S-Box (its multi-S-Box mode; ${sboxes.length} S-Boxes needed here). Use: ${cab.sboxesMulti.join(", ")}.`);
-    if (cab.chainByCableM) warnings.push(`${cab.name}: daisy-chain limit depends on the power-cable length (Samsung configurator: ${Object.keys(cab.chainByCableM).map((m) => `${cab.chainByCableM[m]} cabinets at ${m} m`).join(", ")}). Planner uses ${cab.chain110} (${Object.keys(cab.chainByCableM)[0]} m run) — reduce the chain for longer cable runs.`);
     if (sbox.portMaxPx) warnings.push(`${sbox.name}: each Ethernet port carries up to ${sbox.portMaxPx.toLocaleString("en-US")} px at 8-bit (Samsung configurator BOM; no I/G card). Port blocks and the straight cabinet-to-cabinet chain follow the configurator's ME012J 8×8 and ME015J 10×10 diagrams; other wall sizes apply the same rules and the port numbering is not verified.`);
     const igCount = sbox.noIG ? 0 : chains.length, igIncluded = (sbox.igIncluded || 0) * sboxes.length;
     const igExtra = Math.max(0, igCount - igIncluded);
@@ -329,19 +343,18 @@
   }
 
   function allocatePower(cat, cab, cols, rows, opts) {
-    const E = samsungMeta(cat).electrical || { breakerA: 20, necFactor: 0.8, maxRunsPerCircuit: 4 };
-    const B = BASES[opts.samBasis] || BASES.nec120;
+    const B = electricalFor(cat, opts);
     const d = derived(cab);
-    const volts = B.volts, breakerA = E.breakerA || 20;
-    const circuitLimit = volts * breakerA * (opts.circuitBasis === "max" ? 1 : (E.necFactor || 0.8));
+    const volts = B.volts, breakerA = B.breakerA;
+    const circuitLimit = opts.circuitBasis === "max" ? B.circuitWMax : B.circuitW;
     const loadPer = d.maxW;
     const chainLimit = cab[B.chainKey];
     const capCircuit = Math.floor(circuitLimit / loadPer);
     const runCap = Math.max(1, Math.min(chainLimit, capCircuit));
-    const limitedBy = chainLimit <= capCircuit ? `Samsung ${B.chainKey === "chain110" ? "110 V" : "220 V"} daisy-chain limit (${(cab.chainSrc || "manual").toUpperCase()})` : "20 A circuit capacity";
+    const limitedBy = chainLimit <= capCircuit ? `Samsung ${B.high ? "220 V" : "110 V"} daisy-chain limit (${(cab.chainSrc || "manual").toUpperCase()})` : `${breakerA} A circuit capacity`;
     const wall = cab.powerLayout === "wall";
     const raw = wall ? runOrderWall(cols, rows, runCap) : runOrder(cols, rows, runCap);
-    const maxRuns = E.maxRunsPerCircuit || 4;
+    const maxRuns = B.maxRuns;
     const runs = [], circuits = [];
     let cur = null;
     raw.forEach((cells) => {
@@ -353,7 +366,7 @@
     });
     circuits.forEach((k) => { k.amps = k.load / volts; k.pctBreaker = k.amps / breakerA; k.receptacle = k.runs.length <= 1 ? "Single" : k.runs.length === 2 ? "Duplex" : "Quad"; });
     const wallRem = wall && runCap < rows && rows % runCap !== 0;
-    return { wallRem, loadPer, circuitLimit, capCircuit, runCap, chainLimit, limitedBy, runs, circuits, volts, breakerA, basis: opts.samBasis || "nec120", basisLabel: B.label,
+    return { wallRem, loadPer, circuitLimit, capCircuit, runCap, chainLimit, limitedBy, runs, circuits, volts, breakerA, chainKey: B.chainKey, basis: `${volts}V/${breakerA}A`, basisLabel: B.label,
       configurator: configuratorCircuits(cols * rows, d.maxW) };
   }
 
@@ -379,7 +392,7 @@
       items.push({ item: "OCM cable last cabinet → I/G Reverse (redundancy)", qty: data.chains.filter((c) => c.ret).length, note: "Samsung manual \"connecting cable for redundancy\"" });
     }
     items.push({ item: "Power extension cable cabinet → cabinet", qty: n - power.runs.length, note: "Never use POWER OUT of the last cabinet" });
-    items.push({ item: "Power feeds (one per daisy chain)", qty: power.runs.length, note: `${power.circuits.length} × 20 A circuits @ ${power.volts} V` });
+    items.push({ item: "Power feeds (one per daisy chain)", qty: power.runs.length, note: `${power.circuits.length} × ${power.breakerA} A circuits @ ${power.volts} V` });
     const meta = samsungMeta(cat), jig = cab.jig !== undefined ? cab.jig : meta.jig; if (jig) items.push({ item: `Jig ${jig}`, qty: 1, note: "Configurator line item" });
     return items;
   }
@@ -390,7 +403,8 @@
     if (!cab) throw new Error("Unknown cabinet " + cfg.cabId);
     if (!sbox) throw new Error("Unknown S-Box " + cfg.ctrlId);
     const cols = Math.max(1, cfg.cols | 0), rows = Math.max(1, cfg.rows | 0);
-    const opts = { samBasis: BASES[cfg.samBasis] ? cfg.samBasis : "nec120", circuitBasis: cfg.circuitBasis === "max" ? "max" : "nec" };
+    const EL = electricalFor(cat, cfg);
+    const opts = { volts: EL.volts, breakerAmps: EL.breakerA, circuitBasis: cfg.circuitBasis === "max" ? "max" : "nec" };
     const d = derived(cab); const n = cols * rows;
     const data = allocateData(cat, cab, sbox, cols, rows);
     const power = allocatePower(cat, cab, cols, rows, opts);
@@ -405,6 +419,7 @@
       circuits: power.circuits.length, powerRuns: power.runs.length
     };
     const warnings = [].concat(data.warnings);
+    if (cab.chainByCableM) warnings.push(`${cab.name}: daisy-chain limit depends on the power-cable length (Samsung configurator: ${Object.keys(cab.chainByCableM).map((m) => `${cab.chainByCableM[m]} cabinets at ${m} m`).join(", ")}). Planner uses ${cab[power.chainKey]} (${Object.keys(cab.chainByCableM)[0]} m run) — reduce the chain for longer cable runs.${power.volts >= 200 ? " The configurator's cable-length steps are published for the 110 V basis; the 208 V cable-length behavior is not published — confirm with Samsung." : ""}`);
     if (power.wallRem) warnings.push(`${cab.name}: the ${power.runCap}-cabinet chain does not divide ${rows} rows — the remainder rows at the top are joined across columns as in the Samsung configurator's IW006B / IW012C / IV016C diagrams; grouping for other sizes is inferred.`);
     if (cab.fracPorts && (cols % 3 || rows % 3)) warnings.push(`${cab.name}: I/G bands (1.5 cabinets wide) and shared cabinets follow the Samsung configurator's 6×6 diagram; partial bands at ${cols}×${rows} apply the same 1920-px slicing (planner estimate).`);
     if (cab.pathStyle === "uLeft" && Math.floor(cab.igBlockPx[0] / cab.pxW) !== 2) warnings.push(`${cab.name}: the Samsung configurator's IWA-R data path (U-shape, I/G bottom-left) was only seen for IW008A-R's 2-wide blocks; ${cab.name} blocks are ${Math.floor(cab.igBlockPx[0] / cab.pxW)} wide and use the standard block path (planner estimate).`);
@@ -416,7 +431,7 @@
       if (o > 0) Object.assign(cl, { dChain2: ch.id, dStep2: i + 1 }); else if (o < 0 || cl.dChain == null) Object.assign(cl, { dChain: ch.id, dStep: i + 1 }); else Object.assign(cl, { dChain2: ch.id, dStep2: i + 1 }); }));
     data.chains.forEach((ch) => { cells[ch.igCell[0] + "," + ch.igCell[1]].ig = ch.id; });
     power.runs.forEach((ru) => ru.cells.forEach(([c, r], i) => Object.assign(cells[c + "," + r], { pRun: ru.id, pStep: i + 1 })));
-    const res = { brand: "samsung", cab, ctrl: sbox, cfg: Object.assign({ cols, rows }, opts), derived: Object.assign({ run110: power.runCap, run110Src: d.chainSrc }, d), data, power, summary, warnings, cells };
+    const res = { brand: "samsung", cab, ctrl: sbox, cfg: Object.assign({ cols, rows }, opts), derived: Object.assign({ run110: power.runCap, run110Src: d.chainSrc, runCap: power.runCap, runSrc: d.chainSrc }, d), data, power, summary, warnings, cells };
     res.bom = bomFor(cat, cab, sbox, data, power, n);
     return res;
   }
@@ -430,6 +445,6 @@
     return out;
   }
 
-  const api = { compute, recommend, tileBlocks, tileSboxCanvases, sboxTileSize, sboxCanvas, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, isWall };
+  const api = { compute, recommend, tileBlocks, tileSboxCanvases, sboxTileSize, sboxCanvas, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, electricalFor, isWall };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSSamsung = api;
 })(typeof self !== "undefined" ? self : this);

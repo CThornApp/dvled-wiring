@@ -59,6 +59,12 @@
         },
         "derivedRunBudgetW": {
           "type": "number"
+        },
+        "derivedRunBudgetW208": {
+          "type": "number"
+        },
+        "derivedRunBudgetW220": {
+          "type": "number"
         }
       }
     },
@@ -221,6 +227,21 @@
               "string",
               "null"
             ]
+          },
+          "run220": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Cabinets per main power cable at 208/220 V from manual; null = not published (estimated from rules.derivedRunBudgetW208)"
+          },
+          "run220Src": {
+            "enum": [
+              "manual",
+              "estimated",
+              "derived"
+            ],
+            "description": "estimated = not published; cap computed from rules.derivedRunBudgetW208"
           }
         },
         "allOf": [

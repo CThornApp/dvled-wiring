@@ -8,7 +8,7 @@
 
   const App = window.IVSApp = {
     cat: null, catMeta: null, res: null, mode: "data", selected: null,
-    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", samBasis: "nec120", proj: "", cust: "", by: "" },
+    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", volts: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_VOLTS) || 120, breakerAmps: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_BREAKER_A) || 20, proj: "", cust: "", by: "" },
     vb: null, contentKey: ""
   };
 
@@ -63,11 +63,13 @@
     if (h.get("bits")) s.bitDepth = +h.get("bits") === 10 ? 10 : 8;
     if (h.get("fill")) s.fillMode = h.get("fill") === "serpentine" ? "serpentine" : "column";
     if (h.get("m")) App.mode = h.get("m") === "power" ? "power" : "data";
-    if (h.get("vb") && window.IVSSamsung && window.IVSSamsung.BASES[h.get("vb")]) s.samBasis = h.get("vb");
+    if (h.get("v")) s.volts = +h.get("v") === 208 ? 208 : 120;
+    else if (h.get("vb")) s.volts = h.get("vb") === "cfg208" ? 208 : 120; // legacy Samsung links
+    if (h.get("a") && +h.get("a") > 0 && +h.get("a") <= 100) s.breakerAmps = +h.get("a"); // 30 A-ready: not exposed in the UI yet
   }
   function writeHash() {
     const s = App.state;
-    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}${isSam() ? "&vb=" + s.samBasis : ""}`;
+    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}&v=${s.volts}${s.breakerAmps !== 20 ? "&a=" + s.breakerAmps : ""}`;
     history.replaceState(null, "", location.pathname + location.search + "#" + h);
     try { localStorage.setItem("ivs.state", JSON.stringify(Object.assign({}, s, { mode: App.mode }))); } catch (e) { }
   }
@@ -95,7 +97,7 @@
 
     $("selBrand").onchange = (e) => { const first = App.cat.cabinets.find((c) => brandOf(c) === e.target.value); if (!first) return; s.cabId = first.id; fillCabs(); fillCtrls(); update(true); };
     $("selCab").onchange = (e) => { s.cabId = e.target.value; fillCtrls(); update(true); };
-    $("selBasis").onchange = (e) => { s.samBasis = e.target.value; update(false); };
+    $("segVolts").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; s.volts = +b.dataset.v === 208 ? 208 : 120; syncPower(); update(false); };
     $("selCtrl").onchange = (e) => { s.ctrlId = e.target.value; update(false); };
     const dim = () => { s.cols = clamp($("inCols").value, 1, MAX_COLS); s.rows = clamp($("inRows").value, 1, MAX_ROWS); $("inCols").value = s.cols; $("inRows").value = s.rows; update(true); };
     $("inCols").onchange = dim; $("inRows").onchange = dim;
@@ -148,9 +150,16 @@
     const sam = brand === "samsung";
     $("ctrlLabel").textContent = sam ? "S-Box (Samsung)" : "Controller";
     ["rowAbsen", "rowBits"].forEach((id) => $(id).classList.toggle("hidden", sam));
-    $("rowBasis").classList.toggle("hidden", !sam);
-    if (sam) { $("selBasis").value = s.samBasis || "nec120"; }
-    $("lblMaxBreaker").textContent = sam ? "Load to 100% of the 20 A breaker instead of NEC 80%" : "Load to 100% of 20 A (2,400 W) instead of NEC 80% (1,920 W)";
+    syncPower();
+  }
+  /* Power toggle + 100% label follow state.{volts,breakerAmps}: NEC 80% = round(V×A×0.8), 100% = V×A. */
+  function syncPower() {
+    const s = App.state, v = s.volts === 208 ? 208 : 120, a = s.breakerAmps || 20;
+    s.volts = v;
+    [["btnV120", 120], ["btnV208", 208]].forEach(([id, x]) => { const b = $(id); b.classList.toggle("on", v === x); b.setAttribute("aria-pressed", v === x); });
+    const w = (x) => Math.round(x).toLocaleString("en-US");
+    $("lblMaxBreaker").textContent = `Load to 100% of ${a} A (${w(v * a)} W) instead of NEC 80% (${w(v * a * 0.8)} W)`;
+    $("basisNote").textContent = `${v} V · ${a} A branch circuits · Front view.`;
   }
   function toggleDrawer(on) { document.body.classList.toggle("drawer-open", on); $("scrim").classList.toggle("hidden", !on); }
 
@@ -158,7 +167,7 @@
     App.mode = m;
     $("modeData").classList.toggle("active", m === "data"); $("modePower").classList.toggle("active", m === "power");
     $("modeData").setAttribute("aria-selected", m === "data"); $("modePower").setAttribute("aria-selected", m === "power");
-    $("modeLabel").textContent = m === "data" ? (isSam() ? "DATA WIRING · S-BOX → I/G → OCM" : "DATA WIRING") : `POWER WIRING (${App.res && App.res.power.volts ? App.res.power.volts : 120} VAC 20 A)`;
+    $("modeLabel").textContent = m === "data" ? (isSam() ? "DATA WIRING · S-BOX → I/G → OCM" : "DATA WIRING") : `POWER WIRING (${App.res && App.res.power.volts ? App.res.power.volts : 120} VAC ${App.res && App.res.power.breakerA ? App.res.power.breakerA : 20} A)`;
     $("modeLabel").classList.toggle("pow", m === "power");
     if (!App.res) return;
     renderSvg(); renderLegend(); writeHash();
@@ -191,8 +200,9 @@
     document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("on", +b.dataset.c === s.cols && +b.dataset.r === s.rows));
     renderSvg(); renderSummary(); renderLegend(); renderManuals(); writeHash(); setMode(App.mode);
     const S = App.res.summary;
-    $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.modular ? App.res.ctrl.unitName : App.res.ctrl.name}${S.units > 1 ? " ×" + S.units : ""} · ${S.cols}×${S.rows}`;
-    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "").replace("Samsung ", "")}${sam ? ` · ${S.igs} I/G` : ""} · ${S.circuits} ckts`;
+    const vTxt = `${App.res.power.volts} V${App.res.power.breakerA !== 20 ? " / " + App.res.power.breakerA + " A" : ""}`;
+    $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.modular ? App.res.ctrl.unitName : App.res.ctrl.name}${S.units > 1 ? " ×" + S.units : ""} · ${S.cols}×${S.rows} · ${vTxt}`;
+    $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "").replace("Samsung ", "")}${sam ? ` · ${S.igs} I/G` : ""} · ${S.circuits} ckts @ ${vTxt}`;
   }
 
   function renderSvg() {
@@ -297,11 +307,11 @@
       ["Cabinets", `${S.cabinets} (${S.cols}×${S.rows})`], ["Wall size", `${fmt(S.wFt, 2)} × ${fmt(S.hFt, 2)} ft`], ["Wall size (mm)", `${fmt(S.wMm, 1)} × ${fmt(S.hMm, 1)}`],
       ["Diagonal", `${fmt(S.diagIn, 1)} in`], ["Resolution", `${S.resW} × ${S.resH}`], ["Total pixels", fmt(S.px)],
       ["Weight (cabinets)", `${fmt(S.lbs, 0)} lb / ${fmt(S.kg, 1)} kg`], ["Max power", `${fmt(S.maxW)} W`], ["Typical power", `${fmt(S.avgW)} W`],
-      ["Max amps @120V", `${fmt(S.maxA, 1)} A`], ["Typical amps @120V", `${fmt(S.avgA, 1)} A`], ["Design load (circuits)", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA" : "W"} · ${fmt(S.designA, 1)} A`],
+      [`Max amps @${r.power.volts}V`, `${fmt(S.maxA, 1)} A`], [`Typical amps @${r.power.volts}V`, `${fmt(S.avgA, 1)} A`], ["Design load (circuits)", `${fmt(S.designVA)} ${r.cfg.absenFactor ? "VA" : "W"} · ${fmt(S.designA, 1)} A`],
       ["Heat max / typ", `${fmt(S.btuMax)} / ${fmt(S.btuAvg)} BTU/h`], ["Controllers", S.ctrlLabel],
-      ["Data home runs", fmt(S.dataRuns)], ["20 A circuits", fmt(S.circuits)], ["Power home runs", fmt(S.powerRuns)],
+      ["Data home runs", fmt(S.dataRuns)], [`${r.power.breakerA} A circuits @${r.power.volts}V`, fmt(S.circuits)], ["Power home runs", fmt(S.powerRuns)],
       ["Cabinets / data port", `${r.data.perPort || "—"} (${fmt(r.data.portPx)} px cap)`],
-      ["Cabinets / power run", `${r.power.runCap} — ${r.power.limitedBy}`], ["Circuit limit", `${fmt(r.power.circuitLimit)} W (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80%"} of ${E.volts} V × ${E.breakerA} A)`]
+      ["Cabinets / power run", `${r.power.runCap} — ${r.power.limitedBy}`], ["Circuit limit", `${fmt(r.power.circuitLimit)} W (${r.cfg.circuitBasis === "max" ? "100%" : "NEC 80%"} of ${r.power.volts} V × ${r.power.breakerA} A)`]
     ];
     $("panel-summary").innerHTML = `<div class="kv">${items.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
       ${r.warnings.length ? `<h3>Notes &amp; warnings</h3><ul>${r.warnings.map((w) => `<li class="warn">${esc(w)}</li>`).join("")}</ul>` : ""}
@@ -335,8 +345,8 @@
       const rows = r.power.circuits.map((k) => {
         const runs = k.runs.map((id) => r.power.runs[id]);
         return runs.map((ru, i) => { const s = ru.cells[0], e = ru.cells[ru.cells.length - 1];
-          return `<tr>${i === 0 ? `<td rowspan="${runs.length}"><span class="sw" style="background:${P[(k.index - 1) % P.length]}"></span><b>CKT ${k.index}</b><br><small>${k.receptacle} · ${fmt(k.maxW)} W · ${fmt(k.amps, 1)} A · ${fmt(k.pctBreaker * 100, 0)}% of 20 A</small></td>` : ""}<td><b>${ru.label}</b></td><td>${ru.cells.length}</td><td>C${s[0]}-R${s[1]} → C${e[0]}-R${e[1]}</td><td>${fmt(ru.maxW)} W</td><td>${fmt(ru.load / App.cat.electrical.volts, 2)} A</td></tr>`; }).join(""); }).join("");
-      $("panel-legend").innerHTML = `${lineLegendHtml(r, "power", true)}<p class="tiny">Runs on the same circuit share one 20 A breaker via a duplex (2 runs) or quad (3–4 runs) receptacle. Amps use the ${r.cfg.absenFactor ? "Absen design load (W ÷ 0.9 PF × 1.15)" : "datasheet max W"}. Dash style: A solid · B dashed · C dotted · D dash-dot.</p>
+          return `<tr>${i === 0 ? `<td rowspan="${runs.length}"><span class="sw" style="background:${P[(k.index - 1) % P.length]}"></span><b>CKT ${k.index}</b><br><small>${k.receptacle} · ${fmt(k.maxW)} W · ${fmt(k.amps, 1)} A · ${fmt(k.pctBreaker * 100, 0)}% of ${r.power.breakerA} A @${r.power.volts}V</small></td>` : ""}<td><b>${ru.label}</b></td><td>${ru.cells.length}</td><td>C${s[0]}-R${s[1]} → C${e[0]}-R${e[1]}</td><td>${fmt(ru.maxW)} W</td><td>${fmt(ru.load / r.power.volts, 2)} A</td></tr>`; }).join(""); }).join("");
+      $("panel-legend").innerHTML = `${lineLegendHtml(r, "power", true)}<p class="tiny">Runs on the same circuit share one ${r.power.breakerA} A (${r.power.volts} V) breaker via a duplex (2 runs) or quad (3–4 runs) receptacle. Amps use the ${r.cfg.absenFactor ? "Absen design load (W ÷ 0.9 PF × 1.15)" : "datasheet max W"}. Dash style: A solid · B dashed · C dotted · D dash-dot.</p>
         <table><tr><th>Circuit</th><th>Run</th><th>Cabinets</th><th>Start → End</th><th>Max W</th><th>Design A</th></tr>${rows}</table>`;
     }
   }
@@ -363,15 +373,21 @@
       <tr><td>Heat per panel max/avg</td><td>${fmt(d.btuMax, 0)} / ${fmt(d.btuAvg, 0)} BTU/h</td><td>${tag("calc")}</td></tr>
       <tr><td>LED / voltage</td><td>${esc(cab.led)} · ${esc(cab.voltage)}</td><td>${tag(pv("led"))}</td></tr>
       <tr><td>Maintenance</td><td>${esc(cab.maint)}</td><td>${tag(pv("maint"))}</td></tr>
-      <tr><td>Cabinets per 110 V main cable</td><td>${d.run110}</td><td>${tag(d.run110Src)}</td></tr>
-      <tr><td>Cabinets per 20 A circuit</td><td>${r.power.capCircuit} (${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each vs ${fmt(r.power.circuitLimit)} W)</td><td>${tag("nec")}</td></tr>
+      <tr><td>Cabinets per main cable @110/120 V</td><td>${d.run110}</td><td>${tag(d.run110Src)}</td></tr>
+      <tr><td>Cabinets per main cable @220 V (Absen published)</td><td>${d.run220Src === "manual" ? d.run220 : "—"}</td><td>${tag(d.run220Src)}</td></tr>
+      <tr><td>Cabinets per main cable @208 V</td><td>${d.run208}</td><td>${d.run220Src === "manual" ? tag("calc") : tag("estimated")}</td></tr>
+      <tr><td>Cabinets per ${r.power.breakerA} A circuit @${r.power.volts}V</td><td>${r.power.capCircuit} (${fmt(r.power.loadPer, 1)} ${r.cfg.absenFactor ? "VA" : "W"} each vs ${fmt(r.power.circuitLimit)} W)</td><td>${tag("nec")}</td></tr>
       <tr><td>Max px per data port</td><td>${fmt(r.data.portPx)} (min of NovaStar ${fmt(r.cfg.bitDepth === 10 ? ctrl.port10 : ctrl.port8)} & Absen ${fmt(App.cat.rules.absenPortMaxPx)})</td><td>${tag("manual")}</td></tr>
       </table>
-      <h3>Power cascade rule</h3><p>${esc(cab.runNote)}</p>
+      <h3>Power cascade rule</h3><p>${esc(cab.runNote)}</p>${cab.run220Note ? `<p>${esc(cab.run220Note)}</p>` : ""}
       <h3>Data cascade rule</h3><p>${esc(cab.dataNote)}</p>
       <h3>Field wiring notes</h3><ul>${cab.wiringNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
       <h3>Electrical basis</h3><ul>
-        <li>120 VAC, 20 A branch circuits. NEC continuous-load rule: load ≤ 80% of breaker = <b>1,920 W</b> (toggle allows 2,400 W).</li>
+        <li>${r.power.volts} VAC, ${r.power.breakerA} A branch circuits. NEC continuous-load rule: load ≤ 80% of breaker = <b>${fmt(Math.round(r.power.volts * r.power.breakerA * 0.8))} W</b> (toggle allows ${fmt(r.power.volts * r.power.breakerA)} W).</li>
+        <li>Cabinets per main power cable at ${r.power.volts} V: <b>${r.power.runCap}</b> (${r.power.runSrc === "manual"
+          ? (r.power.volts === 208 ? `Absen published ${d.run220} at 220 V, scaled × 208/220 (floored) so cable amperage stays within Absen's rating` : "published by Absen")
+          : "ESTIMATED — Absen publishes no figure for this model; confirm with Absen"}).</li>
+        <li>At 208 V the planner scales Absen's published 220 V cabinets-per-cable cap by 208/220 (floored) so cable amperage stays within Absen's rating. Models without a published 220 V cap use the conservative 1,340.18 W cable budget (1,417.5 W × 208/220).</li>
         <li>Absen KLCOB V2 manual §4.1 distribution formula: design power = active power ÷ power factor (0.9) × 1.15 coefficient. On by default.</li>
         <li>Datasheet power tolerance is ±15%. Final circuit design must be confirmed by the electrician of record.</li></ul>
       <p class="tiny">Tags: ${tag("datasheet")} official datasheet · ${tag("manual")} official manual · ${tag("estimated")} not published — conservative estimate, confirm with Absen · ${tag("calc")} arithmetic on official values · ${tag("nec")} code calculation.</p>`;
@@ -442,7 +458,7 @@
   /* ---------- boot ---------- */
   async function boot() {
     initSplash();
-    try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
+    try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { if (saved.volts == null) saved.volts = saved.samBasis === "cfg208" ? 208 : 120; delete saved.samBasis; Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
     readHash();
     let loaded;
     try { loaded = await loadCatalog(); }

@@ -37,7 +37,8 @@
     const letters = Object.keys(counts).sort();
     const desc = { A: "Run A = 1st power cord on a circuit.", B: "Run B = 2nd cord plugged into the SAME circuit (duplex/quad outlet).", C: "Run C = 3rd cord on the same circuit (quad outlet).", D: "Run D = 4th cord on the same circuit (quad outlet)." };
     const items = letters.map((l) => ({ key: l, dash: DASH[l] || "", name: STYLE_NAME[l], short: `${STYLE_NAME[l]} = Run ${l}${l === "A" ? " (1st cord on circuit)" : " (shares a circuit)"}`, desc: desc[l] + ` (${counts[l]} run${counts[l] > 1 ? "s" : ""})` }));
-    const notes = ["Color = one 20 A circuit (breaker). Same color = same breaker.",
+    const vA = res.power ? `${res.power.volts} V / ${res.power.breakerA || 20} A` : "120 V / 20 A";
+    const notes = [`Power basis: ${vA} branch circuits. Color = one ${res.power ? res.power.breakerA || 20 : 20} A circuit (breaker). Same color = same breaker.`,
       letters.length > 1 ? "Dashed/dotted is NOT a different cable. It only tells runs on the same breaker apart. Wire every line the same way: START outlet > cabinets in arrow order > END."
         : "Every circuit has a single run here, so all lines are solid."];
     return { title: "LINE STYLE", dataMode: false, items, notes };
@@ -194,7 +195,7 @@
       for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
       for (let r = 1; r <= rows; r++) out.push(`<text x="${f1(mL * 0.5)}" y="${f1(cy(r) + fs * 0.4)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">R${r}</text>`);
       const y0 = mT + rows * H + base * 0.58;
-      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : "POWER"} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block entry) → OCM chain" + (res.data.chains.some((c) => c.ret) ? " → return to I/G" : "") : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : `POWER ${res.power.volts} V / ${res.power.breakerA} A`} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block entry) → OCM chain" + (res.data.chains.some((c) => c.ret) ? " → return to I/G" : "") : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
       LL.items.forEach((it, i) => {
         const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;
         const dsh = it.dash ? ` stroke-dasharray="${it.dash.split(" ").map((v) => f1(v * sw)).join(" ")}"` : "";
@@ -204,7 +205,7 @@
           : `<line x1="${f1(mL)}" y1="${f1(midy)}" x2="${f1(ex)}" y2="${f1(midy)}" stroke="${fg}" stroke-width="${f1(sw)}" stroke-linecap="round"${dsh}/>`;
         out.push(`${swatch}<text x="${f1(ex + fs * 0.5)}" y="${f1(yy)}" font-size="${f1(fs * 0.85)}" fill="${fg}">${esc(it.short)}</text>`);
       });
-      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." + (res.data.controllers.length > 1 ? " Dashed frame = one S-Box canvas (remainders get their own S-Box)." : "") : LL.dataMode ? "Color = controller-port chain." : "Color = 20 A circuit. Dash style only separates runs sharing a breaker — not a different cable.")}</text>`);
+      out.push(`<text x="${f1(mL)}" y="${f1(y0 + fs * 1.45 * (LL.items.length + 1))}" font-size="${f1(fs * 0.75)}" fill="${fg}" fill-opacity="0.75">${esc(LL.samsung ? "Color = I/G card block (S-Box port). IGn = I/G card." + (res.data.controllers.length > 1 ? " Dashed frame = one S-Box canvas (remainders get their own S-Box)." : "") : LL.dataMode ? "Color = controller-port chain." : `Color = ${res.power.breakerA} A circuit @ ${res.power.volts} V. Dash style only separates runs sharing a breaker — not a different cable.`)}</text>`);
     }
     out.push(`</svg>`);
     return out.join("");

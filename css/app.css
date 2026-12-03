@@ -16,13 +16,17 @@ button,select,input{font:inherit;color:inherit}
 .layout{display:grid;grid-template-columns:1fr;gap:0}
 .controls{padding:12px calc(12px + var(--safe-r)) 4px calc(12px + var(--safe-l));background:var(--panel);border-bottom:1px solid var(--line);display:grid;gap:10px}
 .drawer-head{display:none;align-items:center;justify-content:space-between}
-.controls label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.controls label,.controls #rowVolts{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .controls select,.controls input[type=number],.controls input[type=text]{min-height:46px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#0d1117;font-size:16px;text-transform:none;letter-spacing:0;width:100%}
 .row2{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}.row2.toggles{grid-template-columns:1fr 1fr}
 .times{font-size:22px;padding-bottom:10px;color:var(--mut)}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .presets button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);font-weight:700;cursor:pointer}
 .presets button.on{border-color:var(--acc);color:var(--acc)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;text-transform:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
+.seg button{min-height:46px;border:0;background:#0d1117;color:var(--fg);font-size:16px;font-weight:700;cursor:pointer;text-transform:none}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc,#2f81f7);color:#fff}
 .chk.inline{display:flex;gap:8px;align-items:center;text-transform:none;font-weight:500;font-size:13px;color:var(--fg)}
 .chk.inline input{width:22px;height:22px}
 .hint{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#12361f;color:#7ee2a8;text-transform:none;font-weight:700;letter-spacing:0}
