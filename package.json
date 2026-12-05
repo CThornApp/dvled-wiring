@@ -1,0 +1,19 @@
+{
+  "name": "connection-dvled-wiring",
+  "private": true,
+  "description": "connectION dvLED wiring planner: static PWA (repo root) + shared core (core/) + Cloudflare Worker API (worker/).",
+  "scripts": {
+    "test": "node --test tests/*.test.js worker/test/*.test.mjs",
+    "test:api": "node --test worker/test/*.test.mjs",
+    "test:browsers": "node tools/browser-matrix.mjs",
+    "dev:api": "cd worker && npx wrangler dev",
+    "bench": "node tools/bench-pdf.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "wrangler": "^4"
+  }
+}

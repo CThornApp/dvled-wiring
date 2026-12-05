@@ -1,0 +1,18 @@
+# connectION wiring API — Cloudflare Worker (Workers Free plan compatible).
+# Local:   npx wrangler dev            (no login needed; reads API_KEY from worker/.dev.vars)
+# Deploy:  npx wrangler login && npx wrangler secret put API_KEY && npx wrangler deploy
+name = "connection-wiring-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+CATALOG_URL = "https://chasthornhill.com/_connection/catalog.json"
+CATALOG_TTL_SECONDS = "600"
+# CORS: "*" or a comma-separated allow-list, e.g. "https://app.sytewise.com,https://cthornapp.github.io"
+ALLOWED_ORIGINS = "*"
+# PDF content-stream compression: "native" (CompressionStream, smaller files) or "false" (less CPU, ~5x larger PDFs)
+PDF_COMPRESS = "native"
+
+# Optional custom domain (needs the chasthornhill.com zone on this Cloudflare account):
+# routes = [ { pattern = "api.chasthornhill.com", custom_domain = true } ]
