@@ -41,10 +41,10 @@ test("CORS: preflight 204 with allowed headers; '*' by default; allow-list echoe
 test("GET /v1/models lists manufacturers, models and controllers from the catalog", async () => {
   const r = await call("GET", "/v1/models"); assert.equal(r.status, 200);
   const j = await r.json();
-  assert.equal(j.catalogVersion, "2026.12.03-1"); assert.deepEqual(j.voltages, [120, 208]); assert.deepEqual(j.breakerAmps, { default: 20, accepted: [20, 30] });
+  assert.equal(j.catalogVersion, "2026.12.05-1"); assert.deepEqual(j.voltages, [120, 208]); assert.deepEqual(j.breakerAmps, { default: 20, accepted: [20, 30] });
   const names = j.manufacturers.map((m) => m.manufacturer); assert.deepEqual(names.sort(), ["Absen", "Samsung"]);
   const sam = j.manufacturers.find((m) => m.manufacturer === "Samsung"), abs = j.manufacturers.find((m) => m.manufacturer === "Absen");
-  assert.equal(abs.models.length, 13); assert.equal(sam.models.length, JSON.parse(catText).cabinets.filter((c) => c.brand === "samsung").length);
+  assert.equal(abs.models.length, 16); assert.equal(sam.models.length, JSON.parse(catText).cabinets.filter((c) => c.brand === "samsung").length);
   const ie = sam.models.find((m) => m.model === "IE015R"); assert.equal(ie.defaultController, "SBB-SNOWJMU"); assert.ok(ie.controllers.every((c) => c.startsWith("SBB-")));
   assert.ok(abs.models.every((m) => m.controllers.every((c) => !c.startsWith("SBB-"))), "Absen lists only NovaStar");
   assert.equal((await call("POST", "/v1/models", { body: {} })).status, 405);
@@ -64,7 +64,7 @@ test("POST /v1/wiring?format=json returns the plan", async () => {
   assert.equal(r.status, 200); const j = await r.json();
   assert.equal(j.input.model, "NX1.5"); assert.equal(j.input.voltage, 120); assert.equal(j.input.breakerAmps, 20); assert.equal(j.input.reference, "Quote 26640 - Lobby wall");
   assert.equal(j.summary.cabinets, 200); assert.ok(j.data.chains.length > 0 && j.power.circuits.length > 0 && j.power.runs.length > 0);
-  assert.equal(j.catalogVersion, "2026.12.03-1"); assert.ok(!("res" in j));
+  assert.equal(j.catalogVersion, "2026.12.05-1"); assert.ok(!("res" in j));
   assert.equal((await call("POST", "/v1/wiring?format=xml", { body: ok })).status, 400);
 });
 

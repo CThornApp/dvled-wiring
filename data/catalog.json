@@ -1,8 +1,8 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 2,
-  "version": "2026.12.03-1",
-  "updatedAt": "2026-12-03T11:17:00-06:00",
+  "version": "2026.12.05-1",
+  "updatedAt": "2026-12-05T14:30:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
     "datasheet": "Official manufacturer datasheet / spec sheet",
@@ -184,6 +184,18 @@
     "samCs4bDatasheet": {
       "title": "Samsung SBB-CS4BPGS/EN datasheet (max 4K UHD 3,840×2,160; I/G card FHD×2 = 1,920×2,160)",
       "url": "https://www.topav.co.uk/products/samsung-cs4b-4k-led-s-box-signage-controller"
+    },
+    "kv3Manual": {
+      "title": "K V3 Series Product User Manual V202407 (Absen, absen.com) — K1.5/K1.8/K2.5/K3.9 V3; §5.2 power cable table, §5.3 network port table",
+      "url": "https://www.absen.com/wp-content/uploads/2025/06/K-V3-Series-User-Manual-V202407-K-V3-Series-User-Manual-V202407.pdf"
+    },
+    "kv3ManualAlt": {
+      "title": "K V3 Series Product User Manual — second revision circulating via a distributor (ledwallcentral.com copy): power cable table shows 6/6/6/8 cabinets at 220 V and 3/3/3/4 at 110 V. CONFLICTS with the absen.com revision (22/20/22/26 and 11/10/11/13). Catalog uses the lower figures pending Absen confirmation.",
+      "url": "https://www.ledwallcentral.com/manuals/led_wall_manual_series_8.pdf"
+    },
+    "kv3Page": {
+      "title": "K V3 Series product page (absen.com; also usabsen.com) — 1.89/2.5/3.9 mm, 750/1000/1250 × 250 mm",
+      "url": "https://www.absen.com/product/k-v3-series/"
     }
   },
   "rules": {
@@ -922,6 +934,162 @@
       "run220": null,
       "run220Src": "estimated",
       "run220Note": "Not published for CL1.2 V3 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
+    },
+    {
+      "id": "K1.8V3-1250",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K1.8 V3 1250×250",
+      "pitch": 1.894,
+      "wMm": 1250,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 660,
+      "pxH": 132,
+      "kg": 7.9,
+      "lbs": 17.42,
+      "wM2Max": 390,
+      "wM2Avg": 130,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": 3,
+      "run110Src": "manual",
+      "prov": {
+        "dims": "manual",
+        "pixels": "manual",
+        "weight": "manual",
+        "power": "manual",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "runConfirm": "conservative pending Absen confirmation",
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 7 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Modeled: the 1250×250 mm cabinet, conventional-brightness (700 nit) version. The 750×250 and 1000×250 cabinets and the 3000-nit high-bright version are not modeled (no per-cabinet power-cable figures published).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 20 cabinets per cable at 220 V and 10 at 110 V; a second revision of the same manual (distributor copy) lists 6 at 220 V and 3 at 110 V. The planner uses the LOWER figures (3 @110/120 V, 6 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
+      "run220": 6,
+      "run220Src": "manual",
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 20). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating."
+    },
+    {
+      "id": "K2.5V3-1250",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K2.5 V3 1250×250",
+      "pitch": 2.5,
+      "wMm": 1250,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 500,
+      "pxH": 100,
+      "kg": 7.9,
+      "lbs": 17.42,
+      "wM2Max": 360,
+      "wM2Avg": 120,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": 3,
+      "run110Src": "manual",
+      "prov": {
+        "dims": "manual",
+        "pixels": "manual",
+        "weight": "manual",
+        "power": "manual",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "runConfirm": "conservative pending Absen confirmation",
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 13 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Modeled: the 1250×250 mm cabinet, conventional-brightness (700 nit) version. The 750×250 and 1000×250 cabinets and the 3000-nit high-bright version are not modeled (no per-cabinet power-cable figures published).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 22 cabinets per cable at 220 V and 11 at 110 V; a second revision of the same manual (distributor copy) lists 6 at 220 V and 3 at 110 V. The planner uses the LOWER figures (3 @110/120 V, 6 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
+      "run220": 6,
+      "run220Src": "manual",
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 22). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating."
+    },
+    {
+      "id": "K3.9V3-1250",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K3.9 V3 1250×250",
+      "pitch": 3.9,
+      "wMm": 1250,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 320,
+      "pxH": 64,
+      "kg": 7.9,
+      "lbs": 17.42,
+      "wM2Max": 300,
+      "wM2Avg": 100,
+      "led": "SMD2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": 4,
+      "run110Src": "manual",
+      "prov": {
+        "dims": "manual",
+        "pixels": "manual",
+        "weight": "manual",
+        "power": "manual",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "runConfirm": "conservative pending Absen confirmation",
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 31 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Modeled: the 1250×250 mm cabinet, conventional-brightness (700 nit) version. The 750×250 and 1000×250 cabinets and the 3000-nit high-bright version are not modeled (no per-cabinet power-cable figures published).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 26 cabinets per cable at 220 V and 13 at 110 V; a second revision of the same manual (distributor copy) lists 8 at 220 V and 4 at 110 V. The planner uses the LOWER figures (4 @110/120 V, 8 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
+      "run220": 8,
+      "run220Src": "manual",
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 8 cabinets per cable at 220 V (absen.com revision: 26). At 208 V the planner uses floor(8 × 208/220) = 7 cabinets so cable amperage stays within Absen's 220 V rating."
     },
     {
       "id": "IE015A",
