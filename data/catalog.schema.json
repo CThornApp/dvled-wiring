@@ -242,6 +242,10 @@
               "derived"
             ],
             "description": "estimated = not published; cap computed from rules.derivedRunBudgetW208"
+          },
+          "runConfirm": {
+            "type": "string",
+            "description": "Optional (Absen). Set when run caps are a deliberately conservative pick between conflicting manual revisions: 'conservative pending Absen confirmation'."
           }
         },
         "allOf": [
