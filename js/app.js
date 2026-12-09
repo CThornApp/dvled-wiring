@@ -15,47 +15,96 @@
   function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms || 3000); }
   App.toast = toast;
 
-  /* ---------- catalog loading (remote → localStorage cache fallback) ---------- */
-  async function loadCatalog() {
-    const cfg = window.IVS_CONFIG || {};
-    const qp = new URLSearchParams(location.search).get("catalog");
-    const url = qp || cfg.CATALOG_URL || "data/catalog.json";
-    const key = cfg.CACHE_KEY || "ivs.catalog.v1";
+  /* ---------- catalog loading ----------
+   * Start instantly from the best LOCAL copy (saved hosted copy in localStorage, else the bundled data/catalog.json that the
+   * service worker precaches), then check the hosted catalog in the background (4 s cutoff) and swap it in only if its version differs. */
+  const CATALOG_FETCH_MS = 4000;
+  const BUNDLED_URL = "data/catalog.json";
+  const catKey = () => (window.IVS_CONFIG && IVS_CONFIG.CACHE_KEY) || "ivs.catalog.v1";
+  let bundledP = null;
+  function loadBundled() { // default cache mode: the service worker answers from its precache, no network round trip
+    if (!bundledP) {
+      bundledP = fetch(BUNDLED_URL).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((c) => { validateCatalog(c); return c; });
+      bundledP.catch(() => { bundledP = null; });
+    }
+    return bundledP;
+  }
+  /* Exactly one catalog key is ever kept (CACHE_KEY). Older builds never used another name, but sweep any stray ivs.catalog* keys anyway. */
+  function sweepStorage() {
     try {
-      let prevVersion = null;
-      try { const pc = JSON.parse(localStorage.getItem(key) || "null"); prevVersion = pc && pc.cat && pc.cat.version; } catch (e) { }
-      const r = await fetch(url, { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const cat = await r.json();
-      validateCatalog(cat);
-      try { localStorage.setItem(key, JSON.stringify({ url, savedAt: new Date().toISOString(), cat })); } catch (e) { /* quota */ }
-      return { cat, url, from: "network", prevVersion };
-    } catch (err) {
-      try {
-        const cached = JSON.parse(localStorage.getItem(key) || "null");
-        if (cached && cached.cat) { validateCatalog(cached.cat); return { cat: cached.cat, url: cached.url, from: "cache", savedAt: cached.savedAt, err: String(err) }; }
-      } catch (e) { /* fallthrough */ }
-      if (url !== "data/catalog.json") {
-        try {
-          const r2 = await fetch("data/catalog.json", { cache: "no-store" });
-          if (r2.ok) {
-            const cat = await r2.json();
-            validateCatalog(cat);
-            return { cat, url: "data/catalog.json", from: "bundled", err: String(err) };
-          }
-        } catch (e) { /* fallthrough */ }
-      }
-      throw new Error(`Could not load product catalog from ${url} (${err.message || err}) and no offline copy is saved yet.`);
+      const key = catKey(), stray = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && /^ivs\.catalog/.test(k) && k !== key) stray.push(k); }
+      stray.forEach((k) => localStorage.removeItem(k));
+    } catch (e) { }
+  }
+  function readSaved(url) {
+    const key = catKey();
+    try {
+      const o = JSON.parse(localStorage.getItem(key) || "null");
+      if (o && o.cat && o.url === url) { validateCatalog(o.cat); return o; }
+    } catch (e) { }
+    try { if (localStorage.getItem(key) != null) localStorage.removeItem(key); } catch (e) { } // unreadable / for another source: drop it
+    return null;
+  }
+  async function fetchHosted(url) { // network fetch with a hard cutoff (abort + race, so a stalled host can never hold the app)
+    const ac = new AbortController(); let timer;
+    const limit = new Promise((_, rej) => { timer = setTimeout(() => { try { ac.abort(); } catch (e) { } rej(new Error("timed out after " + (CATALOG_FETCH_MS / 1000) + " s")); }, CATALOG_FETCH_MS); });
+    try {
+      return await Promise.race([(async () => {
+        const r = await fetch(url, { cache: "no-store", signal: ac.signal });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const text = await r.text(); const cat = JSON.parse(text);
+        validateCatalog(cat);
+        return cat;
+      })(), limit]);
+    } finally { clearTimeout(timer); }
+  }
+  /* First paint copy: saved hosted copy if valid, else bundled. Never touches the hosted server. */
+  async function loadLocal(url) {
+    const saved = readSaved(url);
+    if (saved) return { cat: saved.cat, url, from: "saved", savedAt: saved.savedAt };
+    try { return { cat: await loadBundled(), url: BUNDLED_URL, from: "bundled" }; }
+    catch (err) { throw new Error("Could not load the bundled product catalog (" + (err.message || err) + ") and no saved copy exists yet. Connect to the internet and reload once."); }
+  }
+  /* ?catalog=<url> (testing override): fetch that one directly, never read or write the saved copy. */
+  async function loadOverride(url) {
+    try { return { cat: await fetchHosted(url), url, from: "network" }; }
+    catch (err) {
+      try { return { cat: await loadBundled(), url: BUNDLED_URL, from: "bundled", err: String(err) }; }
+      catch (e2) { throw new Error("Could not load product catalog from " + url + " (" + (err.message || err) + ") and the bundled copy is unavailable."); }
     }
   }
+  /* Background refresh. Never throws. Result: {ok, changed, prevVersion} or {ok:false}. */
+  async function refreshCatalog(loaded, url) {
+    try {
+      const cat = await fetchHosted(url);
+      const meta = App.catMeta;
+      if (cat.version === App.cat.version) { meta.from = "network"; meta.url = url; renderCatalogStatus(); return { ok: true, changed: false }; }
+      const prevVersion = loaded.from === "saved" ? App.cat.version : null;
+      try { localStorage.setItem(catKey(), JSON.stringify({ url, savedAt: new Date().toISOString(), cat })); } catch (e) { /* quota: keep the old single copy */ } // raw hosted copy, before any supplement
+      const sup = await supplementMixData(cat, "network");
+      App.cat = cat; App.catMeta = { cat, url, from: "network", mixSupplement: sup };
+      renderCatalogStatus();
+      const s = App.state, before = s.cabId;
+      buildControls(); update(s.cabId !== before); // same state, new catalog; view/zoom kept unless the product vanished
+      return { ok: true, changed: true, prevVersion };
+    } catch (err) {
+      if (loaded.from === "saved") { $("banner").textContent = "Offline: using saved catalog v" + loaded.cat.version + " (saved " + new Date(loaded.savedAt).toLocaleString() + ")."; $("banner").classList.remove("hidden"); }
+      return { ok: false, err: String(err) };
+    }
+  }
+  function renderCatalogStatus() {
+    const m = App.catMeta; if (!m || !m.cat) return;
+    $("spCat").textContent = "Catalog v" + m.cat.version + (m.from === "saved" ? " (saved copy)" : "");
+    $("foot").innerHTML = "Catalog v" + esc(m.cat.version) + " · updated " + esc(m.cat.updatedAt.slice(0, 10)) + " · source " + esc(m.url) + " (" + m.from + ")" + (m.mixSupplement ? " · mixed-size cabinets from bundled v" + esc(m.mixSupplement.version) : "") + " · Planning aid — verify against current manufacturer documents and local electrical code.";
+  }
   /* Mixed cabinet sizes need the mixGroup tags and the mix-only substitute cabinets (catalog 2026.12.09-1+).
-   * If the loaded catalog (hosted, cached or ?catalog=) predates them, borrow ONLY those from the bundled data/catalog.json.
+   * If the loaded catalog (hosted, saved or ?catalog=) predates them, borrow ONLY those from the bundled data/catalog.json.
    * Existing entries are never replaced; with the mixed switch off nothing here changes any result. */
   async function supplementMixData(cat, from) {
     try {
       if (from === "bundled" || cat.cabinets.some((c) => c.mixOnly)) return null;
-      const r = await fetch("data/catalog.json", { cache: "no-store" }); if (!r.ok) return null;
-      const b = await r.json(); validateCatalog(b);
+      const b = await loadBundled();
       const have = new Map(cat.cabinets.map((c) => [c.id, c])); let tagged = 0, added = 0;
       b.cabinets.forEach((bc) => {
         const c = have.get(bc.id);
@@ -508,21 +557,26 @@
     } catch (e) { /* fall through to reload */ }
     location.reload();
   }
-  async function checkForUpdates(loaded) {
+  async function checkForUpdates(refresh) {
     const ver = CFG.APP_VERSION;
-    if (loaded && loaded.cat) $("spCat").textContent = "Catalog v" + loaded.cat.version + (loaded.from === "cache" ? " (saved copy)" : "");
-    if (!loaded || loaded.from === "cache" || navigator.onLine === false) { setStatus(`Offline (cached v${ver})`, "warn"); return; }
-    try {
-      setStatus("Checking for updates…");
+    setStatus("Checking for updates…");
+    const vp = (async () => { // app version check runs in parallel with the background catalog refresh
       const swp = ("serviceWorker" in navigator && location.protocol !== "file:") ? navigator.serviceWorker.getRegistration().then((r) => r && r.update().catch(() => { })) : Promise.resolve();
       const vr = await fetch((CFG.VERSION_URL || "version.json") + "?t=" + Date.now(), { cache: "no-store" });
       if (!vr.ok) throw new Error("HTTP " + vr.status);
-      const remote = await vr.json(); await swp;
-      const catChanged = loaded.prevVersion && loaded.prevVersion !== loaded.cat.version;
-      if (cmpVer(remote.version, ver) > 0) { offerUpdate(`Update available — v${remote.version}. Tap to reload`); $("spReload").textContent = `Update available — v${remote.version}. Tap to reload`; }
-      else if (catChanged) setStatus(`Catalog updated: v${loaded.prevVersion} → v${loaded.cat.version} (applied). App up to date (v${ver})`, "ok");
-      else setStatus(`Up to date (v${ver})`, "ok");
-    } catch (e) { setStatus(`Offline (cached v${ver})`, "warn"); }
+      const remote = await vr.json(); await swp; return remote;
+    })();
+    vp.catch(() => { });
+    const rf = await refresh;
+    renderCatalogStatus();
+    if (navigator.onLine === false || (rf && rf.ok === false && App.catMeta.from === "saved")) { setStatus("Offline (cached v" + ver + ")", "warn"); return; }
+    try {
+      const remote = await vp;
+      const catChanged = rf && rf.changed && rf.prevVersion;
+      if (cmpVer(remote.version, ver) > 0) { offerUpdate("Update available — v" + remote.version + ". Tap to reload"); $("spReload").textContent = "Update available — v" + remote.version + ". Tap to reload"; }
+      else if (catChanged) setStatus("Catalog updated: v" + rf.prevVersion + " → v" + App.cat.version + " (applied). App up to date (v" + ver + ")", "ok");
+      else setStatus("Up to date (v" + ver + ")", "ok");
+    } catch (e) { setStatus("Offline (cached v" + ver + ")", "warn"); }
   }
   function watchServiceWorker() {
     if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
@@ -539,19 +593,26 @@
     initSplash();
     try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { if (saved.volts == null) saved.volts = saved.samBasis === "cfg208" ? 208 : 120; delete saved.samBasis; Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
     readHash();
+    sweepStorage();
+    const override = new URLSearchParams(location.search).get("catalog");
+    const hostedUrl = override || CFG.CATALOG_URL || BUNDLED_URL;
     let loaded;
-    try { loaded = await loadCatalog(); }
+    try { loaded = override ? await loadOverride(override) : await loadLocal(hostedUrl); }
     catch (e) { $("banner").textContent = e.message; $("banner").classList.remove("hidden"); setStatus("Catalog unavailable — check connection", "warn"); return; }
     App.cat = loaded.cat; App.catMeta = loaded;
-    loaded.mixSupplement = await supplementMixData(App.cat, loaded.from);
-    if (loaded.from === "cache") { $("banner").textContent = `Offline: using saved catalog v${loaded.cat.version} (saved ${new Date(loaded.savedAt).toLocaleString()}).`; $("banner").classList.remove("hidden"); }
-    $("foot").innerHTML = `Catalog v${esc(App.cat.version)} · updated ${esc(App.cat.updatedAt.slice(0, 10))} · source ${esc(loaded.url)} (${loaded.from})${loaded.mixSupplement ? ` · mixed-size cabinets from bundled v${esc(loaded.mixSupplement.version)}` : ""} · Planning aid — verify against current manufacturer documents and local electrical code.`;
+    /* The mix-only cabinets come from the bundled copy (service-worker cache). Only wait for them when the saved wall already uses substitutions. */
+    const mx = App.state.mix, usesMix = !!(mx && mx.on && (Object.keys(mx.cols || {}).length || Object.keys(mx.rows || {}).length));
+    const supP = supplementMixData(App.cat, loaded.from);
+    if (usesMix) loaded.mixSupplement = await supP;
+    else supP.then((sup) => { if (sup && App.catMeta === loaded) { loaded.mixSupplement = sup; renderCatalogStatus(); } });
+    renderCatalogStatus();
     App.update = update; App.rerender = () => { renderSvg(); renderSummary(); window.IVSMixedUI.renderBar(App); };
     App.saveState = () => { writeHash(); };
     buildControls(); bindPanZoom(); setMode(App.mode); update(true);
     App.ready = true;
     watchServiceWorker();
-    checkForUpdates(loaded);
+    const refresh = (override || hostedUrl === BUNDLED_URL) ? Promise.resolve({ ok: true, changed: false }) : refreshCatalog(loaded, hostedUrl);
+    checkForUpdates(refresh);
   }
   document.addEventListener("DOMContentLoaded", boot);
 })();
