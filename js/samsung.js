@@ -445,6 +445,8 @@
     return out;
   }
 
-  const api = { compute, recommend, tileBlocks, tileSboxCanvases, sboxTileSize, sboxCanvas, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, electricalFor, isWall };
+  const api = { compute, recommend, tileBlocks, tileSboxCanvases, sboxTileSize, sboxCanvas, blockPath, leapOrder, hopKind, runOrder, configuratorCircuits, igTypeOf, BASES, electricalFor, isWall,
+    /* mixed sizes: extra read-only exports for js/mixed-samsung.js; no behavior change. */
+    stylePath, orderBlocks, derived, samsungMeta, bomFor, runOrderWall };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.IVSSamsung = api;
 })(typeof self !== "undefined" ? self : this);

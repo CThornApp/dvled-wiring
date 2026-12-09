@@ -24,6 +24,12 @@ There's no build step: GitHub Pages serves this folder as is.
 - `SPECS.md`: the verified spec table with provenance.
 - `tests/` (local only, git-ignored): `calc.test.js`, `regression.test.js` (Absen zero-regression vs the v1.2.1 baseline), `samsung.test.js` (configurator golden walls) — `node --test tests/*.test.js`; `smoke-browser.js` headless Chromium smoke test.
 
+## Mixed cabinet sizes (v1.4.0)
+Turn on **Mixed cabinet sizes** in Setup and enter the full cabinet count, one grid column or row per cabinet (Absen NX 8.5x6 -> 10x6; Samsung 5.75x4 with -F -> 8x4). Select columns or rows, **Change selected...**, pick a same-series substitute (a changed column must keep the neighbours' height, a changed row their width), then **DONE**. **Edit cabinets** reopens the editor; choosing the original full-size cabinet resets a column or row. Link form: `#cab=NX1.8&ctrl=VX400PRO&c=10&r=6&mx=1&mc=9~NX1.8-240x540,10~NX1.8-240x540` (`mr=` for rows).
+- `js/mixed-layout.js` (grid model, compatibility, dispatcher), `js/mixed-absen.js` (Absen/NovaStar only, uses calc.js helpers), `js/mixed-samsung.js` (Samsung only, uses samsung.js helpers), `js/mixed-ui.js` (editor UI). With the switch off the stock engines run unchanged (`node tests/mixed/check-switch-off.js`).
+- Absen mixed walls chain power by the full-size cabinet count; circuit load uses each cabinet's share of a full cabinet.
+- Substitute cabinets are catalog entries with `mixOnly: true` and a `mixGroup` shared with their full-size cabinet (catalog 2026.12.09-1). If the hosted catalog predates them, the app borrows only those entries and tags from the bundled `data/catalog.json`.
+
 ## Hosting the catalog
 The live app loads the catalog from `https://chasthornhill.com/_connection/catalog.json` (CORS allows `https://cthornapp.github.io`; the path is marked `noindex`). A bundled copy stays in `data/catalog.json` as a fallback if the hosted file is unreachable and no cached copy exists yet.
 

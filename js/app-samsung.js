@@ -49,10 +49,10 @@
   function bindLegend(App) { document.querySelectorAll("[data-igrow]").forEach((tr) => tr.onclick = () => openIg(App, +tr.dataset.igrow)); }
 
   function inspector(App, key) {
-    const res = App.res, cell = res.cells[key], d = res.derived;
+    const res = App.res, cell = res.cells[key], d = (res.mixed && cell.d) || res.derived, cab = (res.mixed && cell.cab) || res.cab; // mixed walls: per-cell cabinet on mixed walls
     const ch = res.data.chains[cell.dChain], pr = res.power.runs[cell.pRun];
     const isIg = cell.ig != null;
-    return `<div><b>${cr([cell.c, cell.r])}</b> · Samsung ${esc(res.cab.name)} · ${res.cab.pxW}×${res.cab.pxH} px · ${fmt(d.maxW)} W max</div>
+    return `<div><b>${cr([cell.c, cell.r])}</b> · Samsung ${esc(cab.name)} · ${cab.wMm}×${cab.hMm} mm · ${cab.pxW}×${cab.pxH} px · ${fmt(d.maxW)} W max</div>
       <button class="iconbtn x" aria-label="Close">✕</button>
       ${cell.dChain2 != null ? `<div>Shared cabinet — two DATA connectors: <b>${res.data.chains[cell.dChain].igLabel}</b> (left half, step ${cell.dStep}) and <b>${res.data.chains[cell.dChain2].igLabel}</b> (right half, step ${cell.dStep2})</div>` : ""}
       <div>DATA: <b>${ch.igLabel}</b> (${ch.label}) · OCM step <b>${cell.dStep}</b> of ${ch.cells.length}${cell.dStep === 1 ? " · DATA IN from I/G Forward" : ""}${cell.dStep === ch.cells.length && ch.ret ? " · DATA OUT → I/G Reverse (return)" : ""}</div>

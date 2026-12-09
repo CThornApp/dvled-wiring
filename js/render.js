@@ -82,21 +82,29 @@
     const fg = theme === "dark" ? "#e8edf2" : "#111", bg = theme === "dark" ? "#0d1117" : "#ffffff";
     const grid = theme === "dark" ? "#3a4450" : "#9aa4ae";
     const { cols, rows } = res.cfg; const W = res.cab.wMm, H = res.cab.hMm;
+    /* mixed sizes: res.layout = { colW[c], rowH[r] } (mm). Absent → uniform grid, identical output to the stock renderer. */
+    const LAY = res.layout || null;
+    const CW = (c) => (LAY ? LAY.colW[c] : W), RH = (r) => (LAY ? LAY.rowH[r] : H);
+    const colX = [], rowY = [];
+    if (LAY) { let a = 0; for (let c = 1; c <= cols; c++) { colX[c] = a; a += LAY.colW[c]; } a = 0; for (let r = rows; r >= 1; r--) { rowY[r] = a; a += LAY.rowH[r]; } }
+    const wallW = LAY ? colX[cols] + LAY.colW[cols] : cols * W, wallH = LAY ? rowY[1] + LAY.rowH[1] : rows * H;
     const base = Math.min(W, H);
     const fs = base * 0.105, sw = base * 0.028;
+    const FS0 = fs, SC = (c, r) => (LAY ? Math.min(1, Math.max(0.55, Math.min(CW(c), RH(r)) / base)) : 1);
     const LL = opts.bare ? null : lineLegend(res, mode);
     const SAM = res.brand === "samsung" && mode === "data";
     const llLines = LL ? LL.items.length + 1 : 0;
     const multiSb = SAM && res.data.controllers && res.data.controllers.length > 1;
-    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * (multiSb ? 0.42 : 0.25), mR = opts.bare ? 0 : base * 0.25;
-    const totW = Math.max(mL + cols * W + mR, opts.bare ? 0 : mL + fs * 26), totH = mT + rows * H + mB;
-    const X = (c) => mL + (c - 1) * W, Y = (r) => mT + (rows - r) * H; // top-left of cabinet
-    const cx = (c) => X(c) + W / 2, cy = (r) => Y(r) + H / 2;
+    const mL = opts.bare ? 0 : base * 0.55, mB = opts.bare ? 0 : base * (0.62 + 0.2 * llLines), mT = opts.bare ? 0 : base * (multiSb ? 0.42 : 0.25), mR = opts.bare ? 0 : base * (LAY ? 0.9 : 0.25); // mixed walls: extra room on mixed walls so narrow edge columns clear the zoom buttons
+    const totW = Math.max(mL + wallW + mR, opts.bare ? 0 : mL + fs * 26), totH = mT + wallH + mB;
+    const X = (c) => (LAY ? mL + colX[c] : mL + (c - 1) * W), Y = (r) => (LAY ? mT + rowY[r] : mT + (rows - r) * H); // top-left of cabinet
+    const cx = (c) => X(c) + CW(c) / 2, cy = (r) => Y(r) + RH(r) / 2;
     const out = [];
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(totW)} ${f1(totH)}" width="${f1(totW)}" height="${f1(totH)}" font-family="Helvetica, Arial, sans-serif" data-w="${f1(totW)}" data-h="${f1(totH)}">`);
     out.push(`<rect x="0" y="0" width="${f1(totW)}" height="${f1(totH)}" fill="${opts.bare ? "none" : bg}"/>`);
     // cabinets
     for (let c = 1; c <= cols; c++) for (let r = 1; r <= rows; r++) {
+      const W = CW(c), H = RH(r), fs = FS0 * SC(c, r);
       const cell = res.cells[c + "," + r]; const split = SAM && cell.dChain2 != null; // Samsung IW009B: cabinet shared by two ports (left half / right half)
       const col = split ? "#777" : colorFor(res, mode, cell);
       const sel = opts.selected === c + "," + r;
@@ -117,7 +125,7 @@
       const frame = theme === "dark" ? "#e8edf2" : "#1a1f24";
       res.data.controllers.forEach((k) => {
         if (k.c0 == null) return;
-        const pad = sw * 0.6, x = X(k.c0) + pad, y = Y(k.r1) + pad, rw = (k.c1 - k.c0 + 1) * W - pad * 2, rh = (k.r1 - k.r0 + 1) * H - pad * 2;
+        const pad = sw * 0.6, x = X(k.c0) + pad, y = Y(k.r1) + pad, rw = (LAY ? X(k.c1) + CW(k.c1) - X(k.c0) : (k.c1 - k.c0 + 1) * W) - pad * 2, rh = (LAY ? Y(k.r0) + RH(k.r0) - Y(k.r1) : (k.r1 - k.r0 + 1) * H) - pad * 2;
         out.push(`<rect class="sboxframe" data-sbox="${k.index}" x="${f1(x)}" y="${f1(y)}" width="${f1(rw)}" height="${f1(rh)}" fill="none" stroke="${frame}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 1.6)} ${f1(sw * 0.9)}" opacity="0.85"/>`);
         const lw = fs * 5.2, lh = fs * 1.35, lx = x + sw, ly = Math.max(1, y - lh - sw);
         out.push(`<g class="sboxlabel"><rect x="${f1(lx)}" y="${f1(ly)}" width="${f1(lw)}" height="${f1(lh)}" rx="${f1(fs * 0.2)}" fill="${frame}" fill-opacity="0.88"/><text x="${f1(lx + lw / 2)}" y="${f1(ly + lh * 0.74)}" font-size="${f1(fs * 0.85)}" font-weight="800" fill="${theme === "dark" ? "#111" : "#fff"}" text-anchor="middle">S-BOX ${k.index}</text></g>`);
@@ -161,10 +169,11 @@
       }
       // START
       const [sc, sr] = ch.cells[0], [ec, er] = ch.cells[ch.cells.length - 1];
+      const fs = FS0 * Math.min(SC(sc, sr), SC(ec, er));
       const single = ch.cells.length === 1;
       out.push(`<circle cx="${f1(cx(sc))}" cy="${f1(cy(sr))}" r="${f1(base * 0.075)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.5)}"/>`);
       const pillW = fs * (ch.label.length * 0.62 + 1.2), pillH = fs * 1.45;
-      const px = X(sc) + base * 0.05, py = Y(sr) + H - base * 0.07 - fs * 0.9 - pillH - base * 0.02;
+      const px = X(sc) + base * 0.05, py = Y(sr) + RH(sr) - base * 0.07 - fs * 0.9 - pillH - base * 0.02;
       out.push(`<g class="start"><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pillW)}" height="${f1(pillH)}" rx="${f1(pillH / 2)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.45)}"/><text x="${f1(px + pillW / 2)}" y="${f1(py + pillH * 0.72)}" font-size="${f1(fs)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(ch.label)}</text></g>`);
       if (SAM && res.data.chains[ch.id].ret) { // OCM redundancy return: last cabinet → I/G (short hop: adjacent, diagonal or one leap)
         const ig = res.data.chains[ch.id].igCell; const ex = cx(ec), ey = cy(er), gx = cx(ig[0]) + W * 0.2, gy = cy(ig[1]) + H * 0.2;
@@ -173,18 +182,25 @@
         const d = leapRet ? (([qx, qy]) => `M${f1(ex)},${f1(ey)} L${f1(qx)},${f1(qy)} L${f1(gx)},${f1(gy)}`)(leapVertex(ex, ey, gx, gy, W, H, leapRoom(rh.from[0], rh.from[1], rh.to[0], rh.to[1], cols, rows, W, H))) : `M${f1(ex)},${f1(ey)} L${f1(gx)},${f1(gy)}`;
         out.push(`<path class="ocmret" d="${d}" fill="none" stroke="${ch.color}" stroke-width="${f1(sw * 0.7)}" stroke-dasharray="${f1(sw * 0.9)} ${f1(sw * 0.9)}" stroke-linecap="round" stroke-linejoin="miter"/>`);
       }
-      const sbW = fs * 4.6, sbH = fs * 1.35, sbx = X(sc) + W / 2 - sbW / 2, sby = Y(sr) + H * 0.12 + fs * 0.6;
+      const sbW = fs * 4.6, sbH = fs * 1.35, sbx = X(sc) + CW(sc) / 2 - sbW / 2, sby = Y(sr) + RH(sr) * 0.12 + fs * 0.6;
       if (!single) out.push(`<g class="startbadge"><rect x="${f1(sbx)}" y="${f1(sby)}" width="${f1(sbW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="#00c853" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(sbx + sbW / 2)}" y="${f1(sby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">${SAM ? "▶ OCM IN" : "▶ START"}</text></g>`);
       // END
-      const ebW = single ? fs * 7.2 : (SAM ? fs * 5.6 : fs * 4), ebx = X(ec) + W / 2 - ebW / 2, eby = Y(er) + H * 0.12 + fs * 0.6;
+      const ebW = single ? fs * 7.2 : (SAM ? fs * 5.6 : fs * 4), ebx = X(ec) + CW(ec) / 2 - ebW / 2, eby = Y(er) + RH(er) * 0.12 + fs * 0.6;
       out.push(`<g class="endbadge"><rect x="${f1(ebx)}" y="${f1(eby)}" width="${f1(ebW)}" height="${f1(sbH)}" rx="${f1(fs * 0.25)}" fill="${single ? "#ffab00" : "#ff1744"}" stroke="#000" stroke-width="${f1(sw * 0.3)}"/><text x="${f1(ebx + ebW / 2)}" y="${f1(eby + sbH * 0.74)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="${single ? "#000" : "#fff"}" text-anchor="middle">${single ? (SAM ? "I/G ▶ ■" : "▶ START/END ■") : (SAM && res.data.chains[ch.id].ret ? "■ END → IG" : "■ END")}</text></g>`);
       if (!single) out.push(`<rect x="${f1(cx(ec) - base * 0.06)}" y="${f1(cy(er) - base * 0.06)}" width="${f1(base * 0.12)}" height="${f1(base * 0.12)}" fill="${ch.color}" stroke="${fg}" stroke-width="${f1(sw * 0.5)}"/>`);
     });
     out.push(`</g>`);
+    if (mode === "power" && res.power.unverifiedRuns) { // mixed sizes: runs whose power-chain limit is not published
+      res.power.runs.filter((ru) => ru.unverified).forEach((ru) => {
+        ru.cells.forEach(([c, r]) => out.push(`<rect class="unverified" x="${f1(X(c) + sw)}" y="${f1(Y(r) + sw)}" width="${f1(CW(c) - sw * 2)}" height="${f1(RH(r) - sw * 2)}" fill="none" stroke="#ff1744" stroke-width="${f1(sw * 0.9)}" stroke-dasharray="${f1(sw * 2)} ${f1(sw * 1.2)}"/>`));
+        const [tc, tr] = ru.cells[ru.cells.length - 1], tf = FS0 * SC(tc, tr);
+        out.push(`<text x="${f1(cx(tc))}" y="${f1(Y(tr) + RH(tr) * 0.42)}" font-size="${f1(tf * 0.9)}" font-weight="900" fill="#ff1744" stroke="#000" stroke-width="${f1(sw * 0.25)}" text-anchor="middle">⚠ LIMIT?</text>`);
+      });
+    }
     if (SAM) { // I/G card badges at each block entry (tappable)
       const fiber = res.ctrl.trunk === "fiber"; const tcol = fiber ? "#00bcd4" : "#d9822b";
       res.data.chains.forEach((ch) => {
-        const [gc, gr] = ch.igCell; const bw = fs * 5.4, bh = fs * 2.5, bx = X(gc) + W - bw - base * 0.04, by = Y(gr) + H - bh - base * 0.2;
+        const [gc, gr] = ch.igCell; const fs = FS0 * SC(gc, gr); const bw = fs * 5.4, bh = fs * 2.5, bx = X(gc) + CW(gc) - bw - base * 0.04, by = Y(gr) + RH(gr) - bh - base * 0.2;
         out.push(`<g class="igbadge" data-ig="${ch.id}" style="cursor:pointer"><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" rx="${f1(fs * 0.3)}" fill="#ffb000" stroke="#000" stroke-width="${f1(sw * 0.5)}"/>` +
           `<rect x="${f1(bx)}" y="${f1(by + bh - fs * 0.35)}" width="${f1(bw)}" height="${f1(fs * 0.35)}" fill="${tcol}"/>` +
           `<text x="${f1(bx + bw / 2)}" y="${f1(by + fs * 1.0)}" font-size="${f1(fs * 0.95)}" font-weight="800" fill="#000" text-anchor="middle">▣ ${esc(ch.igLabel)}</text>` +
@@ -192,9 +208,9 @@
       });
     }
     if (!opts.bare) {
-      for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + rows * H + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
+      for (let c = 1; c <= cols; c++) out.push(`<text x="${f1(cx(c))}" y="${f1(mT + wallH + base * 0.3)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">C${c}</text>`);
       for (let r = 1; r <= rows; r++) out.push(`<text x="${f1(mL * 0.5)}" y="${f1(cy(r) + fs * 0.4)}" font-size="${f1(fs * 1.1)}" font-weight="700" fill="${fg}" text-anchor="middle">R${r}</text>`);
-      const y0 = mT + rows * H + base * 0.58;
+      const y0 = mT + wallH + base * 0.58;
       out.push(`<text x="${f1(mL)}" y="${f1(y0)}" font-size="${f1(fs * 0.9)}" fill="${fg}" fill-opacity="0.8">FRONT VIEW — Looking at display face · ${mode === "data" ? "DATA" : `POWER ${res.power.volts} V / ${res.power.breakerA} A`} wiring · ${res.brand === "samsung" ? (mode === "data" ? "S-Box → trunk → I/G (block entry) → OCM chain" + (res.data.chains.some((c) => c.ret) ? " → return to I/G" : "") : "Samsung daisy chains · feed at lowest cabinet") : "start bottom-left, vertical"}</text>`);
       LL.items.forEach((it, i) => {
         const yy = y0 + fs * 1.45 * (i + 1), ex = mL + fs * 3.2;

@@ -26,6 +26,7 @@
     <div id="spStatus" class="splash-status">Checking for updates…</div>
     <button id="spReload" class="splash-reload hidden" type="button">Update available — Tap to reload</button>
     <div class="splash-tap">Tap anywhere to start</div>
+    <div class="splash-copy">© 2026 Charles Thornhill</div>
   </div>
 </div>
 
@@ -52,6 +53,8 @@
       <span class="times">×</span>
       <label>Rows<input id="inRows" type="number" inputmode="numeric" min="1" max="40" value="8"></label>
     </div>
+    <label class="chk inline mixswitch" id="rowMixed"><input id="chkMixed" type="checkbox"> Mixed cabinet sizes</label>
+    <p class="tiny hidden" id="mixedHint">Enter the full cabinet count, one grid column or row per cabinet (e.g. Absen NX 8.5×6 → 10×6, Samsung 5.75×4 with -F → 8×4). The grid starts with full-size cabinets; then select columns or rows to change and press DONE.</p>
     <div class="presets" id="presets"></div>
     <div class="row2 toggles" id="rowBits">
       <label class="chk">Bit depth
@@ -75,6 +78,7 @@
   <section class="stage">
     <button id="cfgChip" class="cfgchip" aria-label="Change setup">⚙ <span id="cfgChipTxt">Setup</span> <em>change</em></button>
     <div class="viewlabel"><span id="viewLabel">FRONT VIEW — Looking at Display Face</span><span id="modeLabel" class="modetag">DATA WIRING</span></div>
+    <div id="mixBar" class="mixbar hidden" aria-label="Cabinet editor"></div>
     <div id="canvasWrap" class="canvaswrap">
       <div id="svgHost" class="svghost"></div>
       <div class="zoombar">
@@ -85,6 +89,7 @@
         <button id="zReset" class="iconbtn txt" aria-label="Reset view">Reset</button>
       </div>
       <div class="actionbar">
+        <button id="btnEditCabs" class="pill primary hidden">✎ Edit cabinets</button>
         <button id="btnOverlay" class="pill">📷 Overlay / Camera</button>
         <button id="btnPng" class="pill">PNG</button>
         <button id="btnPdf" class="pill">PDF</button>
@@ -129,17 +134,24 @@
 <!-- Samsung I/G card detail -->
 <div id="igModal" class="igmodal hidden" role="dialog" aria-label="I/G card details"><div class="igcard" id="igCard"></div></div>
 
+<!-- mixed cabinet sizes: substitute-cabinet dialog -->
+<div id="mixDlg" class="igmodal hidden" role="dialog" aria-label="Change cabinets"><div class="igcard" id="mixCard"></div></div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script src="js/config.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/samsung.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/mixed-absen.js"></script>
+<script src="js/mixed-samsung.js"></script>
+<script src="js/mixed-layout.js"></script>
 <script src="js/render.js"></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
 <script src="js/export.js"></script>
 <script src="js/overlay.js"></script>
 <script src="js/app-samsung.js"></script>
+<script src="js/mixed-ui.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

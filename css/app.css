@@ -46,7 +46,7 @@ button,select,input{font:inherit;color:inherit}
 .actionbar{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
 .pill{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:rgba(22,27,34,.92);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--fg)}
 .pill.primary{background:var(--acc);color:#000;border-color:var(--acc)}
-.inspector{position:absolute;left:8px;right:8px;bottom:8px;padding:10px 12px;border-radius:12px;background:rgba(13,17,23,.95);border:1px solid var(--acc);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.inspector{position:absolute;left:8px;right:8px;bottom:8px;z-index:12;padding:10px 12px;border-radius:12px;background:rgba(13,17,23,.95);border:1px solid var(--acc);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
 .inspector b{color:var(--acc)}.inspector .x{grid-row:1/span 4;grid-column:2;align-self:start}
 .tabs{display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto}
 .tab{min-height:44px;padding:0 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel);color:var(--mut);font-weight:700;cursor:pointer;white-space:nowrap}
@@ -153,6 +153,7 @@ html,body{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
   .splash-lockup{max-width:min(50vw,340px);max-height:16vh}
   .splash-sub{display:none}
 }
+.splash-copy{position:absolute;left:0;right:0;bottom:calc(8px + var(--safe-b));text-align:center;font-size:10px;color:#8a8a8a;letter-spacing:.02em;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.splash-tap{animation:none}.splash{transition:none}}
 
 .linelegend{position:relative;margin:0;padding:8px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--panel);max-width:none;font-size:12px;line-height:1.35;pointer-events:auto;z-index:1}
@@ -184,3 +185,25 @@ html,body{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dip .sw i{position:absolute;left:2px;right:2px;height:20px;background:#eee;border-radius:2px}.dip .sw.on i{top:2px}.dip .sw.off i{bottom:2px}
 .nodip{padding:8px 10px;border:1px dashed #556;border-radius:8px;color:#c7d0da}
 .igbtn{margin-top:4px}
+
+/* ---------- mixed cabinet sizes ---------- */
+.mixswitch{margin-top:6px;padding:8px 10px;border:1px dashed var(--acc);border-radius:10px}
+.mixbar{margin:0;padding:8px 10px;background:#1a1405;border-top:1px solid var(--acc);display:grid;gap:6px}
+.mixbar .mixrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mixbar .mixttl{color:var(--acc);font-size:13px;letter-spacing:.04em}
+.mixbar .mixseg{margin-top:0;min-width:200px}
+.mixbar .mixseg button{min-height:40px;font-size:14px;padding:0 14px}
+.mixbar .mixsel{font-size:13px;font-weight:700}
+.mixbar .pill[disabled]{opacity:.45;cursor:not-allowed}
+.mixbar .mixdone{margin-left:auto;font-size:15px}
+.mixwarn{background:#3b0d12;border:1px solid var(--bad);border-radius:8px;padding:8px 10px;font-size:13px}
+.mixopts{display:grid;gap:8px;margin:10px 0}
+.mixopt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #30363d;border-radius:10px;cursor:pointer;text-transform:none;font-weight:500;color:#e8edf2;font-size:14px}
+.mixopt input{width:22px;height:22px;flex:none;margin-top:2px}
+.mixopt:has(input:checked){border-color:var(--acc);background:#2a2000}
+.mixexcl{margin:6px 0 10px;font-size:13px;color:var(--mut)}
+.mixdlgbtns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.mixsum{border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;margin-bottom:12px}
+.mixunv{font-weight:700}
+body.mix-editing .actionbar #btnOverlay, body.mix-editing .actionbar #btnPng, body.mix-editing .actionbar #btnPdf{display:none}
+@media (max-width:600px){.mixbar .mixdone{margin-left:0;width:100%;justify-content:center}.mixbar .mixseg{min-width:0;flex:1}}

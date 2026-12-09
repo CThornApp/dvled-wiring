@@ -18,6 +18,54 @@
     });
   }
 
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Could not rasterise diagram"));
+      img.src = src;
+    });
+  }
+
+  /* PDF drawings stay sharp when zoomed: size the raster so the smallest label is about 11 px.
+     Render in tiles under 2048 px so phone browsers are not asked for one huge canvas. */
+  function diagramRasterWidth(svgStr) {
+    const m = svgStr.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const vw = +m[1];
+    const sizes = [...svgStr.matchAll(/font-size="([\d.]+)"/g)].map((x) => +x[1]).filter((n) => n > 0);
+    const minFs = sizes.length ? Math.min(...sizes) : 0;
+    const needed = minFs ? Math.ceil(11 * vw / minFs) : 12000;
+    return Math.max(3000, Math.min(needed, 20000));
+  }
+
+  async function svgToDiagramTiles(svgStr, pxW, tileMax = 2048) {
+    const m = svgStr.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const vw = +m[1], vh = +m[2];
+    const W = Math.round(pxW), H = Math.max(1, Math.round(pxW * vh / vw));
+    const base = svgStr.includes("preserveAspectRatio=") ? svgStr : svgStr.replace("<svg ", '<svg preserveAspectRatio="none" ');
+    const list = [];
+    for (let y = 0; y < H; y += tileMax) {
+      for (let x = 0; x < W; x += tileMax) {
+        const tw = Math.min(tileMax, W - x);
+        const th = Math.min(tileMax, H - y);
+        const sx = (x / W) * vw, sy = (y / H) * vh, sw = (tw / W) * vw, sh = (th / H) * vh;
+        let part = base.replace(/viewBox="0 0 [\d.]+ [\d.]+"/, `viewBox="${sx} ${sy} ${sw} ${sh}"`);
+        part = part.replace(/width="[\d.]+" height="[\d.]+"/, `width="${tw}" height="${th}"`);
+        const img = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(part));
+        const c = document.createElement("canvas");
+        c.width = tw; c.height = th;
+        const g = c.getContext("2d");
+        if (!g) throw new Error("Could not rasterise diagram");
+        g.fillStyle = "#ffffff";
+        g.fillRect(0, 0, tw, th);
+        g.drawImage(img, 0, 0, tw, th);
+        list.push({ x, y, w: tw, h: th, data: c.toDataURL("image/png") });
+        c.width = 0; c.height = 0;
+      }
+    }
+    return { W, H, list };
+  }
+
   let _logo = null;
   function loadLogo() {
     if (_logo) return _logo;
@@ -50,6 +98,58 @@
     download(blob, name); app.toast && app.toast("Saved " + name);
   }
 
+
+  /* Absen bill of materials. Product names only (NX1.8, KLCOB1.2 V2), no manufacturer part numbers.
+     Line shape matches the Samsung BOM: "qty x item - note". */
+  function absenBom(app) {
+    const r = app.res, S = r.summary, cat = app.cat;
+    const items = [];
+    const counts = (r.mixed && r.mixed.layout && r.mixed.layout.counts) ? r.mixed.layout.counts : null;
+    const ids = counts ? Object.keys(counts) : [r.cab.id];
+    ids.forEach((id) => {
+      const cab = cat.cabinets.find((c) => c.id === id) || r.cab;
+      const qty = counts ? counts[id] : S.cabinets;
+      const size = counts && id !== r.cab.id ? ` - ${cab.wMm}x${cab.hMm} mm` : "";
+      items.push({ qty, item: `${cab.name} cabinet${size}`, note: "" });
+    });
+    const ctrl = r.ctrl;
+    if (ctrl && S.controllers) {
+      const units = S.units != null ? S.units : S.controllers;
+      if (ctrl.modular) {
+        items.push({ qty: units, item: `NovaStar ${ctrl.unitName || ctrl.name}`, note: "" });
+        items.push({ qty: S.controllers, item: `NovaStar ${ctrl.cardName || "output card"}`, note: "" });
+      } else {
+        items.push({ qty: units, item: `NovaStar ${ctrl.name}`, note: "" });
+      }
+    }
+    const series = String(r.cab.series || "");
+    const dataName = /KLCOB/.test(series) ? "KLCOB V2 main data cable 20 m" : "Universal main data cable 20 m";
+    if (S.dataRuns != null) items.push({ qty: S.dataRuns, item: dataName, note: "One per data home run" });
+    const chains = (r.data && r.data.chains) ? r.data.chains.length : null;
+    const cabCount = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : S.cabinets;
+    if (chains != null) items.push({ qty: Math.max(0, cabCount - chains), item: "Data cable cabinet to cabinet", note: "Inter-cabinet data jumpers" });
+    let pwrName = "Main power cable";
+    if (/^NX/.test(series)) pwrName = "A27/NX/CL main power cable";
+    else if (/K V3/.test(series) || /KLCOB Pro/.test(series)) pwrName = "Main power cable 5 m";
+    if (S.powerRuns != null) items.push({ qty: S.powerRuns, item: pwrName, note: `One per power home run - ${S.circuits} x ${r.power.breakerA} A circuits @ ${r.power.volts} V` });
+    const runs = (r.power && r.power.runs) ? r.power.runs.length : null;
+    if (runs != null) items.push({ qty: Math.max(0, cabCount - runs), item: "Power extension cable cabinet to cabinet", note: "Inter-cabinet power jumpers" });
+    return items;
+  }
+
+  /* PDF BOM lines use product names only. Drop Samsung LH model codes and other manufacturer part numbers. */
+  function bomItemText(item) {
+    return String(item || "")
+      .replace(/\s*\((?:LH[0-9A-Z]+|BN[0-9A-Z-]+|CY-[A-Z0-9]+|[ABDF][0-9]{4}-[0-9]-[0-9]{2})\)/g, "")
+      .replace(/\s*-\s*BN[0-9A-Z-]+\.?/g, "")
+      .replace(/\bBN[0-9A-Z-]+\.?/g, "")
+      .replace(/\bCY-[A-Z0-9]+\b/g, "")
+      .replace(/\s{2,}/g, " ")
+      .replace(/\s+-\s*$/g, "")
+      .replace(/\s+\./g, ".")
+      .trim();
+  }
+
   function summaryLinesSam(app) {
     const r = app.res, S = r.summary, P = r.power, D = r.data, C = P.configurator;
     return [
@@ -67,7 +167,19 @@
       ["Configurator min circuits (ref.)", `110V ${C.v110.circuits} / 208V ${C.v208.circuits} / 230V-13A ${C.v230x13.circuits} / 230V-16A ${C.v230x16.circuits}`]
     ].map(([k, v]) => [k, pdfSafe(v)]);
   }
-  function summaryLines(app) {
+  function summaryLines(app) { // PDF keeps the stock label set and order, including for mixed walls
+    const lines = summaryLinesStock(app), r = app.res;
+    if (!r.mixed || !r.power) return lines;
+    // The circuits value sits on one line. Keep the same shape as the stock line so it does not run off the page.
+    const i = lines.findIndex(([k]) => /circuits @/.test(k));
+    if (i >= 0 && r.brand !== "samsung") {
+      const S = r.summary;
+      const why = String(r.power.limitedBy || "").split(";")[0];
+      lines[i] = [lines[i][0], pdfSafe(`${S.circuits} (${S.powerRuns} power home runs, max ${r.power.runCap} cabinets/run - ${why})`)];
+    }
+    return lines;
+  }
+  function summaryLinesStock(app) {
     const r = app.res, S = r.summary;
     if (r.brand === "samsung") return summaryLinesSam(app);
     return [
@@ -98,13 +210,14 @@
   }
   function headerInfo(app, mode) {
     const s = app.state, r = app.res;
-    return {
+    const h = {
       title: `connectION  |  dvLED WIRING PLAN - ${mode === "data" ? "DATA" : `POWER (${(r.power && r.power.volts) || 120} VAC ${(r.power && r.power.breakerA) || 20} A)`}`,
       l2: `Ion Visual Solutions    Project/Quote: ${s.proj || "-"}    Customer: ${s.cust || "-"}    Prepared by: ${s.by || "-"}    Date: ${new Date().toLocaleDateString("en-US")}`,
       l3: r.brand === "samsung"
         ? `Samsung ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  ${r.summary.ctrlLabel} (${r.ctrl.trunk})  |  ${r.data.ig.count} I/G cards  |  FRONT VIEW - looking at display face`
         : `Absen ${r.cab.name}  ${r.cfg.cols}x${r.cfg.rows}  |  NovaStar ${r.ctrl.name}  |  FRONT VIEW - looking at display face  |  vertical routing from bottom-left`
     };
+    return h;
   }
 
   /* ---------------- PNG ---------------- */
@@ -175,7 +288,7 @@
       const hdr = (yy) => { doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(100); t.head.forEach((h, i) => doc.text(h, xs[i], yy)); doc.setTextColor(0); doc.setFont("helvetica", "normal"); };
       hdr(y); y += 4;
       t.rows.forEach((row) => {
-        y += 13; if (y > PH - 30) { y = newPage(mode, mode === "data" ? "DATA LEGEND (cont.)" : "POWER LEGEND (cont.)") + 10; hdr(y); y += 17; }
+        y += 13; if (y > PH - 30) { y = newPage(mode, mode === "data" ? "DATA LEGEND" : "POWER LEGEND") + 10; hdr(y); y += 17; }
         doc.setFillColor(...hex(row.color)); doc.rect(M, y - 8, 9, 9, "F");
         doc.setFontSize(8); row.cells.forEach((v, i) => doc.text(String(v), xs[i], y));
       });
@@ -206,31 +319,36 @@
       ...doc.splitTextToSize("Data rule: " + pdfSafe(r.cab.dataNote), PW - 2 * M),
       ...r.warnings.map((w) => "NOTE: " + w)
     ].map((l) => l.replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, ""));
-    lines.forEach((l) => { y += 12; if (y > PH - 30) y = newPage(app.mode, "WALL SPECS (cont.)") + 10; doc.text(l, M, y); });
+    lines.forEach((l) => { y += 12; if (y > PH - 30) y = newPage(app.mode, "WALL SPECS SUMMARY") + 10; doc.text(l, M, y); });
     y += 18; doc.setFont("helvetica", "bold"); doc.text("Official documents", M, y); doc.setFont("helvetica", "normal");
-    if (r.brand === "samsung") {
-      y += 22; if (y > PH - 120) y = newPage(app.mode, "BILL OF MATERIALS") + 10;
-      doc.setFont("helvetica", "bold"); doc.text("Samsung cabling bill of materials", M, y); doc.setFont("helvetica", "normal");
-      r.bom.forEach((b) => { y += 11; if (y > PH - 30) y = newPage(app.mode, "BILL OF MATERIALS (cont.)") + 10; doc.text(pdfSafe(`${b.qty} x ${b.item}${b.note ? "  -  " + b.note : ""}`).replace(/[^\x20-\x7E]/g, "").slice(0, 170), M, y); });
+    {
+      // Same BOM page for every manufacturer: page title, line shape, and placement match Samsung.
+      const bom = r.brand === "samsung" ? (r.bom || []) : absenBom(app);
+      y = newPage(app.mode, "BILL OF MATERIALS") + 10; // BOM is always its own page, for every manufacturer
+      doc.setFont("helvetica", "bold"); doc.text(r.brand === "samsung" ? "Samsung cabling bill of materials" : "Absen cabling bill of materials", M, y); doc.setFont("helvetica", "normal");
+      bom.forEach((b) => { y += 11; if (y > PH - 30) y = newPage(app.mode, "BILL OF MATERIALS") + 10; doc.text(pdfSafe(`${b.qty} x ${bomItemText(b.item)}${b.note ? "  -  " + bomItemText(b.note) : ""}`).replace(/[^\x20-\x7E]/g, "").slice(0, 170), M, y); });
       y += 8;
     }
-    [...r.cab.sources, r.ctrl.source].forEach((k) => { const s = app.cat.sources[k]; if (!s) return; y += 11; if (y > PH - 30) y = newPage(app.mode, "DOCUMENTS (cont.)") + 10; doc.setTextColor(30, 90, 200); doc.textWithLink(s.title.replace(/[^\x20-\x7E]/g, "-"), M, y, { url: s.url }); doc.setTextColor(0); });
+    [...r.cab.sources, r.ctrl.source].forEach((k) => { const s = app.cat.sources[k]; if (!s) return; y += 11; if (y > PH - 30) y = newPage(app.mode, "BILL OF MATERIALS") + 10; doc.setTextColor(30, 90, 200); doc.textWithLink(s.title.replace(/[^\x20-\x7E]/g, "-"), M, y, { url: s.url }); doc.setTextColor(0); });
     // Diagrams + legends
     for (const mode of ["data", "power"]) {
       y = newPage(mode, mode === "data" ? "DATA WIRING DIAGRAM" : `POWER WIRING DIAGRAM (${(r.power && r.power.volts) || 120} VAC ${(r.power && r.power.breakerA) || 20} A)`);
       const svg = window.IVSRender.buildSvg(r, mode, { theme: "light" });
-      const cv = await svgToCanvas(svg, 3000);
-      const availW = PW - 2 * M, availH = PH - y - 30; const s = Math.min(availW / cv.width, availH / cv.height);
-      doc.addImage(cv.toDataURL("image/png"), "PNG", M + (availW - cv.width * s) / 2, y, cv.width * s, cv.height * s, undefined, "FAST");
+      const tiles = await svgToDiagramTiles(svg, diagramRasterWidth(svg));
+      const availW = PW - 2 * M, availH = PH - y - 30; const s = Math.min(availW / tiles.W, availH / tiles.H);
+      const ox = M + (availW - tiles.W * s) / 2;
+      tiles.list.forEach((t) => {
+        doc.addImage(t.data, "PNG", ox + t.x * s, y + t.y * s, t.w * s, t.h * s, undefined, "FAST");
+      });
       y = newPage(mode, mode === "data" ? "DATA LEGEND" : "POWER LEGEND");
       if (mode === "data" && r.brand === "samsung") {
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("S-Boxes and I/G cards", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        r.data.controllers.forEach((k) => { y += 12; doc.text(pdfSafe(`S-Box ${k.index}: Samsung ${r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports -> I/G ${k.ports.map((id) => r.data.chains[id].igLabel).join(", ")} - region ${k.regionW}x${k.regionH}`), M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
+        r.data.controllers.forEach((k) => { y += 12; doc.text(pdfSafe(`S-Box ${k.index}: Samsung ${r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports -> I/G ${k.ports.map((id) => r.data.chains[id].igLabel).join(", ")} - region ${k.regionW}x${k.regionH}`), M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND"); });
         y += 12; doc.text(pdfSafe(`I/G card: ${r.data.ig.type.name} - SKU ${r.data.ig.type.sku}. DIP switches: ${r.data.ig.type.dipSwitches ? "see app" : "none shown in Samsung manual"}.`).replace(/[^\x20-\x7E]/g, ""), M, y);
         y += 22;
       } else if (mode === "data" && r.data.controllers) {
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Controllers", M, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-        r.data.controllers.forEach((k) => { y += 12; doc.text(`${r.ctrl.modular ? "CARD" : "CTRL"} ${k.index}: NovaStar ${r.ctrl.modular ? `${r.ctrl.unitName} ${Math.ceil(k.index / r.ctrl.cardsPerUnit)} / ${r.ctrl.cardName}` : r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND (cont.)"); });
+        r.data.controllers.forEach((k) => { y += 12; doc.text(`${r.ctrl.modular ? "CARD" : "CTRL"} ${k.index}: NovaStar ${r.ctrl.modular ? `${r.ctrl.unitName} ${Math.ceil(k.index / r.ctrl.cardsPerUnit)} / ${r.ctrl.cardName}` : r.ctrl.name} - ${k.ports.length}/${r.ctrl.ports} ports - ${fmt(k.px)} px (${fmt(k.pct * 100, 1)}% of ${fmt(r.ctrl.maxPx)}) - region ${k.regionW}x${k.regionH}`, M, y); if (y > PH - 40) y = newPage(mode, "DATA LEGEND"); });
         y += 22;
       }
       if (mode === "power") {

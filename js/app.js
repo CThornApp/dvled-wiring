@@ -8,7 +8,7 @@
 
   const App = window.IVSApp = {
     cat: null, catMeta: null, res: null, mode: "data", selected: null,
-    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", volts: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_VOLTS) || 120, breakerAmps: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_BREAKER_A) || 20, proj: "", cust: "", by: "" },
+    state: { cabId: "NX2.5", ctrlId: "VX400PRO", cols: 8, rows: 8, bitDepth: 8, fillMode: "column", absenFactor: true, circuitBasis: "nec", volts: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_VOLTS) || 120, breakerAmps: (window.IVS_CONFIG && IVS_CONFIG.POWER.DEFAULT_BREAKER_A) || 20, proj: "", cust: "", by: "", mix: { on: false, cols: {}, rows: {} } },
     vb: null, contentKey: ""
   };
 
@@ -48,6 +48,25 @@
       throw new Error(`Could not load product catalog from ${url} (${err.message || err}) and no offline copy is saved yet.`);
     }
   }
+  /* Mixed cabinet sizes need the mixGroup tags and the mix-only substitute cabinets (catalog 2026.12.09-1+).
+   * If the loaded catalog (hosted, cached or ?catalog=) predates them, borrow ONLY those from the bundled data/catalog.json.
+   * Existing entries are never replaced; with the mixed switch off nothing here changes any result. */
+  async function supplementMixData(cat, from) {
+    try {
+      if (from === "bundled" || cat.cabinets.some((c) => c.mixOnly)) return null;
+      const r = await fetch("data/catalog.json", { cache: "no-store" }); if (!r.ok) return null;
+      const b = await r.json(); validateCatalog(b);
+      const have = new Map(cat.cabinets.map((c) => [c.id, c])); let tagged = 0, added = 0;
+      b.cabinets.forEach((bc) => {
+        const c = have.get(bc.id);
+        if (c) { if (bc.mixGroup && !c.mixGroup) { c.mixGroup = bc.mixGroup; tagged++; } return; }
+        if (!bc.mixOnly || !bc.mixGroup) return;
+        if (!cat.cabinets.some((x) => !x.mixOnly && x.mixGroup === bc.mixGroup)) return; // base product not in the loaded catalog
+        cat.cabinets.push(bc); added++;
+      });
+      return (tagged || added) ? { version: b.version, tagged, added } : null;
+    } catch (e) { return null; }
+  }
   function validateCatalog(c) {
     if (!c || (c.schemaVersion !== 1 && c.schemaVersion !== 2) || !Array.isArray(c.cabinets) || !Array.isArray(c.controllers) || !c.electrical || !c.rules) throw new Error("Catalog schema mismatch");
   }
@@ -65,13 +84,22 @@
     if (h.get("m")) App.mode = h.get("m") === "power" ? "power" : "data";
     if (h.get("v")) s.volts = +h.get("v") === 208 ? 208 : 120;
     else if (h.get("vb")) s.volts = h.get("vb") === "cfg208" ? 208 : 120; // legacy Samsung links
+    if (h.get("mx") != null) { // mixed cabinet sizes: mx=1&mc=9~NX1.5-240x540,10~…&mr=…
+      const parse = (v) => { const o = {}; (v || "").split(",").filter(Boolean).forEach((p) => { const i = p.indexOf("~"); if (i > 0) o[+p.slice(0, i)] = p.slice(i + 1); }); return o; };
+      s.mix = { on: h.get("mx") === "1", cols: parse(h.get("mc")), rows: parse(h.get("mr")) };
+    }
     if (h.get("a") && +h.get("a") > 0 && +h.get("a") <= 100) s.breakerAmps = +h.get("a"); // 30 A-ready: not exposed in the UI yet
   }
   function writeHash() {
     const s = App.state;
-    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}&v=${s.volts}${s.breakerAmps !== 20 ? "&a=" + s.breakerAmps : ""}`;
+    const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}&v=${s.volts}${s.breakerAmps !== 20 ? "&a=" + s.breakerAmps : ""}${mixHash(s)}`;
     history.replaceState(null, "", location.pathname + location.search + "#" + h);
     try { localStorage.setItem("ivs.state", JSON.stringify(Object.assign({}, s, { mode: App.mode }))); } catch (e) { }
+  }
+  function mixHash(s) { // empty when the switch is off → hash identical to the stock app
+    if (!s.mix || !s.mix.on) return "";
+    const enc = (o) => Object.keys(o || {}).sort((a, b) => a - b).map((k) => k + "~" + encodeURIComponent(o[k])).join(",");
+    return `&mx=1${enc(s.mix.cols) ? "&mc=" + enc(s.mix.cols) : ""}${enc(s.mix.rows) ? "&mr=" + enc(s.mix.rows) : ""}`;
   }
   const MAX_COLS = 64, MAX_ROWS = 40;
   const brandOf = (x) => (x && x.brand) || "absen";
@@ -95,8 +123,14 @@
     $("chkAbsen").checked = s.absenFactor; $("chkMaxBreaker").checked = s.circuitBasis === "max";
     $("inProj").value = s.proj; $("inCust").value = s.cust; $("inBy").value = s.by;
 
-    $("selBrand").onchange = (e) => { const first = App.cat.cabinets.find((c) => brandOf(c) === e.target.value); if (!first) return; s.cabId = first.id; fillCabs(); fillCtrls(); update(true); };
-    $("selCab").onchange = (e) => { s.cabId = e.target.value; fillCtrls(); update(true); };
+    $("selBrand").onchange = (e) => { const first = App.cat.cabinets.find((c) => brandOf(c) === e.target.value && !c.mixOnly); if (!first) return; s.cabId = first.id; resetMixForProduct(); fillCabs(); fillCtrls(); update(true); };
+    $("selCab").onchange = (e) => { s.cabId = e.target.value; resetMixForProduct(); fillCtrls(); update(true); };
+    /* mixed cabinet sizes switch (off by default) */
+    if (!s.mix) s.mix = { on: false, cols: {}, rows: {} };
+    $("chkMixed").checked = !!s.mix.on; $("mixedHint").classList.toggle("hidden", !s.mix.on);
+    if (s.mix.on && !Object.keys(s.mix.cols || {}).length && !Object.keys(s.mix.rows || {}).length) App.mixEdit = true;
+    $("chkMixed").onchange = (e) => { s.mix.on = e.target.checked; $("mixedHint").classList.toggle("hidden", !s.mix.on); App.mixEdit = s.mix.on; window.IVSMixedUI.sel.clear(); if (s.mix.on) toggleDrawer(false); update(true); };
+    $("btnEditCabs").onclick = () => window.IVSMixedUI.edit(App);
     $("segVolts").onclick = (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; s.volts = +b.dataset.v === 208 ? 208 : 120; syncPower(); update(false); };
     $("selCtrl").onchange = (e) => { s.ctrlId = e.target.value; update(false); };
     const dim = () => { s.cols = clamp($("inCols").value, 1, MAX_COLS); s.rows = clamp($("inRows").value, 1, MAX_ROWS); $("inCols").value = s.cols; $("inRows").value = s.rows; update(true); };
@@ -126,7 +160,7 @@
   function fillCabs() {
     const cat = App.cat, s = App.state, brand = curBrand();
     const groups = {};
-    cat.cabinets.filter((c) => brandOf(c) === brand).forEach((c) => (groups[c.series] = groups[c.series] || []).push(c));
+    cat.cabinets.filter((c) => brandOf(c) === brand && !c.mixOnly).forEach((c) => (groups[c.series] = groups[c.series] || []).push(c));
     $("selCab").innerHTML = Object.keys(groups).map((g) => `<optgroup label="${esc(g)}">${groups[g].map((c) => `<option value="${esc(c.id)}">${esc(c.name)} — ${c.pitch} mm · ${c.wMm}×${c.hMm} mm</option>`).join("")}</optgroup>`).join("");
     $("selBrand").value = brand; $("selCab").value = s.cabId;
   }
@@ -161,6 +195,10 @@
     $("lblMaxBreaker").textContent = `Load to 100% of ${a} A (${w(v * a)} W) instead of NEC 80% (${w(v * a * 0.8)} W)`;
     $("basisNote").textContent = `${v} V · ${a} A branch circuits · Front view.`;
   }
+  function resetMixForProduct() { // a different product: old substitutions no longer apply; reopen the editor if the switch is on
+    const s = App.state; if (!s.mix) return; const had = Object.keys(s.mix.cols || {}).length + Object.keys(s.mix.rows || {}).length;
+    s.mix.cols = {}; s.mix.rows = {}; if (s.mix.on) { App.mixEdit = true; window.IVSMixedUI.sel.clear(); if (had) toast("New product: cabinet substitutions were reset to full size.", 3500); }
+  }
   function toggleDrawer(on) { document.body.classList.toggle("drawer-open", on); $("scrim").classList.toggle("hidden", !on); }
 
   function setMode(m) {
@@ -179,8 +217,13 @@
     const ctrl = App.cat.controllers.find((c) => c.id === s.ctrlId);
     const sam = isSam();
     if (!sam && s.bitDepth === 10 && ctrl.port10 == null) { s.bitDepth = 8; $("selBits").value = 8; toast(`${ctrl.name}: 10-bit per-port load not published by NovaStar — using 8-bit.`, 4500); }
-    App.res = window.IVSEngine.computeWall(App.cat, s);
-    const rec = window.IVSEngine.recommendController(App.cat, s);
+    /* with the mixed switch off (or on with no substitutions) this is the stock engine call, unchanged. */
+    const baseCab = App.cat.cabinets.find((c) => c.id === s.cabId);
+    if (s.mix && s.mix.on) s.mix = window.IVSMixed.sanitize(App.cat, baseCab, s.cols, s.rows, s.mix);
+    let useMix = !!(s.mix && s.mix.on && !App.mixEdit);
+    if (useMix) { try { App.res = window.IVSMixed.compute(App.cat, s, s.mix); } catch (e) { toast(e.message, 6000); App.mixEdit = true; useMix = false; } }
+    if (!useMix) App.res = window.IVSEngine.computeWall(App.cat, s);
+    const rec = useMix ? window.IVSMixed.recommend(App.cat, s, s.mix) : window.IVSEngine.recommendController(App.cat, s);
     const best = rec[0]; const mine = rec.find((x) => x.ctrl.id === s.ctrlId);
     const hint = $("recHint");
     if (best && sam) {
@@ -202,12 +245,15 @@
     const S = App.res.summary;
     const vTxt = `${App.res.power.volts} V${App.res.power.breakerA !== 20 ? " / " + App.res.power.breakerA + " A" : ""}`;
     $("cfgChipTxt").textContent = `${App.res.cab.name} · ${App.res.ctrl.modular ? App.res.ctrl.unitName : App.res.ctrl.name}${S.units > 1 ? " ×" + S.units : ""} · ${S.cols}×${S.rows} · ${vTxt}`;
+    window.IVSMixedUI.renderBar(App);
+    if (App.mixEdit) { $("topSum").textContent = `Editing cabinets · ${App.res.cab.name} ${S.cols}×${S.rows} · press DONE to generate wiring`; return; }
+    if (App.res.mixed) { $("topSum").textContent = `${App.res.cab.name} MIXED ${S.cols}×${S.rows} → ${App.res.mixed.sizeUnits} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "").replace("Samsung ", "")}${sam ? ` · ${S.igs} I/G` : ""} · ${S.circuits} ckts @ ${vTxt}`; $("cfgChipTxt").textContent += " · mixed"; return; }
     $("topSum").textContent = `${App.res.cab.name} ${S.cols}×${S.rows} · ${S.resW}×${S.resH} · ${S.ctrlLabel.replace("NovaStar ", "").replace("Samsung ", "")}${sam ? ` · ${S.igs} I/G` : ""} · ${S.circuits} ckts @ ${vTxt}`;
   }
 
   function renderSvg() {
     const host = $("svgHost");
-    host.innerHTML = window.IVSRender.buildSvg(App.res, App.mode, { theme: "dark", selected: App.selected });
+    host.innerHTML = App.mixEdit ? window.IVSMixedUI.editorSvg(App) : window.IVSRender.buildSvg(App.res, App.mode, { theme: "dark", selected: App.selected });
     const svg = host.querySelector("svg");
     svg.removeAttribute("width"); svg.removeAttribute("height");
     App.content = { w: +svg.dataset.w, h: +svg.dataset.h };
@@ -276,7 +322,9 @@
       if (!pts.has(e.pointerId)) return;
       const single = pts.size === 1; pts.delete(e.pointerId); last = snapshot();
       if (single && moved < 10 && Date.now() - downT < 600) {
-        const el = document.elementFromPoint(e.clientX, e.clientY); const igEl = el && el.closest && el.closest(".igbadge");
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (App.mixEdit) { const m = el && el.closest && el.closest("[data-mix],[data-mixcol],[data-mixrow]"); if (m) window.IVSMixedUI.tap(App, m); return; }
+        const igEl = el && el.closest && el.closest(".igbadge");
         if (igEl && isSam()) { window.IVSSamUI.openIg(App, +igEl.dataset.ig); return; }
         const g = el && el.closest && el.closest(".cab");
         if (g) inspect(g.dataset.cab);
@@ -307,18 +355,23 @@
       $("inspector").querySelector(".x").onclick = () => { App.selected = null; $("inspector").classList.add("hidden"); renderSvg(); };
       const igb = $("inspector").querySelector("[data-ig]"); if (igb) igb.onclick = () => window.IVSSamUI.openIg(App, +igb.dataset.ig);
       renderSvg(); return; }
-    App.selected = key; const res = App.res; const cell = res.cells[key]; const d = res.derived;
+    App.selected = key; const res = App.res; const cell = res.cells[key]; const d = (res.mixed && cell.d) || res.derived; const cCab = (res.mixed && cell.cab) || res.cab;
     const dch = res.data.chains ? res.data.chains[cell.dChain] : null; const pr = res.power.runs[cell.pRun];
-    $("inspector").innerHTML = `<div><b>C${cell.c}-R${cell.r}</b> · ${esc(res.cab.name)} · ${res.cab.pxW}×${res.cab.pxH} px · ${fmt(d.maxW)} W max / ${fmt(d.avgW)} W typ</div>
+    $("inspector").innerHTML = `<div><b>C${cell.c}-R${cell.r}</b> · ${esc(cCab.name)} · ${cCab.wMm}×${cCab.hMm} mm · ${cCab.pxW}×${cCab.pxH} px · ${fmt(d.maxW)} W max / ${fmt(d.avgW)} W typ</div>
       <button class="iconbtn x" aria-label="Close">✕</button>
       <div>DATA: ${dch ? `Ctrl <b>${dch.ctrl}</b> / Port <b>${dch.port}</b> / Step <b>${cell.dStep}</b> of ${dch.cells.length} (${dch.label})` : "—"}</div>
-      <div>POWER: Circuit <b>${pr.circuit}</b> / Run <b>${pr.letter}</b> / Step <b>${cell.pStep}</b> of ${pr.cells.length} (${pr.label})</div>`;
+      <div>POWER: Circuit <b>${pr.circuit}</b> / Run <b>${pr.letter}</b> / Step <b>${cell.pStep}</b> of ${pr.cells.length} (${pr.label})${pr.unverified ? " · <b class=\"warn\">power chain limit UNAVAILABLE (needs Absen)</b>" : ""}</div>`;
     $("inspector").classList.remove("hidden");
     $("inspector").querySelector(".x").onclick = () => { App.selected = null; $("inspector").classList.add("hidden"); renderSvg(); };
     renderSvg();
   }
 
   function renderSummary() {
+    if (App.mixEdit) { $("panel-summary").innerHTML = window.IVSMixedUI.editorSummary(App); return; }
+    renderSummaryStock();
+    if (App.res.mixed) $("panel-summary").insertAdjacentHTML("afterbegin", window.IVSMixedUI.mixedSummary(App));
+  }
+  function renderSummaryStock() {
     if (isSam()) { $("panel-summary").innerHTML = window.IVSSamUI.summary(App); return; }
     const r = App.res, S = r.summary, E = App.cat.electrical;
     const items = [
@@ -347,6 +400,11 @@
   }
 
   function renderLegend() {
+    if (App.mixEdit) { renderLineLegend(); $("lineLegend").innerHTML = `<div class="ll-row"><b>CABINET EDITOR</b><span>Colour = cabinet size · yellow = selected · press DONE to generate wiring</span></div>`; $("panel-legend").innerHTML = `<p class="tiny">The wiring legend appears after DONE.</p>`; return; }
+    renderLegendStock();
+    if (App.res.mixed) $("panel-legend").insertAdjacentHTML("afterbegin", window.IVSMixedUI.legendExtra(App));
+  }
+  function renderLegendStock() {
     const r = App.res, P = window.IVSRender.PALETTE;
     renderLineLegend();
     if (isSam()) { $("panel-legend").innerHTML = lineLegendHtml(r, App.mode, true) + window.IVSSamUI.legend(App); window.IVSSamUI.bindLegend(App); return; }
@@ -371,6 +429,10 @@
   function tag(src) { if (src === "derived") src = "estimated"; return `<span class="tag ${src}">${{ manual: "MANUAL", datasheet: "DATASHEET", estimated: "ESTIMATED", calc: "CALC", nec: "NEC CALC", configurator: "CONFIGURATOR" }[src] || src}</span>`; }
   App.tag = tag; App.esc = esc; App.fmt = fmt;
   function renderManuals() {
+    renderManualsStock();
+    if (App.res.mixed && !App.mixEdit) $("panel-manuals").insertAdjacentHTML("afterbegin", window.IVSMixedUI.manualsExtra(App));
+  }
+  function renderManualsStock() {
     if (isSam()) { $("panel-manuals").innerHTML = window.IVSSamUI.manuals(App); return; }
     const r = App.res, cab = r.cab, ctrl = r.ctrl, d = r.derived, src = App.cat.sources;
     const pv = (k) => (cab.prov && cab.prov[k]) || "datasheet";
@@ -481,8 +543,11 @@
     try { loaded = await loadCatalog(); }
     catch (e) { $("banner").textContent = e.message; $("banner").classList.remove("hidden"); setStatus("Catalog unavailable — check connection", "warn"); return; }
     App.cat = loaded.cat; App.catMeta = loaded;
+    loaded.mixSupplement = await supplementMixData(App.cat, loaded.from);
     if (loaded.from === "cache") { $("banner").textContent = `Offline: using saved catalog v${loaded.cat.version} (saved ${new Date(loaded.savedAt).toLocaleString()}).`; $("banner").classList.remove("hidden"); }
-    $("foot").innerHTML = `Catalog v${esc(App.cat.version)} · updated ${esc(App.cat.updatedAt.slice(0, 10))} · source ${esc(loaded.url)} (${loaded.from}) · Planning aid — verify against current manufacturer documents and local electrical code.`;
+    $("foot").innerHTML = `Catalog v${esc(App.cat.version)} · updated ${esc(App.cat.updatedAt.slice(0, 10))} · source ${esc(loaded.url)} (${loaded.from})${loaded.mixSupplement ? ` · mixed-size cabinets from bundled v${esc(loaded.mixSupplement.version)}` : ""} · Planning aid — verify against current manufacturer documents and local electrical code.`;
+    App.update = update; App.rerender = () => { renderSvg(); renderSummary(); window.IVSMixedUI.renderBar(App); };
+    App.saveState = () => { writeHash(); };
     buildControls(); bindPanZoom(); setMode(App.mode); update(true);
     App.ready = true;
     watchServiceWorker();
