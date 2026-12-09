@@ -1,8 +1,8 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 2,
-  "version": "2026.12.05-1",
-  "updatedAt": "2026-12-05T14:30:00-06:00",
+  "version": "2026.12.09-1",
+  "updatedAt": "2026-12-09T12:00:00-06:00",
   "publisher": "Ion Visual Solutions",
   "provenanceKey": {
     "datasheet": "Official manufacturer datasheet / spec sheet",
@@ -721,7 +721,8 @@
       "runNote": "NX User Manual §4.2: each 3×1.5 mm² main power cable of NX1.5 carries up to 3 cabinets at 110 V (7 at 220 V).",
       "run220": 7,
       "run220Src": "manual",
-      "run220Note": "NX User Manual §4.2: one 3×1.5 mm² / 14 AWG main power cable carries up to 7 NX1.5 panels at 220 V (published). At 208 V the planner uses floor(7 × 208/220) = 6 cabinets so cable amperage stays within Absen's 220 V rating."
+      "run220Note": "NX User Manual §4.2: one 3×1.5 mm² / 14 AWG main power cable carries up to 7 NX1.5 panels at 220 V (published). At 208 V the planner uses floor(7 × 208/220) = 6 cabinets so cable amperage stays within Absen's 220 V rating.",
+      "mixGroup": "absen|NX|1.5"
     },
     {
       "id": "NX1.8",
@@ -776,7 +777,8 @@
       "runNote": "Not published for NX1.8. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen.",
       "run220": null,
       "run220Src": "estimated",
-      "run220Note": "Not published for NX1.8 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
+      "run220Note": "Not published for NX1.8 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen.",
+      "mixGroup": "absen|NX|1.8"
     },
     {
       "id": "NX2.5",
@@ -831,7 +833,8 @@
       "runNote": "Not published for NX2.5. The NX manual §4.2 gives a 110 V figure for NX1.5 only (3 cabinets per main cable). ESTIMATED cap = floor(708.75 W ÷ panel max W). Confirm with Absen.",
       "run220": null,
       "run220Src": "estimated",
-      "run220Note": "Not published for NX2.5 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen."
+      "run220Note": "Not published for NX2.5 (no 220 V figure in any public Absen manual as of 2026-12-03; the only 220 V tables cover KLCOB0.7/0.9/1.2/1.5 V2 and NX1.5). ESTIMATED 208 V cap = floor(1,340.18 W ÷ panel max W), where 1,340.18 W = 1,417.5 W (lowest per-cable budget implied by Absen's published 220 V figures) × 208/220. Confirm with Absen.",
+      "mixGroup": "absen|NX|2.5"
     },
     {
       "id": "CL0.9V3",
@@ -985,7 +988,8 @@
       "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 20 cabinets per cable at 220 V and 10 at 110 V; a second revision of the same manual (distributor copy) lists 6 at 220 V and 3 at 110 V. The planner uses the LOWER figures (3 @110/120 V, 6 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
       "run220": 6,
       "run220Src": "manual",
-      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 20). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating."
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 20). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating.",
+      "mixGroup": "absen|KV3|1.8"
     },
     {
       "id": "K2.5V3-1250",
@@ -1037,7 +1041,8 @@
       "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 22 cabinets per cable at 220 V and 11 at 110 V; a second revision of the same manual (distributor copy) lists 6 at 220 V and 3 at 110 V. The planner uses the LOWER figures (3 @110/120 V, 6 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
       "run220": 6,
       "run220Src": "manual",
-      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 22). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating."
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 6 cabinets per cable at 220 V (absen.com revision: 22). At 208 V the planner uses floor(6 × 208/220) = 5 cabinets so cable amperage stays within Absen's 220 V rating.",
+      "mixGroup": "absen|KV3|2.5"
     },
     {
       "id": "K3.9V3-1250",
@@ -1089,7 +1094,8 @@
       "runNote": "K V3 Manual §5.2 (3×1.5 mm² main cable, 1250×250 mm cabinet): absen.com revision V202407 lists 26 cabinets per cable at 220 V and 13 at 110 V; a second revision of the same manual (distributor copy) lists 8 at 220 V and 4 at 110 V. The planner uses the LOWER figures (4 @110/120 V, 8 @220 V) — CONSERVATIVE PENDING ABSEN CONFIRMATION.",
       "run220": 8,
       "run220Src": "manual",
-      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 8 cabinets per cable at 220 V (absen.com revision: 26). At 208 V the planner uses floor(8 × 208/220) = 7 cabinets so cable amperage stays within Absen's 220 V rating."
+      "run220Note": "Conservative pending Absen confirmation: the lower manual revision gives 8 cabinets per cable at 220 V (absen.com revision: 26). At 208 V the planner uses floor(8 × 208/220) = 7 cabinets so cable amperage stays within Absen's 220 V rating.",
+      "mixGroup": "absen|KV3|3.9"
     },
     {
       "id": "IE015A",
@@ -1144,7 +1150,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|1.5"
     },
     {
       "id": "IE020A",
@@ -1199,7 +1206,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|2.0"
     },
     {
       "id": "IE025A",
@@ -1253,7 +1261,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|2.5"
     },
     {
       "id": "IE040A",
@@ -1307,7 +1316,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|4.0"
     },
     {
       "id": "IE015A-F",
@@ -1362,7 +1372,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|1.5"
     },
     {
       "id": "IE020A-F",
@@ -1417,7 +1428,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|2.0"
     },
     {
       "id": "IE025A-F",
@@ -1471,7 +1483,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|2.5"
     },
     {
       "id": "IE040A-F",
@@ -1526,7 +1539,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA|4"
     },
     {
       "id": "IE015A-E",
@@ -1579,7 +1593,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA-E|1.5"
     },
     {
       "id": "IE020A-E",
@@ -1632,7 +1647,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA-E|2"
     },
     {
       "id": "IE015A-EF",
@@ -1685,7 +1701,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA-E|1.5"
     },
     {
       "id": "IE020A-EF",
@@ -1738,7 +1755,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEA-E|2"
     },
     {
       "id": "IE012F",
@@ -1790,7 +1808,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IEF|1.25"
     },
     {
       "id": "IE015R",
@@ -1842,7 +1861,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IER|1.5"
     },
     {
       "id": "IE020R",
@@ -1894,7 +1914,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IER|2.0"
     },
     {
       "id": "IE025R",
@@ -1946,7 +1967,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IER|2.5"
     },
     {
       "id": "IF015R",
@@ -1999,7 +2021,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|1.5"
     },
     {
       "id": "IF020R",
@@ -2053,7 +2076,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|2"
     },
     {
       "id": "IF025R",
@@ -2107,7 +2131,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|2.5"
     },
     {
       "id": "IF040R",
@@ -2161,7 +2186,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|4"
     },
     {
       "id": "IF015R-F",
@@ -2215,7 +2241,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|1.5"
     },
     {
       "id": "IF020R-F",
@@ -2269,7 +2296,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|2"
     },
     {
       "id": "IF025R-F",
@@ -2323,7 +2351,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|2.5"
     },
     {
       "id": "IF040R-F",
@@ -2377,7 +2406,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR|4"
     },
     {
       "id": "IF015R-M",
@@ -2429,7 +2459,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR-M|1.5"
     },
     {
       "id": "IF015R-MF",
@@ -2481,7 +2512,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "sboxStrict": true
+      "sboxStrict": true,
+      "mixGroup": "samsung|IFR-M|1.5"
     },
     {
       "id": "IF015R-V",
@@ -2536,7 +2568,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|1.5"
     },
     {
       "id": "IF020R-V",
@@ -2591,7 +2624,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|2"
     },
     {
       "id": "IF025R-V",
@@ -2646,7 +2680,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|2.5"
     },
     {
       "id": "IF040R-V",
@@ -2701,7 +2736,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|4"
     },
     {
       "id": "IF015R-VF",
@@ -2756,7 +2792,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|1.5"
     },
     {
       "id": "IF020R-VF",
@@ -2811,7 +2848,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|2"
     },
     {
       "id": "IF025R-VF",
@@ -2866,7 +2904,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|2.5"
     },
     {
       "id": "IF040R-VF",
@@ -2921,7 +2960,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|IFR-V|4"
     },
     {
       "id": "IW006B",
@@ -2978,7 +3018,8 @@
       ],
       "jig": null,
       "portOrder": "N",
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|The Wall IWB|0.63"
     },
     {
       "id": "IW009B",
@@ -3036,7 +3077,8 @@
       "jig": null,
       "portOrder": "N",
       "powerLayout": "wall",
-      "fracPorts": true
+      "fracPorts": true,
+      "mixGroup": "samsung|The Wall IWB|0.945"
     },
     {
       "id": "IW008C",
@@ -3096,7 +3138,8 @@
       ],
       "jig": "CY-WJCPWP",
       "sboxStrict": true,
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|The Wall IWC|0.84"
     },
     {
       "id": "IW012C",
@@ -3158,7 +3201,8 @@
         "SBB-SNOWAAE",
         "SBB-CS4BPGS"
       ],
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|The Wall IWC|1.26"
     },
     {
       "id": "IW016C",
@@ -3214,7 +3258,8 @@
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
       "jig": null,
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|The Wall IWC|1.68"
     },
     {
       "id": "IW008A",
@@ -3271,7 +3316,8 @@
       "jig": null,
       "sboxesMulti": [
         "SBB-SNOWAAE"
-      ]
+      ],
+      "mixGroup": "samsung|The Wall|0.84"
     },
     {
       "id": "IW012A",
@@ -3323,7 +3369,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|The Wall|1.26"
     },
     {
       "id": "IW016A",
@@ -3375,7 +3422,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|The Wall|1.68"
     },
     {
       "id": "IW008A-R",
@@ -3434,7 +3482,8 @@
         "65": 3,
         "100": 2
       },
-      "pathStyle": "uLeft"
+      "pathStyle": "uLeft",
+      "mixGroup": "samsung|The Wall IWA-R|0.84"
     },
     {
       "id": "IW012A-R",
@@ -3493,7 +3542,8 @@
         "65": 3,
         "100": 2
       },
-      "pathStyle": "uLeft"
+      "pathStyle": "uLeft",
+      "mixGroup": "samsung|The Wall IWA-R|1.26"
     },
     {
       "id": "IW016A-R",
@@ -3552,7 +3602,8 @@
         "65": 3,
         "100": 2
       },
-      "pathStyle": "uLeft"
+      "pathStyle": "uLeft",
+      "mixGroup": "samsung|The Wall IWA-R|1.68"
     },
     {
       "id": "IW016A-V",
@@ -3607,7 +3658,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|The Wall|1.68"
     },
     {
       "id": "IV016C",
@@ -3662,7 +3714,8 @@
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
       "jig": null,
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|IVC|1.68"
     },
     {
       "id": "IV021C",
@@ -3717,7 +3770,8 @@
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
       "jig": null,
-      "powerLayout": "wall"
+      "powerLayout": "wall",
+      "mixGroup": "samsung|IVC|2.1"
     },
     {
       "id": "MP008F",
@@ -3772,7 +3826,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MPF|0.84"
     },
     {
       "id": "MP012F",
@@ -3827,7 +3882,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MPF|1.26"
     },
     {
       "id": "MP016F",
@@ -3882,7 +3938,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MPF|1.68"
     },
     {
       "id": "MM009F",
@@ -3935,7 +3992,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MMF|0.93"
     },
     {
       "id": "MM012F",
@@ -3988,7 +4046,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MMF|1.25"
     },
     {
       "id": "MM015F",
@@ -4041,7 +4100,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MMF|1.56"
     },
     {
       "id": "MM012F-S",
@@ -4094,7 +4154,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MMF-S|1.25"
     },
     {
       "id": "MM015F-S",
@@ -4147,7 +4208,8 @@
         "Connect the I/G to the cabinets before connecting cabinet power (Samsung manual). One pitch/type per S-Box.",
         "Power: daisy-chain POWER OUT → POWER IN with the supplied extension cable; never use POWER OUT of the last cabinet (4.0 A outlet)."
       ],
-      "jig": null
+      "jig": null,
+      "mixGroup": "samsung|MMF-S|1.56"
     },
     {
       "id": "ME012J",
@@ -4202,7 +4264,8 @@
       ],
       "jig": null,
       "pathStyle": "rowSerp",
-      "noReturn": true
+      "noReturn": true,
+      "mixGroup": "samsung|MEJ|1.25"
     },
     {
       "id": "ME015J",
@@ -4257,7 +4320,1018 @@
       ],
       "jig": null,
       "pathStyle": "rowSerp",
-      "noReturn": true
+      "noReturn": true,
+      "mixGroup": "samsung|MEJ|1.5625"
+    },
+    {
+      "id": "NX1.5-960x270",
+      "series": "NX (SMD)",
+      "name": "NX1.5 960×270",
+      "pitch": 1.5,
+      "wMm": 960,
+      "hMm": 270,
+      "dMm": 43.5,
+      "pxW": 640,
+      "pxH": 180,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 480,
+      "wM2Avg": 160,
+      "led": "Black SMD 3-in-1 1212",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX1.5-240x540",
+      "series": "NX (SMD)",
+      "name": "NX1.5 240×540",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 43.5,
+      "pxW": 160,
+      "pxH": 360,
+      "kg": 3.1,
+      "lbs": 6.83,
+      "wM2Max": 510,
+      "wM2Avg": 170,
+      "led": "Black SMD 3-in-1 1212",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "calc"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "mixGroup": "absen|NX|1.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json)."
+    },
+    {
+      "id": "NX1.5-240x810",
+      "series": "NX (SMD)",
+      "name": "NX1.5 240×810",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 810,
+      "dMm": 43.5,
+      "pxW": 160,
+      "pxH": 540,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 480,
+      "wM2Avg": 160,
+      "led": "Black SMD 3-in-1 1212",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX1.5-240x1080",
+      "series": "NX (SMD)",
+      "name": "NX1.5 240×1080",
+      "pitch": 1.5,
+      "wMm": 240,
+      "hMm": 1080,
+      "dMm": 43.5,
+      "pxW": 160,
+      "pxH": 720,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 480,
+      "wM2Avg": 160,
+      "led": "Black SMD 3-in-1 1212",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX1.8-960x270",
+      "series": "NX (SMD)",
+      "name": "NX1.8 960×270",
+      "pitch": 1.875,
+      "wMm": 960,
+      "hMm": 270,
+      "dMm": 43.5,
+      "pxW": 512,
+      "pxH": 144,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 450,
+      "wM2Avg": 150,
+      "led": "Black SMD 3-in-1 1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX1.8: the 2026 spec sheet lists 450/150 W/m²; the NX manual and the 2025 cutsheet list 420/140. The planner uses the newer, higher 450/150."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX1.8-240x540",
+      "series": "NX (SMD)",
+      "name": "NX1.8 240×540",
+      "pitch": 1.875,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 43.5,
+      "pxW": 128,
+      "pxH": 288,
+      "kg": 3.1,
+      "lbs": 6.83,
+      "wM2Max": 480,
+      "wM2Avg": 160,
+      "led": "Black SMD 3-in-1 1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "calc"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX1.8: the 2026 spec sheet lists 450/150 W/m²; the NX manual and the 2025 cutsheet list 420/140. The planner uses the newer, higher 450/150."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "mixGroup": "absen|NX|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json)."
+    },
+    {
+      "id": "NX1.8-240x810",
+      "series": "NX (SMD)",
+      "name": "NX1.8 240×810",
+      "pitch": 1.875,
+      "wMm": 240,
+      "hMm": 810,
+      "dMm": 43.5,
+      "pxW": 128,
+      "pxH": 432,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 450,
+      "wM2Avg": 150,
+      "led": "Black SMD 3-in-1 1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX1.8: the 2026 spec sheet lists 450/150 W/m²; the NX manual and the 2025 cutsheet list 420/140. The planner uses the newer, higher 450/150."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX1.8-240x1080",
+      "series": "NX (SMD)",
+      "name": "NX1.8 240×1080",
+      "pitch": 1.875,
+      "wMm": 240,
+      "hMm": 1080,
+      "dMm": 43.5,
+      "pxW": 128,
+      "pxH": 576,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 450,
+      "wM2Avg": 150,
+      "led": "Black SMD 3-in-1 1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX1.8: the 2026 spec sheet lists 450/150 W/m²; the NX manual and the 2025 cutsheet list 420/140. The planner uses the newer, higher 450/150."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX2.5-960x270",
+      "series": "NX (SMD)",
+      "name": "NX2.5 960×270",
+      "pitch": 2.5,
+      "wMm": 960,
+      "hMm": 270,
+      "dMm": 43.5,
+      "pxW": 384,
+      "pxH": 108,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 420,
+      "wM2Avg": 140,
+      "led": "Black SMD 3-in-1 2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX2.5: the 2026 spec sheet lists 420/140 W/m²; the NX manual lists 450/150. The planner uses the current 2026 sheet; Absen's 1.15 design factor and ±15% tolerance cover the gap."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "Horizontal 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX2.5-240x540",
+      "series": "NX (SMD)",
+      "name": "NX2.5 240×540",
+      "pitch": 2.5,
+      "wMm": 240,
+      "hMm": 540,
+      "dMm": 43.5,
+      "pxW": 96,
+      "pxH": 216,
+      "kg": 3.1,
+      "lbs": 6.83,
+      "wM2Max": 450,
+      "wM2Avg": 150,
+      "led": "Black SMD 3-in-1 2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "calc"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX2.5: the 2026 spec sheet lists 420/140 W/m²; the NX manual lists 450/150. The planner uses the current 2026 sheet; Absen's 1.15 design factor and ±15% tolerance cover the gap."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json).",
+      "mixGroup": "absen|NX|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "2-in-1 small panel. Pixels, weight and W/m² from the 2026 NX spec sheet (recorded in rows.json)."
+    },
+    {
+      "id": "NX2.5-240x810",
+      "series": "NX (SMD)",
+      "name": "NX2.5 240×810",
+      "pitch": 2.5,
+      "wMm": 240,
+      "hMm": 810,
+      "dMm": 43.5,
+      "pxW": 96,
+      "pxH": 324,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 420,
+      "wM2Avg": 140,
+      "led": "Black SMD 3-in-1 2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX2.5: the 2026 spec sheet lists 420/140 W/m²; the NX manual lists 450/150. The planner uses the current 2026 sheet; Absen's 1.15 design factor and ±15% tolerance cover the gap."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "3-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "NX2.5-240x1080",
+      "series": "NX (SMD)",
+      "name": "NX2.5 240×1080",
+      "pitch": 2.5,
+      "wMm": 240,
+      "hMm": 1080,
+      "dMm": 43.5,
+      "pxW": 96,
+      "pxH": 432,
+      "kg": null,
+      "lbs": null,
+      "wM2Max": 420,
+      "wM2Avg": 140,
+      "led": "Black SMD 3-in-1 2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 800,
+      "refreshHz": 7680,
+      "sheetVersion": "2026-04-13",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "datasheet",
+        "pixels": "calc",
+        "weight": "unpublished",
+        "power": "estimated",
+        "heat": "datasheet",
+        "brightness": "datasheet",
+        "refresh": "datasheet",
+        "led": "datasheet",
+        "maint": "datasheet",
+        "lbs": "unpublished"
+      },
+      "dataNote": "NX User Manual §4.3: RJ45 CAT5, either port in/out; ≤ 655,360 px per network port (manual example: 3×3 NX1.8, 3 cabinets per cable, one column each).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Connect cabinets in series with the cabinet-connected power cables, then run 3×1.5 mm² main power from the distribution cabinet/socket to the BOTTOM cabinet (NX manual §4.2).",
+        "Manual example wiring is column-by-column (vertical), fed from the bottom.",
+        "Front OR rear service — confirm service side before planning access.",
+        "NX2.5: the 2026 spec sheet lists 420/140 W/m²; the NX manual lists 450/150. The planner uses the current 2026 sheet; Absen's 1.15 design factor and ±15% tolerance cover the gap."
+      ],
+      "sources": [
+        "nxSpecs",
+        "nxCutsheet",
+        "nxManual",
+        "nxPage"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. 4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel.",
+      "mixGroup": "absen|NX|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "4-in-1 small panel (NX cutsheet V2.3). Pixels derived from pitch; W/m² assumed equal to the 960×540 panel."
+    },
+    {
+      "id": "K1.8V3-1000",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K1.8 V3 1000×250",
+      "pitch": 1.894,
+      "wMm": 1000,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 528,
+      "pxH": 132,
+      "kg": 6.2,
+      "lbs": 13.67,
+      "wM2Max": 390,
+      "wM2Avg": 130,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 7 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
+    },
+    {
+      "id": "K1.8V3-750",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K1.8 V3 750×250",
+      "pitch": 1.894,
+      "wMm": 750,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 396,
+      "pxH": 132,
+      "kg": 4.6,
+      "lbs": 10.14,
+      "wM2Max": 390,
+      "wM2Avg": 130,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 7 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|1.8",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
+    },
+    {
+      "id": "K2.5V3-1000",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K2.5 V3 1000×250",
+      "pitch": 2.5,
+      "wMm": 1000,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 400,
+      "pxH": 100,
+      "kg": 6.2,
+      "lbs": 13.67,
+      "wM2Max": 360,
+      "wM2Avg": 120,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 13 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
+    },
+    {
+      "id": "K2.5V3-750",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K2.5 V3 750×250",
+      "pitch": 2.5,
+      "wMm": 750,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 300,
+      "pxH": 100,
+      "kg": 4.6,
+      "lbs": 10.14,
+      "wM2Max": 360,
+      "wM2Avg": 120,
+      "led": "SMD1515",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 13 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|2.5",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
+    },
+    {
+      "id": "K3.9V3-1000",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K3.9 V3 1000×250",
+      "pitch": 3.9,
+      "wMm": 1000,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 256,
+      "pxH": 64,
+      "kg": 6.2,
+      "lbs": 13.67,
+      "wM2Max": 300,
+      "wM2Avg": 100,
+      "led": "SMD2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 31 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|3.9",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 1000×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
+    },
+    {
+      "id": "K3.9V3-750",
+      "series": "K V3 (Commercial SMD)",
+      "name": "K3.9 V3 750×250",
+      "pitch": 3.9,
+      "wMm": 750,
+      "hMm": 250,
+      "dMm": 39.5,
+      "pxW": 192,
+      "pxH": 64,
+      "kg": 4.6,
+      "lbs": 10.14,
+      "wM2Max": 300,
+      "wM2Avg": 100,
+      "led": "SMD2121",
+      "voltage": "100–240 VAC",
+      "maint": "Front or Rear (modules, PSU, receiving card)",
+      "brightness": 700,
+      "refreshHz": 3840,
+      "sheetVersion": "V202407",
+      "run110": null,
+      "run110Src": "unpublished",
+      "prov": {
+        "dims": "manual",
+        "pixels": "datasheet",
+        "weight": "datasheet",
+        "power": "datasheet",
+        "brightness": "manual",
+        "refresh": "manual",
+        "led": "manual",
+        "maint": "manual",
+        "lbs": "calc"
+      },
+      "dataNote": "K V3 Manual §5.3: RJ45 CAT5, either port in/out, \"S\"-type up-down connection; ≤ 655,360 px per network port (manual table for this cabinet: ≤ 31 cabinets per port, counted by the rectangular area each cable carries).",
+      "wiringNotes": [
+        "Mixed-size substitute cabinet: offered only in the Mixed cabinet sizes editor, next to full-size cabinets of the same series.",
+        "Main 3×1.5 mm² cable from the distribution box/socket feeds the BOTTOM cabinet of each run; cabinets are chained with the cabinet-connected power cable (manual §5.2).",
+        "Data: cabinets chain in an \"S\" up/down pattern per network cable; the manual's 5×3 example uses one column per network cable (manual §5.3).",
+        "Absen's current pages list K V3 at 1.89, 2.5 and 3.9 mm; the manual labels the 1.89 mm model K1.8 V3. K1.5 V3 appears only in the manual and is not on the current pages.",
+        "Absen's US sheet pitch for K1.8 V3 is 1.894 mm."
+      ],
+      "sources": [
+        "kv3Manual",
+        "kv3ManualAlt",
+        "kv3Page"
+      ],
+      "runNote": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "run220": null,
+      "run220Src": "unpublished",
+      "run220Note": "Absen has not published a cabinets-per-power-cable figure for this size. On mixed walls it is chained by the full-size cabinet count, and circuit load uses its share of a full cabinet. K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet).",
+      "mixGroup": "absen|KV3|3.9",
+      "powerChainUnknown": true,
+      "mixOnly": true,
+      "mixNote": "K V3 750×250 cabinet. Pixels, weight and W/m² from rows.json (K V3 manual / spec sheet)."
     }
   ],
   "controllers": [
