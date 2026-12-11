@@ -2,8 +2,8 @@
    The bundled data/catalog.json is part of the shell (cache-first) so the app can start instantly without the network.
    Cross-origin requests (the hosted catalog) are not intercepted, so the page can time them out itself. */
 /* Bump VERSION on EVERY release (also js/config.js APP_VERSION and version.json) so installed home-screen PWAs swap caches cleanly. */
-const VERSION = "connection-v1.4.1";
-const SHELL = ["./", "index.html", "css/app.css", "js/config.js", "js/calc.js", "js/samsung.js", "js/engine.js", "js/app-samsung.js", "js/mixed-absen.js", "js/mixed-samsung.js", "js/mixed-layout.js", "js/mixed-ui.js", "js/render.js", "js/export.js", "js/overlay.js", "js/app.js",
+const VERSION = "connection-v1.4.2";
+const SHELL = ["./", "index.html", "css/app.css", "js/config.js", "js/calc.js", "js/samsung.js", "js/engine.js", "js/app-samsung.js", "js/mixed-absen.js", "js/mixed-samsung.js", "js/mixed-layout.js", "js/mixed-ui.js", "js/render.js", "js/export.js", "js/overlay.js", "js/sytewise.js", "js/app.js",
   "vendor/jspdf.umd.min.js", "data/catalog.json", "manifest.webmanifest", "version.json", "assets/ion-logo-tm.png", "assets/ion-logo-tm-sm.png", "assets/connection-lockup.png", "assets/connection-lockup-sm.png", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const NAV_WAIT_MS = 3000; /* a page request that stalls this long on a bad connection is answered from the cache instead */
 /* One cache entry per file: key = origin + path, never the query string (?t=… cache-busters would otherwise add an entry per request). */

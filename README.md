@@ -1,6 +1,6 @@
 # connectION — dvLED Wiring Planner (Absen + Samsung)
 
-By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.3.8
+By Ion Visual Solutions. Live: https://cthornapp.github.io/dvled-wiring/ · v1.4.2
 
 This is a static, mobile-first PWA for Ion Visual Solutions install crews. Pick an Absen cabinet, a NovaStar controller and a matrix size, and it draws front-view **DATA** and **POWER** (120 VAC / 20 A) daisy-chain diagrams. It routes vertically, starting at the bottom left. The diagrams show START (home run) and END markers, controller/port and circuit/run labels, and cabinet-level inspection. You can also export PNG and PDF documentation, and use a camera/photo "X-Ray" overlay.
 
@@ -15,7 +15,8 @@ There's no build step: GitHub Pages serves this folder as is.
 - `js/engine.js`: brand dispatcher. Gives each engine a brand-only view of the catalog and refuses cross-brand controller/cabinet pairs.
 - `js/app-samsung.js`: Samsung summary, legend, BOM, inspector and the I/G card modal (SKU, trunk, port/block, DIP switch table or "No DIP switches").
 - `js/render.js`: the SVG renderer.
-- `js/export.js`: PNG (canvas) and PDF export (`vendor/jspdf.umd.min.js` 2.5.2, bundled for offline use).
+- `js/export.js`: PNG (canvas) and PDF export (`vendor/jspdf.umd.min.js` 2.5.2, bundled for offline use). `pdf(app, { deliver: false })` returns the PDF Blob without downloading or sharing it (used by the Sytewise save).
+- `js/sytewise.js`: Sytewise launch-and-return (`IVSSytewise`). It parses the launch link, applies the gate, scopes state per fixture, builds the payload and runs Save to Fixture. See [Sytewise launch and return](#sytewise-launch-and-return-v142).
 - `assets/`: the Ion TM logo flattened onto a solid white background (`ion-logo-tm.png`, `ion-logo-tm-sm.png`) and the connectION lockup (`connection-lockup.png`, `connection-lockup-sm.png`) used on the white splash screen. The Ion TM logo also appears in the header and in exports.
 - `version.json`: the app version the startup update check compares against. **Each release:** bump `version.json`, `APP_VERSION` in `js/config.js`, and `VERSION` in `sw.js` so installed home-screen apps swap caches cleanly.
 - `js/overlay.js`: the live rear camera (`getUserMedia`, environment facing) or photo upload. It adds a 4-corner perspective fit, an opacity slider, a scale control and a snapshot PNG.
@@ -34,6 +35,50 @@ Turn on **Mixed cabinet sizes** in Setup and enter the full cabinet count, one g
 The live app loads the catalog from `https://chasthornhill.com/_connection/catalog.json` (CORS allows `https://cthornapp.github.io`; the path is marked `noindex`). A bundled copy stays in `data/catalog.json` as a fallback if the hosted file is unreachable and no cached copy exists yet.
 
 To update cabinets or controllers, replace `catalog.json` on the host (and optionally in `data/`), bump `version` and `updatedAt` in the JSON, and clients pick up the change on their next online load — no app release required. You can also override the URL at runtime with `?catalog=<url>`.
+
+## Sytewise launch and return (v1.4.2)
+The planner stays on its own host. Sytewise, which hosts LED display fixtures, sends the user here with a link and takes the result back. The planner has no server-side code: GitHub Pages can't read a POST body, so launch data arrives in the query string, and the save is a browser `fetch` followed by a GET navigation.
+
+**Launch link** (built by Sytewise):
+```
+https://cthornapp.github.io/dvled-wiring/?lmid=<account>&fixid=<fixture>&new=0|1&returnUrl=<url-encoded https URL>[&config=<url-encoded JSON or base64url JSON>][&token=<opaque>]
+```
+- `lmid`, `fixid`: positive integers (Sytewise account and fixture).
+- `new`: `1`/`true` starts from the built-in defaults and ignores `config`.
+- `config`: the saved configuration, with keys `cabId, ctrlId, cols, rows, bitDepth, fillMode, absenFactor, circuitBasis, volts, breakerAmps, proj, cust, by, mode`, plus optional `mix` (mixed cabinet sizes: `{"on":true,"cols":{"9":"<cabId>"},"rows":{}}`, with 1-based column/row indexes). Unknown keys are dropped, and values are cleaned the same way as the URL hash (64 × 40 limit, 120/208 V, and so on). Build it in PHP with `rawurlencode(json_encode($cfg))`.
+- `token`: optional. It is passed back unchanged on save, for later signed-token hardening.
+
+**Gate:** a launch activates only if all of these hold. Otherwise the app runs normally, and `IVSSytewise.ctx.reason` / the console say why.
+- `returnUrl` is **https**.
+- Its host (`hostname:port`) is in `IVS_CONFIG.SYTEWISE.ALLOWED_HOSTS` in `js/config.js` (currently `admin.sytewise:8890`).
+- `lmid > 0` and `fixid > 0`.
+- Any non-empty `document.referrer` has the same origin as `returnUrl` (or the planner's own origin).
+
+**When active:**
+- The start screen is skipped.
+- State loads in this order: defaults → `config` (unless `new`) → this tab's edits → URL hash.
+- State is saved only to `sessionStorage["ivs.state.sw.<host>.<lmid>.<fixid>"]`. The global `localStorage["ivs.state"]` is never read or written, so one fixture can't leak into another.
+- **Save to Fixture**, the fixture/account line and a "Payload (debug)" box appear under `#basisNote`.
+- The payload is logged to the console as `[connectION→Sytewise] payload` on every change. You can also call `IVSApp.sytewisePayload()`.
+
+**Payload** (JSON): `source, appVersion, catalogVersion, savedAt, lmid, fixid, origin, token, brand, config` (state + `mode`). It also carries:
+- `cabinet` and `controller`: the full catalog entries.
+- `mixCabinets`: full catalog entries for any substitute cabinets in use (empty when mixed sizes are off).
+- `summary`: the PDF's wall-spec lines, keyed by label.
+- `totals`: the engine summary.
+- `power { volts, breakerA, circuits, runs, capCircuit, runCap, loadPer, basisLabel }`.
+- `data { controllers, chains, portPx, perPort, igCount, igSku }`.
+- `bom` (Samsung) and `warnings`.
+
+**Save:**
+1. The planner sends a `multipart/form-data` POST to `returnUrl`, with no custom headers, so there is no CORS preflight. Fields: `lmid, fixid, token, origin, payload` (JSON string). Files: `pdf` (`<base>_WIRING.pdf`), `svg_data` (`<base>_DATA.svg`) and `svg_power` (`<base>_POWER.svg`). The SVGs are light-theme.
+2. Sytewise must answer with `Access-Control-Allow-Origin: <planner origin>` and `{"ok":true,"pending":"<id>"}`. It may also return `"next":"<same-origin url>"`. An error reply such as `{"ok":false,"error":"…"}` is shown as a toast.
+3. The planner then navigates the tab to `next`, or else to `returnUrl?pending=<id>`. That top-level GET carries the Sytewise session cookie (a cross-site POST usually doesn't, because of SameSite). Sytewise then checks `$_SESSION` lmid against the pending save, commits it, uploads the PDF to Cloudinary and redirects to the fixture.
+
+**Local development:** the planner runs at `https://swgrid:8890` (MAMP Pro), and Sytewise is `https://admin.sytewise:8890`. Both must be https with certificates the browser trusts, because an http `returnUrl` is blocked as mixed content. The service worker serves the shell cache-first. Either bump `VERSION` or turn on DevTools "Bypass for network" / "Disable Caches", or edits won't show. Example (new fixture):
+```
+https://swgrid:8890/?lmid=30&fixid=3141&new=1&returnUrl=https%3A%2F%2Fadmin.sytewise%3A8890%2Flm%2Ffixture_wiring_save.php
+```
 
 ## Deploy to GitHub Pages
 Push this folder to a repo, then go to Settings → Pages → Deploy from branch `main` / root. HTTPS is required for the camera, and GitHub Pages provides it.

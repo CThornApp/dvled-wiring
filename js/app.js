@@ -143,7 +143,19 @@
     const s = App.state;
     const h = `cab=${encodeURIComponent(s.cabId)}&ctrl=${encodeURIComponent(s.ctrlId)}&c=${s.cols}&r=${s.rows}&bits=${s.bitDepth}&fill=${s.fillMode}&m=${App.mode}&v=${s.volts}${s.breakerAmps !== 20 ? "&a=" + s.breakerAmps : ""}${mixHash(s)}`;
     history.replaceState(null, "", location.pathname + location.search + "#" + h);
-    try { localStorage.setItem("ivs.state", JSON.stringify(Object.assign({}, s, { mode: App.mode }))); } catch (e) { }
+    persistState();
+  }
+  /* Sytewise sessions keep state per fixture in sessionStorage and never touch the global localStorage state. */
+  const SW = () => window.IVSSytewise && IVSSytewise.ctx && IVSSytewise.ctx.active ? IVSSytewise : null;
+  function persistState() {
+    const snap = Object.assign({}, App.state, { mode: App.mode });
+    if (SW()) { SW().saveScoped(snap); if (App.res) SW().refresh(App); return; }
+    try { localStorage.setItem("ivs.state", JSON.stringify(snap)); } catch (e) { }
+  }
+  function applyState(o) {
+    if (!o) return;
+    const m = o.mode; o = Object.assign({}, o); delete o.mode;
+    Object.assign(App.state, o); if (m) App.mode = m;
   }
   function mixHash(s) { // empty when the switch is off → hash identical to the stock app
     if (!s.mix || !s.mix.on) return "";
@@ -189,7 +201,7 @@
     $("selFill").onchange = (e) => { s.fillMode = e.target.value; update(false); };
     $("chkAbsen").onchange = (e) => { s.absenFactor = e.target.checked; update(false); };
     $("chkMaxBreaker").onchange = (e) => { s.circuitBasis = e.target.checked ? "max" : "nec"; update(false); };
-    ["inProj", "inCust", "inBy"].forEach((id) => $(id).oninput = (e) => { s[{ inProj: "proj", inCust: "cust", inBy: "by" }[id]] = e.target.value; try { localStorage.setItem("ivs.state", JSON.stringify(Object.assign({}, s, { mode: App.mode }))); } catch (er) { } });
+    ["inProj", "inCust", "inBy"].forEach((id) => $(id).oninput = (e) => { s[{ inProj: "proj", inCust: "cust", inBy: "by" }[id]] = e.target.value; persistState(); });
 
     $("modeData").onclick = () => setMode("data");
     $("modePower").onclick = () => setMode("power");
@@ -532,7 +544,7 @@
   }
   function initSplash() {
     const sp = $("splash"); $("spVer").textContent = "connectION v" + CFG.APP_VERSION;
-    if (/[?#&]nosplash\b/.test(location.search + location.hash)) { sp.classList.add("hidden"); return; }
+    if (SW() || /[?#&]nosplash\b/.test(location.search + location.hash)) { sp.classList.add("hidden"); return; }
     sp.addEventListener("pointerdown", (e) => { if (e.target.closest("#spReload")) return; dismissSplash(); });
     sp.addEventListener("click", (e) => { if (e.target.closest("#spReload")) return; dismissSplash(); });
     document.addEventListener("keydown", dismissSplash, true);
@@ -590,8 +602,15 @@
 
   /* ---------- boot ---------- */
   async function boot() {
+    const sw = window.IVSSytewise ? IVSSytewise.parseLaunch() : null;
     initSplash();
-    try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { if (saved.volts == null) saved.volts = saved.samBasis === "cfg208" ? 208 : 120; delete saved.samBasis; Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
+    if (sw && sw.active) {
+      // Sytewise fixture session: defaults → saved fixture config (unless new) → this tab's edits → hash.
+      if (!sw.isNew) applyState(sw.config);
+      applyState(IVSSytewise.loadScoped());
+    } else {
+      try { const saved = JSON.parse(localStorage.getItem("ivs.state") || "null"); if (saved) { if (saved.volts == null) saved.volts = saved.samBasis === "cfg208" ? 208 : 120; delete saved.samBasis; Object.assign(App.state, saved); if (saved.mode) App.mode = saved.mode; } } catch (e) { }
+    }
     readHash();
     sweepStorage();
     const override = new URLSearchParams(location.search).get("catalog");
@@ -608,7 +627,14 @@
     renderCatalogStatus();
     App.update = update; App.rerender = () => { renderSvg(); renderSummary(); window.IVSMixedUI.renderBar(App); };
     App.saveState = () => { writeHash(); };
+    if (sw && sw.active) {
+      const s = App.state;
+      if (!App.cat.cabinets.some((c) => c.id === s.cabId)) console.warn("[connectION→Sytewise] cabId not in catalog, falling back:", s.cabId);
+      if (!App.cat.controllers.some((c) => c.id === s.ctrlId)) console.warn("[connectION→Sytewise] ctrlId not in catalog, falling back:", s.ctrlId);
+    }
     buildControls(); bindPanZoom(); setMode(App.mode); update(true);
+    if (sw && sw.active) IVSSytewise.renderPanel(App);
+    App.sytewisePayload = () => window.IVSSytewise ? IVSSytewise.buildPayload(App) : null;
     App.ready = true;
     watchServiceWorker();
     const refresh = (override || hostedUrl === BUNDLED_URL) ? Promise.resolve({ ok: true, changed: false }) : refreshCatalog(loaded, hostedUrl);

@@ -266,7 +266,9 @@
   }
 
   /* ---------------- PDF ---------------- */
-  async function pdf(app) {
+  /* opts.deliver === false: build and return the Blob without downloading/sharing (Sytewise save path). */
+  async function pdf(app, opts) {
+    opts = opts || {};
     if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("PDF library not loaded yet");
     const { jsPDF } = window.jspdf; const r = app.res;
     const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
@@ -363,9 +365,9 @@
       table(mode, y, legendRows(app, mode), mode === "data" ? [80, 80, 50, 60, 160, 90, 60] : [80, 70, 80, 60, 160, 70, 110]);
     }
     const blob = doc.output("blob");
-    await deliver(blob, `${fileBase(app)}_WIRING.pdf`, app);
+    if (opts.deliver !== false) await deliver(blob, `${fileBase(app)}_WIRING.pdf`, app);
     return blob;
   }
 
-  window.IVSExport = { png, pdf, svgToCanvas, summaryLines, legendRows };
+  window.IVSExport = { png, pdf, svgToCanvas, summaryLines, legendRows, fileBase };
 })();
