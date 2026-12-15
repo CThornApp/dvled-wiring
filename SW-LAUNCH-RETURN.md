@@ -466,5 +466,5 @@ Expect `200`, `Access-Control-Allow-Origin: https://swgrid:8890` and `{"ok":true
 ## 10. Change management
 
 - The planner changes only by **adding** payload fields. Check `appVersion` if you ever need to branch on behavior.
-- When Sytewise goes live on a new host, add it to `IVS_CONFIG.SYTEWISE.ALLOWED_HOSTS` in `js/config.js` and release the planner (bump `version.json`, `APP_VERSION`, `sw.js` `VERSION`). Otherwise the gate rejects the launch.
+- When Sytewise goes live on a new host, add it to `IVS_CONFIG.SYTEWISE.ALLOWED_HOSTS` in `js/config.js` and release the planner (bump `version.json`, `APP_VERSION`, `sw.js` `VERSION` and the top of `README.md`; see `AGENTS.md`). Otherwise the gate rejects the launch.
 - When adding planner state keys that Sytewise must round-trip, update `coerceConfig` in `js/sytewise.js`, `buildPayload()`, README.md and this document together.
