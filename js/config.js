@@ -18,5 +18,5 @@ window.IVS_CONFIG = {
   POWER: { DEFAULT_VOLTS: 120, VOLTS: [120, 208], DEFAULT_BREAKER_A: 20, BREAKER_A: [20], NEC_FACTOR: 0.8 },
   /* Sytewise launch-and-return (js/sytewise.js). The planner activates "Save to Fixture" only when the
    * https returnUrl's host (hostname:port) is listed here and lmid > 0 && fixid > 0. */
-  SYTEWISE: { ALLOWED_HOSTS: ["admin.sytewise:8890"] }
+  SYTEWISE: { ALLOWED_HOSTS: ["admin.sytewise:8890", "admin.litmp.com", "admin.mapalight.com", "admin.sytewise.com"] }
 };
